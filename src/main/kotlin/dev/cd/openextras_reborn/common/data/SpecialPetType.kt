@@ -15,7 +15,6 @@ enum class SpecialPetType(private val petName: String) {
     ;
 
     companion object {
-        @JvmStatic
         internal fun fromName(text: String): SpecialPetType? = entries.firstOrNull { text == it.petName }
     }
 }

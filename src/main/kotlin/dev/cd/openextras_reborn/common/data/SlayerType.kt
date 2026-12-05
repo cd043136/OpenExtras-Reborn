@@ -6,7 +6,7 @@ package dev.cd.openextras_reborn.common.data
  *
  * Ported from OpenExtras common.data.SlayerType.
  */
-enum class SlayerType(@JvmField var slayerName: String) {
+enum class SlayerType(var slayerName: String) {
     SVEN("Sven"),
     TARANTULA("Tarantula"),
     REVENANT("Revenant"),

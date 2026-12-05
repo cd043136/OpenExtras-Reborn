@@ -10,8 +10,8 @@ import net.minecraft.world.item.ItemStack
  * `§5§o` + line. If a handler changes the list, the tooltip shown is rebuilt from it.
  */
 class ItemTooltipEvent(
-    @JvmField val itemStack: ItemStack,
-    @JvmField val entityPlayer: Player?,
-    @JvmField val toolTip: MutableList<String>,
-    @JvmField val showAdvancedItemTooltips: Boolean,
+    val itemStack: ItemStack,
+    val entityPlayer: Player?,
+    val toolTip: MutableList<String>,
+    val showAdvancedItemTooltips: Boolean,
 ) : Event()

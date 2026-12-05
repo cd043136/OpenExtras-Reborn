@@ -1,7 +1,7 @@
 package dev.cd.openextras_reborn.common.util
 
 /** SkyBlock islands by their tab-list area name. Ported from OpenExtras common.util.SkyblockIsland. */
-enum class SkyblockIsland(@JvmField val locationName: String) : NamedEnum {
+enum class SkyblockIsland(val locationName: String) : NamedEnum {
     THE_HUB("Hub"),
     DUNGEON_HUB("Dungeon Hub"),
     PRIVATE_ISLAND("Private Island"),
@@ -21,16 +21,13 @@ enum class SkyblockIsland(@JvmField val locationName: String) : NamedEnum {
     UNKNOWN(""),
     ;
 
-    override fun getDisplayName(): String = locationName
+    override val displayName: String get() = locationName
 
     companion object {
-        @JvmField
         val LOCATION_NAMES: List<String> = entries.map { it.locationName }
 
-        @JvmStatic
         fun fromName(text: String?): SkyblockIsland? = entries.firstOrNull { it.locationName == text }
 
-        @JvmStatic
         fun fromNameFuzzy(text: String): SkyblockIsland? = NamedEnum.findClosestMatch(entries.toTypedArray(), text)
     }
 }

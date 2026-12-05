@@ -10,11 +10,13 @@ import java.util.Locale
  *
  * Ported from OpenExtras common.data.CompactToolCounter.
  */
-class CompactToolCounter(private val tool: ItemStack) {
+class CompactToolCounter(val tool: ItemStack) {
     private var toolUuid: String? = null
-    private var hasCompact = false
+    var hasCompact = false
+        private set
     private var startCount = 0
-    private var compactBlocks = 0
+    var compactBlocks = 0
+        private set
     private var blocksPerProc = 0
 
     init {
@@ -48,7 +50,7 @@ class CompactToolCounter(private val tool: ItemStack) {
         compactBlocks = extra.getIntOr("compact_blocks", 0)
         val mined = compactBlocks - startCount
         // TODO(port-link): DataFileManager.getMiningLoot().addBlocksMined(mined) (via the mod object)
-        procCount += mined
+        blocksCounted += mined
         startCount = compactBlocks
         val perProc = 425 - 25 * extra.getCompoundOrEmpty("enchantments").getIntOr("compact", 0)
         if (perProc == blocksPerProc) return
@@ -56,25 +58,14 @@ class CompactToolCounter(private val tool: ItemStack) {
         blocksPerProc = perProc
     }
 
-    fun getBlocksUntilProc(): Int = blocksPerProc - procCount + 1
-
-    fun getTool(): ItemStack = tool
-
-    fun hasCompact(): Boolean = hasCompact
-
-    fun getCompactBlocks(): Int = compactBlocks
-
-    fun getBlocksPerProc(): Int = blocksPerProc
-
     companion object {
-        private var procCount = -31415
+        private var blocksCounted = -31415
 
-        @JvmStatic
-        fun getProcCount(): Int = procCount - 1
+        /** One less than the blocks counted since the last reset. */
+        val procCount: Int get() = blocksCounted - 1
 
-        @JvmStatic
         fun resetProcCount() {
-            procCount = 0
+            blocksCounted = 0
         }
     }
 }

@@ -13,11 +13,11 @@ import net.minecraft.world.level.Level
  */
 @Cancelable
 class PlayerInteractEvent(
-    @JvmField val entityPlayer: Player,
-    @JvmField val action: Action,
-    @JvmField val world: Level,
-    @JvmField val pos: BlockPos?,
-    @JvmField val face: Direction?,
+    val entityPlayer: Player,
+    val action: Action,
+    val world: Level,
+    val pos: BlockPos?,
+    val face: Direction?,
 ) : Event() {
     enum class Action { RIGHT_CLICK_AIR, RIGHT_CLICK_BLOCK, LEFT_CLICK_BLOCK }
 }

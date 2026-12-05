@@ -13,7 +13,8 @@ import java.util.Locale
 class FarmingToolCounter(private val tool: ItemStack) {
     private val toolId: String = Utils.getSkyblockId(tool)
     private var crop: CropType? = null
-    private var cropIcon: ItemStack? = null
+    var cropIcon: ItemStack? = null
+        private set
     private var minedCrops = 0L
 
     init {
@@ -39,9 +40,7 @@ class FarmingToolCounter(private val tool: ItemStack) {
         minedCrops = extra.getLongOr("mined_crops", 0L)
     }
 
-    fun getMinedCropsText(): String = if (minedCrops != 0L) NUMBER_FORMAT.format(minedCrops) else "N/A"
-
-    fun getCropIcon(): ItemStack? = cropIcon
+    val minedCropsText: String get() = if (minedCrops != 0L) NUMBER_FORMAT.format(minedCrops) else "N/A"
 
     private companion object {
         val NUMBER_FORMAT: NumberFormat = NumberFormat.getInstance(Locale.US)

@@ -12,11 +12,11 @@ import net.minecraft.world.item.ItemStack
  * Ported from OpenExtras event.entity.ArmorStandEquipEvent.
  */
 class ArmorStandEquipEvent(
-    @JvmField val armorStand: ArmorStand,
-    @JvmField val slot: Int,
-    @JvmField val stack: ItemStack,
+    val armorStand: ArmorStand,
+    val slot: Int,
+    val stack: ItemStack,
 ) : Event() {
-    @JvmField val skullTexture: String = try {
+    val skullTexture: String = try {
         Utils.getSkullTexture(stack) ?: ""
     } catch (_: Exception) {
         ""

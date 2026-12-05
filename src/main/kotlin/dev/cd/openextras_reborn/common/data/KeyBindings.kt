@@ -1,38 +1,47 @@
 package dev.cd.openextras_reborn.common.data
 
+import com.mojang.blaze3d.platform.InputConstants
+import dev.cd.openextras_reborn.OpenExtrasReborn
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.minecraft.client.KeyMapping
+import net.minecraft.resources.Identifier
 
-/** OpenExtras's key bindings, all unbound by default. Ported from OpenExtras common.data.KeyBindings. */
-class KeyBindings {
-    private var config: KeyMapping? = null
-    private var fishingTimer: KeyMapping? = null
-    private var waypointToggle: KeyMapping? = null
-    private var dwarvenMap: KeyMapping? = null
-    private var freezePreviews: KeyMapping? = null
-    private var devKey: KeyMapping? = null
-    private var warpKey: KeyMapping? = null
+/**
+ * OpenExtras's key bindings, all unbound by default, in the "OpenExtras Reborn" controls category.
+ * Each translation key's English text is OpenExtras's key name.
+ *
+ * Ported from OpenExtras common.data.KeyBindings.
+ */
+object KeyBindings {
+    private val CATEGORY: KeyMapping.Category =
+        KeyMapping.Category.register(Identifier.fromNamespaceAndPath(OpenExtrasReborn.MOD_ID, "main"))
+
+    lateinit var config: KeyMapping
+        private set
+    lateinit var fishingTimer: KeyMapping
+        private set
+    lateinit var waypointToggle: KeyMapping
+        private set
+    lateinit var dwarvenMap: KeyMapping
+        private set
+    lateinit var freezePreviews: KeyMapping
+        private set
+    lateinit var devKey: KeyMapping
+        private set
+    lateinit var warpKey: KeyMapping
+        private set
 
     fun register() {
-        config = OeKeyBinding("key.openextras-reborn.config")
-        fishingTimer = OeKeyBinding("key.openextras-reborn.fishing_timer")
-        waypointToggle = OeKeyBinding("key.openextras-reborn.waypoint_toggle")
-        dwarvenMap = OeKeyBinding("key.openextras-reborn.dwarven_map")
-        freezePreviews = OeKeyBinding("key.openextras-reborn.freeze_previews")
-        devKey = OeKeyBinding("key.openextras-reborn.dev")
-        warpKey = OeKeyBinding("key.openextras-reborn.warp")
+        config = key("config")
+        fishingTimer = key("fishing_timer")
+        waypointToggle = key("waypoint_toggle")
+        dwarvenMap = key("dwarven_map")
+        freezePreviews = key("freeze_previews")
+        devKey = key("dev")
+        warpKey = key("warp")
     }
 
-    fun getConfigKey() = config
-
-    fun getFishingTimerKey() = fishingTimer
-
-    fun getWaypointToggleKey() = waypointToggle
-
-    fun getDwarvenMapKey() = dwarvenMap
-
-    fun getFreezePreviewsKey() = freezePreviews
-
-    fun getDevKey() = devKey
-
-    fun getWarpKey() = warpKey
+    private fun key(name: String): KeyMapping = KeyMappingHelper.registerKeyMapping(
+        KeyMapping("key.${OpenExtrasReborn.MOD_ID}.$name", InputConstants.UNKNOWN.value, CATEGORY),
+    )
 }

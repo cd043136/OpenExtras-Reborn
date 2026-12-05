@@ -13,9 +13,6 @@ object OpenExtrasReborn : ClientModInitializer {
     /** Put in front of the mod's chat messages. Ported from the OpenExtras mod class's chat prefix. */
     const val CHAT_PREFIX = "§3[OE] §a"
 
-    @JvmStatic
-    fun getChatPrefix(): String = CHAT_PREFIX
-
     override fun onInitializeClient() {
         OeSounds.init()
         OeRenderTypes.init()

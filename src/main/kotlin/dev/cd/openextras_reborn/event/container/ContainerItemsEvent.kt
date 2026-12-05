@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack
  * Ported from OpenExtras event.container.ContainerItemsEvent.
  */
 class ContainerItemsEvent(
-    @JvmField var screen: Screen?,
-    @JvmField var items: List<ItemStack>,
-    @JvmField val windowId: Int,
+    var screen: Screen?,
+    var items: List<ItemStack>,
+    val windowId: Int,
 ) : Event()

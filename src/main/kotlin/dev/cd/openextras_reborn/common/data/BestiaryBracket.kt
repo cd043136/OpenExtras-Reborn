@@ -11,6 +11,5 @@ enum class BestiaryBracket(vararg thresholds: Int) {
     SEVEN(1, 2, 3, 5, 7, 9, 11, 14, 17, 20, 30, 40, 55, 75, 100, 150, 200, 275, 375, 500, 1000, 1500, 2000, 2500, 3000),
     ;
 
-    @JvmField
     internal val killThresholds: IntArray = thresholds
 }

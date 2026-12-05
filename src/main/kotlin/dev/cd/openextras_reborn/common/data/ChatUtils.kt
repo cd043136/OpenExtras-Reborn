@@ -17,32 +17,26 @@ import java.util.Queue
  * Ported from OpenExtras common.data.ChatUtils.
  */
 object ChatUtils {
-    @JvmField
     val pendingMessages: Queue<Component> = ArrayDeque()
 
-    @JvmStatic
     fun addMessage(component: Component) {
         if (Minecraft.getInstance().player != null) displayMessage(component) else pendingMessages.add(component)
     }
 
     /** OpenExtras's ObjectChatComponent: the object's toString as a message. */
-    @JvmStatic
     fun addMessage(obj: Any) {
         addMessage(TextCompat.fromLegacy(obj.toString()))
     }
 
-    @JvmStatic
     fun sendError(text: String) {
-        addMessage(TextCompat.fromLegacy(OpenExtrasReborn.getChatPrefix() + "§c" + text))
+        addMessage(TextCompat.fromLegacy(OpenExtrasReborn.CHAT_PREFIX + "§c" + text))
     }
 
-    @JvmStatic
     fun sendInfo(text: String) {
-        addMessage(TextCompat.fromLegacy(OpenExtrasReborn.getChatPrefix() + text))
+        addMessage(TextCompat.fromLegacy(OpenExtrasReborn.CHAT_PREFIX + text))
     }
 
     /** Shows [component] in chat; without timestamps it goes through ClientChatReceivedEvent (type 1). */
-    @JvmStatic
     fun displayMessage(component: Component) {
         val player = Minecraft.getInstance().player ?: return
         if (!OerConfig.timestamps) {
@@ -54,7 +48,6 @@ object ChatUtils {
         player.sendSystemMessage(component)
     }
 
-    @JvmStatic
     fun queueCommand(text: String) {
         // TODO(port-link): PartyFeatures.getCommandQueue().add(text)
     }

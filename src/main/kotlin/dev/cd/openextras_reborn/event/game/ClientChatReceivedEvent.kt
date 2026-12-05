@@ -9,4 +9,4 @@ import net.minecraft.network.chat.Component
  * [type] is 0 for chat and 2 for the action bar. Handlers may replace [message] or cancel.
  */
 @Cancelable
-class ClientChatReceivedEvent(@JvmField val type: Byte, @JvmField var message: Component) : Event()
+class ClientChatReceivedEvent(val type: Byte, var message: Component) : Event()

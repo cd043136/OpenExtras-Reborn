@@ -16,13 +16,11 @@ import java.util.regex.Pattern
 object ItemValueUtils {
     private val ENCHANTED_BOOK_PATTERN = Pattern.compile("§aEnchanted Book \\((?<ultimate>§d§l)?(?<book>.+) (?<tier>[IVXCM\\d]+)§a\\)")
 
-    @JvmField
     val ESSENCE_PATTERN: Pattern = Pattern.compile("(?<type>\\w+) Essence x(?<count>\\d+)")
     private val RANGE_PATTERN = Pattern.compile("\\d+-\\d+")
     private val RARITY_LINE_PATTERN = Pattern.compile("(§[0-9a-f]§l§ka§r )?([§0-9a-fk-or]+)(SHINY )?(?<rarity>[A-Z\\s]+)")
 
     /** Rarity by item UUID; null values mean "looked, none found". */
-    @JvmField
     var rarityCache: MutableMap<String, Rarity?> = HashMap()
 
     // TODO(port-link): TrophyFish.entries' apiName once common.tracker.TrophyFish is ported.
@@ -37,7 +35,6 @@ object ItemValueUtils {
         get() = null
 
     /** The rarity named in the item's lore (cached per item UUID), or null. */
-    @JvmStatic
     fun getRarity(stack: ItemStack?): Rarity? {
         if (stack == null || stack.isEmpty) return null
         if (stack.get(DataComponents.LORE) == null) return null
@@ -49,7 +46,7 @@ object ItemValueUtils {
             if (!matcher.find()) continue
             val rarity = matcher.group("rarity")
             for (candidate in Rarity.entries) {
-                if (rarity.startsWith(candidate.getDisplayName())) {
+                if (rarity.startsWith(candidate.displayName)) {
                     if (itemUuid.isNotEmpty()) rarityCache[itemUuid] = candidate
                     return candidate
                 }
@@ -60,7 +57,6 @@ object ItemValueUtils {
     }
 
     /** The SkyBlock id for an item display name (enchanted books by their book name), or "". */
-    @JvmStatic
     fun getItemIdFromName(text: String): String {
         if (text.contains("Essence")) return ""
         val matcher = ENCHANTED_BOOK_PATTERN.matcher(text)
@@ -80,7 +76,6 @@ object ItemValueUtils {
     }
 
     /** The stack's value; essence skulls ("Wither Essence x5") count as that much essence. */
-    @JvmStatic
     fun getStackValueWithEssence(stack: ItemStack): Double {
         var priceId = getPriceId(stack)
         var essenceCount = 0
@@ -100,7 +95,6 @@ object ItemValueUtils {
         }
     }
 
-    @JvmStatic
     fun getStackValue(stack: ItemStack): Double {
         val priceId = getPriceId(stack)
         if (priceId.isEmpty()) return 0.0
@@ -109,7 +103,6 @@ object ItemValueUtils {
     }
 
     /** The id the price list knows the stack by, or "" (trophy fish and unidentified items). */
-    @JvmStatic
     fun getPriceId(stack: ItemStack?): String {
         if (stack == null || stack.isEmpty) return ""
         val extra = Utils.getExtraAttributes(stack)

@@ -13,11 +13,11 @@ import net.minecraft.world.inventory.Slot
  * Ported from OpenExtras event.container.SlotEvent.
  */
 @Cancelable
-open class SlotEvent(@JvmField var slot: Slot, @JvmField var container: AbstractContainerScreen<*>) : Event() {
-    @JvmField var type: SlotEventType = SlotEventType.NONE
+open class SlotEvent(var slot: Slot, var container: AbstractContainerScreen<*>) : Event() {
+    var type: SlotEventType = SlotEventType.NONE
 
     /** Set for draw events. */
-    @JvmField var graphics: GuiGraphicsExtractor? = null
+    var graphics: GuiGraphicsExtractor? = null
 
     /** Fills the slot's 16×16 area with [color] (ARGB), under the item. */
     fun highlightSlot(slot: Slot, color: Int) {

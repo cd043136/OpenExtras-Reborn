@@ -36,7 +36,6 @@ class KeyValueEntry(
     override fun toString(): String = "$key@-$value@:-$isEnabled"
 
     companion object {
-        @JvmStatic
         fun parse(text: String): KeyValueEntry? {
             if (!text.contains("@-")) return null
             val parts = text.split("@-", limit = 2)

@@ -8,4 +8,4 @@ import net.minecraft.network.chat.Component
  *
  * Ported from OpenExtras event.ChatPacketEvent.
  */
-open class ChatPacketEvent(@JvmField val type: Byte, @JvmField var message: Component) : Event()
+open class ChatPacketEvent(val type: Byte, var message: Component) : Event()

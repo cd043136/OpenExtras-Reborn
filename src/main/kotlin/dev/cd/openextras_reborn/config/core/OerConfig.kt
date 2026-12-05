@@ -29,7 +29,17 @@ object OerConfig {
         "Electron Transmitter", "FTX 3070", "Robotron Reflector", "Superlite Motor", "Control Switch", "Synthetic Heart",
     )
 
-    @JvmField val disabledFeatures: MutableSet<String> = ChocolateSlayerFeatureNames()
+    @JvmField val disabledFeatures: MutableSet<String> = hashSetOf(
+        "Show Optimal Hires",
+        "Show Time to Upgrade",
+        "Rabbit Catch Warning",
+        "Hoppity's Hunt Solver",
+        "Rabbit Barn Warning",
+        "Lock Slayer Tier",
+        "Lock Slayer Quests",
+        "Lock Slayer Type",
+        "Chocolate Display",
+    )
     @JvmField var lastChocolateFactoryUpdate: Long = -1L
     @PersistentValue("favoriteCosmetics")
     @JvmField var favoriteCosmetics: MutableList<String> = ArrayList()
@@ -59,45 +69,62 @@ object OerConfig {
     @JvmField var hubWarps: Int = 0
     @CustomList("commands")
     @CustomEntryList
-    @JvmField var commands: MutableList<KeyValueEntry> = DefaultCustomCommands()
+    @JvmField var commands: MutableList<KeyValueEntry> = mutableListOf(
+        KeyValueEntry("rp", "reparty"),
+        KeyValueEntry("catacombs", "cata"),
+        KeyValueEntry("pt", "party transfer"),
+        KeyValueEntry("sc", "oechat"),
+    )
     @CustomList("enchants")
     @EntrySeparator(
         keyValueSeparator = "=",
         escapeChar = "\\"
     )
     @CustomEntryList
-    @JvmField var enchants: MutableList<KeyValueEntry> = DefaultEnchantColors()
+    @JvmField var enchants: MutableList<KeyValueEntry> = mutableListOf(
+        KeyValueEntry("\\D+ (VI|6)", "&6"),
+        KeyValueEntry("\\D+ (VII|7)", "&c"),
+    )
     @CustomList("visualWords")
     @CustomEntryList
-    @JvmField var visualWords: MutableList<KeyValueEntry> = DefaultVisualWords()
+    @JvmField var visualWords: MutableList<KeyValueEntry> = mutableListOf(KeyValueEntry("Smarty Pants", "Big PP"))
     @CustomList("echestPage")
     @CustomEntryList
-    @JvmField var echestPage: MutableList<KeyValueEntry> = DefaultEchestPageNames()
+    @JvmField var echestPage: MutableList<KeyValueEntry> = mutableListOf(
+        KeyValueEntry("1", "&bExample"),
+        KeyValueEntry("2", "&cExample"),
+    )
     @CustomList("backpackNames")
     @CustomEntryList
-    @JvmField var backpackNames: MutableList<KeyValueEntry> = DefaultBackpackNames()
+    @JvmField var backpackNames: MutableList<KeyValueEntry> = mutableListOf(
+        KeyValueEntry("1", "&bBackpack One"),
+        KeyValueEntry("2", "&cExample Name"),
+    )
     @CustomList("customArmor")
     @CustomEntryList
-    @JvmField var customArmor: MutableList<KeyValueEntry> = EmptyDefaultList460()
+    @JvmField var customArmor: MutableList<KeyValueEntry> = mutableListOf<KeyValueEntry>()
     @CustomList("customUuidSkull")
     @CustomEntryList
-    @JvmField var customUuidSkull: MutableList<KeyValueEntry> = EmptyDefaultList458()
+    @JvmField var customUuidSkull: MutableList<KeyValueEntry> = mutableListOf<KeyValueEntry>()
     @CustomList("customGenericSkull")
     @CustomEntryList
-    @JvmField var customGenericSkull: MutableList<KeyValueEntry> = EmptyDefaultList440()
+    @JvmField var customGenericSkull: MutableList<KeyValueEntry> = mutableListOf<KeyValueEntry>()
     @CustomList("customPetSkull")
     @CustomEntryList
-    @JvmField var customPetSkull: MutableList<KeyValueEntry> = EmptyDefaultList452()
+    @JvmField var customPetSkull: MutableList<KeyValueEntry> = mutableListOf<KeyValueEntry>()
     @CustomList("petOrder")
     @CustomEntryList
-    @JvmField var petOrder: MutableList<KeyValueEntry> = EmptyDefaultList433()
+    @JvmField var petOrder: MutableList<KeyValueEntry> = mutableListOf(KeyValueEntry(1, 3))
     @CustomList("customChatNotifications")
     @EntrySeparator(
         keyValueSeparator = "=",
         escapeChar = "\\"
     )
     @CustomEntryList
-    @JvmField var customChatNotifications: MutableList<KeyValueEntry> = DefaultChatNotifications()
+    @JvmField var customChatNotifications: MutableList<KeyValueEntry> = mutableListOf(
+        KeyValueEntry("s:You uncovered a treasure chest!", "&aTreasure Chest!", false),
+        KeyValueEntry("s:A Vanquisher is spawning nearby!", "Vanquisher!", false),
+    )
     @CustomList("museumItems")
     @JvmField var museumItems: MutableSet<String> = HashSet()
     @CustomList("customChatFilters")
@@ -106,11 +133,27 @@ object OerConfig {
         escapeChar = "\\"
     )
     @CustomEntryList
-    @JvmField var customChatFilters: MutableList<KeyValueEntry> = DefaultChatFilters()
+    @JvmField var customChatFilters: MutableList<KeyValueEntry> = mutableListOf(
+        KeyValueEntry("Ability Cooldown", "s:This ability is on cooldown for", false),
+        KeyValueEntry("Kill Combo", "r:\\+\\d+ Kill Combo", false),
+        KeyValueEntry("Damage Dealt", "Your &enem&for&damage.", false),
+        KeyValueEntry("Not enough mana", "NOT ENOUGH MANA", false),
+        KeyValueEntry("Auto-Recomb Messages", "s:Your Auto-Recomb", false),
+        KeyValueEntry("Healing Messages", "healed you for&health!", false),
+        KeyValueEntry("Stash Messages", "You have&stashed away!!", false),
+    )
     @CustomList("blockedAbilities")
-    @JvmField var blockedAbilities: MutableList<String> = DefaultSingleStringList()
+    @JvmField var blockedAbilities: MutableList<String> = mutableListOf("ASPECT_OF_THE_DRAGON")
     @CustomList("partyFinderItems")
-    @JvmField var partyFinderItems: MutableList<String> = DefaultBlockedAbilityItems()
+    @JvmField var partyFinderItems: MutableList<String> = mutableListOf(
+        "TERMINATOR",
+        "HYPERION",
+        "VALKYRIE",
+        "SCYLLA",
+        "ASTRAEA",
+        "BONE_BOOMERANG",
+        "NECRON_BLADE",
+    )
     @CustomList("autoRejoinList")
     @JvmField var autoRejoinList: MutableList<String> = ArrayList()
     @CustomList("petOrder")
@@ -124,7 +167,17 @@ object OerConfig {
     @JvmField var customPetColors: MutableList<KeyValueEntry> = ArrayList()
     @CustomList("customSplitMessages")
     @CustomEntryList
-    @JvmField var customSplitMessages: MutableList<KeyValueEntry> = DefaultSplitMessages()
+    @JvmField var customSplitMessages: MutableList<KeyValueEntry> = mutableListOf(
+        KeyValueEntry("&2Blood Open", "The BLOOD DOOR has been opened!"),
+        KeyValueEntry("&bBlood Clear", "You have proven yourself. You may pass."),
+        KeyValueEntry("&dBoss Entry", "[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!"),
+        KeyValueEntry("&5Maxor Kill", "[BOSS] Storm: Pathetic Maxor, just like expected."),
+        KeyValueEntry("&3Storm Kill", "[BOSS] Goldor: Who dares trespass into my domain?"),
+        KeyValueEntry("&6Terminals", "The Core entrance is opening!"),
+        KeyValueEntry("&6Goldor Kill", "[BOSS] Necron: You went further than any human before, congratulations."),
+        KeyValueEntry("&cNecron Kill", "[BOSS] Necron: All this, for nothing..."),
+        KeyValueEntry("&4Cleared", "EXTRA STATS"),
+    )
     @CustomList("backpackSlots")
     @CustomEntryList
     @JvmField var backpackSlots: MutableList<KeyValueEntry> = ArrayList()
@@ -3841,7 +3894,7 @@ object OerConfig {
         category = "Quality of Life",
         subcategory = "Museum"
     )
-    @JvmField var bookmarkColor: Int = Rarity.SUPREME.getRgb()
+    @JvmField var bookmarkColor: Int = Rarity.SUPREME.rgb
     @ConfigOption(
         type = OptionType.SLIDER,
         name = "Bookmark Type",

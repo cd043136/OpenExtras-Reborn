@@ -6,7 +6,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 
 /** Forge's screen events, posted from Fabric's screen callbacks. */
-open class GuiScreenEvent(@JvmField val gui: Screen) : Event() {
+open class GuiScreenEvent(val gui: Screen) : Event() {
     open class InitGuiEvent(gui: Screen) : GuiScreenEvent(gui) {
         class Pre(gui: Screen) : InitGuiEvent(gui)
         class Post(gui: Screen) : InitGuiEvent(gui)
@@ -15,10 +15,10 @@ open class GuiScreenEvent(@JvmField val gui: Screen) : Event() {
     /** The screen is drawn. [graphics] is 26.3's GUI draw context. */
     open class DrawScreenEvent(
         gui: Screen,
-        @JvmField val graphics: GuiGraphicsExtractor,
-        @JvmField val mouseX: Int,
-        @JvmField val mouseY: Int,
-        @JvmField val renderPartialTicks: Float,
+        val graphics: GuiGraphicsExtractor,
+        val mouseX: Int,
+        val mouseY: Int,
+        val renderPartialTicks: Float,
     ) : GuiScreenEvent(gui) {
         /** TODO(port): cancelling does not skip the screen yet (no handler needed it so far). */
         @Cancelable
@@ -35,12 +35,12 @@ open class GuiScreenEvent(@JvmField val gui: Screen) : Event() {
      */
     open class KeyboardInputEvent(
         gui: Screen,
-        @JvmField val key: Int,
-        @JvmField val scanCode: Int,
-        @JvmField val modifiers: Int,
+        val key: Int,
+        val scanCode: Int,
+        val modifiers: Int,
     ) : GuiScreenEvent(gui) {
         /** Always true: only presses (and repeats) are posted, as 1.8.9 screens acted on presses. */
-        @JvmField val keyState: Boolean = true
+        val keyState: Boolean = true
 
         @Cancelable
         class Pre(gui: Screen, key: Int, scanCode: Int, modifiers: Int) : KeyboardInputEvent(gui, key, scanCode, modifiers)
@@ -55,11 +55,11 @@ open class GuiScreenEvent(@JvmField val gui: Screen) : Event() {
      */
     open class MouseInputEvent(
         gui: Screen,
-        @JvmField val button: Int,
-        @JvmField val buttonState: Boolean,
-        @JvmField val dWheel: Int,
-        @JvmField val mouseX: Double,
-        @JvmField val mouseY: Double,
+        val button: Int,
+        val buttonState: Boolean,
+        val dWheel: Int,
+        val mouseX: Double,
+        val mouseY: Double,
     ) : GuiScreenEvent(gui) {
         @Cancelable
         class Pre(gui: Screen, button: Int, buttonState: Boolean, dWheel: Int, mouseX: Double, mouseY: Double) :

@@ -9,10 +9,10 @@ open class InputEvent : Event() {
      * [action] is GLFW's press (1), release (0) or repeat (2).
      */
     class KeyInputEvent(
-        @JvmField val key: Int,
-        @JvmField val scanCode: Int,
-        @JvmField val action: Int,
-        @JvmField val modifiers: Int,
+        val key: Int,
+        val scanCode: Int,
+        val action: Int,
+        val modifiers: Int,
     ) : InputEvent() {
         /** 1.8.9's `Keyboard.getEventKeyState()`: true unless the key was released. */
         val keyState: Boolean get() = action != 0

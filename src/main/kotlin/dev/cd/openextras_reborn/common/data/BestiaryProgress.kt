@@ -9,15 +9,20 @@ import java.util.Objects
  * Ported from OpenExtras common.data.BestiaryProgress.
  */
 class BestiaryProgress : Comparable<BestiaryProgress> {
-    private var level: Int
-    private var currentKills: Int
-    private var nextTierKills: Int = 0
-    private var customName: String? = null
-    private val mob: BestiaryMob
+    var level: Int
+        private set
+    var currentKills: Int
+        private set
+    var nextTierKills: Int = 0
+        private set
+    val mob: BestiaryMob
     private var sortWeight = 10.0
-    private var maxKills = 0
-    private var maxed = false
-    private var loaded = false
+    var maxKills = 0
+        private set
+    var maxed = false
+        private set
+    var loaded = false
+        private set
 
     constructor(level: Int, currentKills: Int, nextTierKills: Int, mob: BestiaryMob) {
         this.level = level
@@ -25,7 +30,7 @@ class BestiaryProgress : Comparable<BestiaryProgress> {
         this.nextTierKills = nextTierKills
         maxKills = 1000000
         this.mob = mob
-        sortWeight = mob.getSortWeight()
+        sortWeight = mob.sortWeight
     }
 
     constructor(mob: BestiaryMob) : this(0, 0, 0, mob)
@@ -34,11 +39,11 @@ class BestiaryProgress : Comparable<BestiaryProgress> {
         this.level = level
         this.currentKills = currentKills
         this.mob = mob
-        maxed = level == mob.getMaxTier()
-        sortWeight = mob.getSortWeight()
+        maxed = level == mob.maxTier
+        sortWeight = mob.sortWeight
         if (!maxed) {
-            nextTierKills = mob.getBracket().killThresholds[this.level]
-            maxKills = mob.getBracket().killThresholds[mob.getMaxTier() - 1]
+            nextTierKills = mob.bracket.killThresholds[this.level]
+            maxKills = mob.bracket.killThresholds[mob.maxTier - 1]
         } else {
             nextTierKills = 100000
         }
@@ -60,19 +65,19 @@ class BestiaryProgress : Comparable<BestiaryProgress> {
         loaded = true
     }
 
-    fun getDisplayName(): String = (customName ?: mob.getDisplayName()) + " " + level
+    val displayName: String get() = mob.displayName + " " + level
 
     override fun toString(): String =
-        "BestiaryData{name='" + mob.getDisplayName() + "', level=" + level + ", current=" + currentKills +
+        "BestiaryData{name='" + mob.displayName + "', level=" + level + ", current=" + currentKills +
             ", next=" + nextTierKills + "}"
 
-    private fun getSortScore(): Int = ((nextTierKills - currentKills) * 1000.0 / sortWeight).toInt()
+    private val sortScore: Int get() = ((nextTierKills - currentKills) * 1000.0 / sortWeight).toInt()
 
     override fun compareTo(other: BestiaryProgress): Int {
-        if (maxed && other.maxed) return getDisplayName().compareTo(other.getDisplayName())
+        if (maxed && other.maxed) return displayName.compareTo(other.displayName)
         if (!maxed && !other.maxed) {
-            val diff = getSortScore() - other.getSortScore()
-            return if (diff == 0) getDisplayName().compareTo(other.getDisplayName()) else diff
+            val diff = sortScore - other.sortScore
+            return if (diff == 0) displayName.compareTo(other.displayName) else diff
         }
         return if (maxed) 1 else -1
     }
@@ -85,20 +90,4 @@ class BestiaryProgress : Comparable<BestiaryProgress> {
     }
 
     override fun hashCode(): Int = Objects.hash(level, currentKills, nextTierKills, mob)
-
-    fun getLevel(): Int = level
-
-    fun getCurrentKills(): Int = currentKills
-
-    fun getNextTierKills(): Int = nextTierKills
-
-    fun getMob(): BestiaryMob = mob
-
-    fun getSortWeight(): Double = sortWeight
-
-    fun getMaxKills(): Int = maxKills
-
-    fun isMaxed(): Boolean = maxed
-
-    fun isLoaded(): Boolean = loaded
 }

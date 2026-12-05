@@ -12,10 +12,10 @@ import net.minecraft.world.entity.decoration.ArmorStand
  */
 @Cancelable
 class ArmorStandRenameEvent(
-    @JvmField var armorStand: ArmorStand,
-    @JvmField var newName: String,
+    var armorStand: ArmorStand,
+    var newName: String,
     vararg previous: String,
 ) : Event() {
-    @JvmField var firstName: Boolean = previous.isEmpty()
-    @JvmField var oldName: String = previous.firstOrNull() ?: ""
+    var firstName: Boolean = previous.isEmpty()
+    var oldName: String = previous.firstOrNull() ?: ""
 }

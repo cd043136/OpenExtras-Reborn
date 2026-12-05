@@ -19,7 +19,6 @@ import java.io.IOException
  * Ported from OpenExtras common.util.NbtCopyUtils.
  */
 object NbtCopyUtils {
-    @JvmStatic
     fun copyNbtToClipboard(tag: Tag?, message: String) {
         if (tag == null) {
             ChatUtils.sendError("No NBT Data to copy.")
@@ -28,7 +27,6 @@ object NbtCopyUtils {
         Utils.copyToClipboard(nbtToString(tag), message)
     }
 
-    @JvmStatic
     fun nbtToString(tag: Tag): String {
         val nl = System.lineSeparator()
         val builder = StringBuilder()

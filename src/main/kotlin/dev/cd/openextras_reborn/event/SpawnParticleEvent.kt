@@ -11,13 +11,13 @@ import net.minecraft.core.particles.ParticleType
  */
 @Cancelable
 class SpawnParticleEvent(
-    @JvmField val options: ParticleOptions,
-    @JvmField val x: Double,
-    @JvmField val y: Double,
-    @JvmField val z: Double,
-    @JvmField val dx: Double,
-    @JvmField val dy: Double,
-    @JvmField val dz: Double,
+    val options: ParticleOptions,
+    val x: Double,
+    val y: Double,
+    val z: Double,
+    val dx: Double,
+    val dy: Double,
+    val dz: Double,
 ) : Event() {
     val type: ParticleType<*> get() = options.type
 

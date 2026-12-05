@@ -9,11 +9,11 @@ import dev.cd.openextras_reborn.common.util.NamedEnum
  * Ported from OpenExtras common.data.BestiaryMob.
  */
 enum class BestiaryMob(
-    private val displayName: String,
+    override val displayName: String,
     apiId: String,
-    private val sortWeight: Double,
-    private val bracket: BestiaryBracket,
-    private val maxTier: Int,
+    override val sortWeight: Double,
+    internal val bracket: BestiaryBracket,
+    val maxTier: Int,
     private vararg val islandIds: Int,
 ) : BestiaryEntry {
     ZOMBIE("Island Zombie", "zombie", 10.0, BestiaryBracket.ONE, 5),
@@ -247,7 +247,7 @@ enum class BestiaryMob(
     GLACITE_MUTT("Glacite Mutt", "glacite_mutt", 0.5, BestiaryBracket.FOUR, 15),
     ;
 
-    private val apiId: String
+    override val apiId: String
     private val apiIds: Array<String>?
 
     init {
@@ -267,28 +267,12 @@ enum class BestiaryMob(
         return builder.append(ids.contentToString()).toString()
     }
 
-    override fun getSortWeight(): Double = sortWeight
-
-    override fun getDisplayName(): String = displayName
-
-    override fun getApiId(): String = apiId
-
-    fun getBracket(): BestiaryBracket = bracket
-
-    fun getMaxTier(): Int = maxTier
-
-    /** The mob levels this entry covers (OpenExtras's field name). */
-    fun getIslandIds(): IntArray = islandIds
-
     companion object {
-        @JvmStatic
         fun fromNameFuzzy(text: String): BestiaryMob? = NamedEnum.findClosestMatch(entries.toTypedArray(), text)
 
-        @JvmStatic
         fun fromApiId(text: String): BestiaryMob? = fromApiId(text, 0)
 
         /** The entry for an API id at mob [level] (0: any level); a level-50 goblin is the Golden Goblin. */
-        @JvmStatic
         fun fromApiId(text: String, level: Int): BestiaryMob? {
             if (text == "goblin" && level == 50) return GOLDEN_GOBLIN
             for (mob in entries) {

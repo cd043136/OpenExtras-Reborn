@@ -4,7 +4,7 @@ import dev.cd.openextras_reborn.common.util.NamedEnum
 
 /** A bestiary mob family: its API id and its place in the sort. Ported from OpenExtras common.data.BestiaryEntry. */
 interface BestiaryEntry : NamedEnum {
-    fun getApiId(): String
+    val apiId: String
 
-    fun getSortWeight(): Double
+    val sortWeight: Double
 }

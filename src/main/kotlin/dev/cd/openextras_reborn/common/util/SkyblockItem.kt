@@ -10,14 +10,14 @@ import dev.cd.openextras_reborn.common.data.Rarity
  * Ported from OpenExtras common.util.SkyblockItem.
  */
 class SkyblockItem(json: JsonObject) {
-    @JvmField var material: String = ""
-    @JvmField var name: String = ""
-    @JvmField var skin: String = ""
-    @JvmField var rarity: Rarity? = Rarity.COMMON
-    @JvmField val skyblockId: String = json.get("id").asString
-    @JvmField var npcSellPrice: Double = 0.0
+    var material: String = ""
+    var name: String = ""
+    var skin: String = ""
+    var rarity: Rarity? = Rarity.COMMON
+    val skyblockId: String = json.get("id").asString
+    var npcSellPrice: Double = 0.0
     private val skullItem: Boolean
-    @JvmField var crimsonEssence: Int = 0
+    var crimsonEssence: Int = 0
 
     init {
         if (json.has("material")) material = json.get("material").asString
@@ -46,10 +46,10 @@ class SkyblockItem(json: JsonObject) {
             "sellPrice=$npcSellPrice, skullItem=$skullItem, crimsonEssence=$crimsonEssence}"
 
     companion object {
-        @JvmField val ITEMS_BY_ID: MutableMap<String, SkyblockItem> = HashMap()
-        @JvmField val SKULL_ITEMS_BY_ID: MutableMap<String, SkyblockItem> = HashMap()
-        @JvmField val MUSEUM_SPECIAL_IDS: MutableSet<String> = HashSet()
-        @JvmField val MUSEUM_DONATABLE_IDS: MutableSet<String> = HashSet()
-        @JvmField var lastFetchTime: Long = -1L
+        val ITEMS_BY_ID: MutableMap<String, SkyblockItem> = HashMap()
+        val SKULL_ITEMS_BY_ID: MutableMap<String, SkyblockItem> = HashMap()
+        val MUSEUM_SPECIAL_IDS: MutableSet<String> = HashSet()
+        val MUSEUM_DONATABLE_IDS: MutableSet<String> = HashSet()
+        var lastFetchTime: Long = -1L
     }
 }

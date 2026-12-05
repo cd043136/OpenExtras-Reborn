@@ -10,7 +10,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
  */
 @Cancelable
 class ContainerTooltipEvent(
-    @JvmField val mouseX: Int,
-    @JvmField val mouseY: Int,
-    @JvmField val container: AbstractContainerScreen<*>,
+    val mouseX: Int,
+    val mouseY: Int,
+    val container: AbstractContainerScreen<*>,
 ) : Event()

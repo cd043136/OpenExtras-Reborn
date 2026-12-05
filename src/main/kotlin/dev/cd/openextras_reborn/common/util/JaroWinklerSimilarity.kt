@@ -12,20 +12,15 @@ object JaroWinklerSimilarity {
     private const val DEFAULT_THRESHOLD = 0.7
     private const val JW_COEFFICIENT = 0.1
 
-    @JvmStatic
-    fun getThreshold(): Double = DEFAULT_THRESHOLD
-
-    @JvmStatic
     fun similarity(first: String, second: String): Double {
         if (first == second) return 1.0
         val m = matches(first, second)
         val matches = m[0].toFloat()
         if (matches == 0f) return 0.0
         val jaro = ((matches / first.length + matches / second.length + (matches - m[1]) / matches) / 3f).toDouble()
-        return if (jaro > getThreshold()) jaro + min(JW_COEFFICIENT, 1.0 / m[3]) * m[2] * (1.0 - jaro) else jaro
+        return if (jaro > DEFAULT_THRESHOLD) jaro + min(JW_COEFFICIENT, 1.0 / m[3]) * m[2] * (1.0 - jaro) else jaro
     }
 
-    @JvmStatic
     fun distance(first: String, second: String): Double = 1.0 - similarity(first, second)
 
     /** [matches, transpositions / 2, common prefix length, longer length]. */

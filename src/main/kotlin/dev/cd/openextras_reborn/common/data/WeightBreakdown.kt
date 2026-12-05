@@ -8,10 +8,11 @@ import java.util.Objects
  * Ported from OpenExtras common.data.WeightBreakdown.
  */
 class WeightBreakdown : Comparable<WeightBreakdown> {
-    private val entries: MutableMap<String, String> = HashMap()
-    private var totalText = "0.000"
+    val entries: MutableMap<String, String> = HashMap()
+    var totalText = "0.000"
+        private set
     private var total = 0.0
-    private val id: Int = nextId++
+    val id: Int = nextId++
 
     fun parseLine(text: String) {
         val entry = KeyValueEntry.parse(text) ?: return
@@ -32,14 +33,6 @@ class WeightBreakdown : Comparable<WeightBreakdown> {
     }
 
     override fun hashCode(): Int = Objects.hash(entries, totalText, total, id)
-
-    fun getEntries(): MutableMap<String, String> = entries
-
-    fun getTotalText(): String = totalText
-
-    fun getTotal(): Double = total
-
-    fun getId(): Int = id
 
     private companion object {
         var nextId = 0

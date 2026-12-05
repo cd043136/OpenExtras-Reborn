@@ -9,8 +9,8 @@ import net.minecraft.world.inventory.Slot
  *
  * Ported from OpenExtras event.container.ChestSlotDrawEvent.
  */
-class ChestSlotDrawEvent(slot: Slot, @JvmField var chest: ContainerScreen) : SlotDrawEvent(slot, chest) {
-    @JvmField var chestName: String = chest.title.string
+class ChestSlotDrawEvent(slot: Slot, var chest: ContainerScreen) : SlotDrawEvent(slot, chest) {
+    var chestName: String = chest.title.string
 
     init {
         type = SlotEventType.CHEST

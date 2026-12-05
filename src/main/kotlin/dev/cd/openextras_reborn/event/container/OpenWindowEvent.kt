@@ -13,10 +13,10 @@ import net.minecraft.world.inventory.MenuType
  * Ported from OpenExtras event.container.OpenWindowEvent.
  */
 class OpenWindowEvent(packet: ClientboundOpenScreenPacket) : Event() {
-    @JvmField var title: Component = packet.title
-    @JvmField val windowId: Int = packet.containerId
-    @JvmField var guiId: String
-    @JvmField val slotCount: Int
+    var title: Component = packet.title
+    val windowId: Int = packet.containerId
+    var guiId: String
+    val slotCount: Int
 
     init {
         val type = packet.type

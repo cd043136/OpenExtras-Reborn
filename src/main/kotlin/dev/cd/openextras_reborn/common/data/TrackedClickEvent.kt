@@ -11,11 +11,9 @@ import net.minecraft.network.chat.ClickEvent
  *
  * Ported from OpenExtras common.data.TrackedClickEvent.
  */
-open class TrackedClickEvent(command: String, @JvmField var payload: String) {
-    @JvmField
+open class TrackedClickEvent(command: String, var payload: String) {
     var id: Int
 
-    @JvmField
     val clickEvent: ClickEvent = ClickEvent.RunCommand(command.removePrefix("/"))
 
     init {
@@ -24,10 +22,8 @@ open class TrackedClickEvent(command: String, @JvmField var payload: String) {
     }
 
     companion object {
-        @JvmField
         var nextId = 0
 
-        @JvmField
         var PAYLOADS: MutableList<String> = ArrayList()
     }
 }

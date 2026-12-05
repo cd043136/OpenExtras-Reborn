@@ -33,7 +33,6 @@ object EventBus {
     private var nextOrder = 0L
 
     /** Registers every [SubscribeEvent] method of [target]. Registering twice does nothing. */
-    @JvmStatic
     @Synchronized
     fun register(target: Any) {
         if (listeners.any { it.owner === target }) return
@@ -60,7 +59,6 @@ object EventBus {
         byEventClass.clear()
     }
 
-    @JvmStatic
     @Synchronized
     fun unregister(target: Any) {
         listeners.removeIf { it.owner === target }
@@ -68,7 +66,6 @@ object EventBus {
     }
 
     /** Posts [event] to its handlers. Returns whether it ended up cancelled, as Forge's `post` did. */
-    @JvmStatic
     fun post(event: Event): Boolean {
         for (listener in listenersFor(event.javaClass)) {
             if (event.isCanceled && !listener.receiveCanceled) continue

@@ -38,7 +38,6 @@ object TextCompat {
      * 1.8.9 `IChatComponent.getFormattedText()`: every part of the tree, depth first, as its
      * inherited formatting codes, then its text, then `§r`.
      */
-    @JvmStatic
     fun formattedText(component: Component?): String {
         component ?: return ""
         val sb = StringBuilder()
@@ -65,14 +64,12 @@ object TextCompat {
     }
 
     /** 1.8.9 `IChatComponent.getUnformattedText()`: the text without styles (embedded `§` stays). */
-    @JvmStatic
     fun unformattedText(component: Component?): String = component?.string ?: ""
 
     /**
      * The `§` string that renders like [component], emitting codes only where the formatting
      * changes (a colour code, `§r` when formatting has to be switched off, then format codes).
      */
-    @JvmStatic
     fun legacyText(component: Component?): String {
         component ?: return ""
         val sb = StringBuilder()
@@ -100,14 +97,12 @@ object TextCompat {
     }
 
     /** 1.8.9 `EnumChatFormatting.getTextWithoutFormattingCodes`. */
-    @JvmStatic
     fun stripFormatting(text: String?): String = ChatFormatting.stripFormatting(text) ?: ""
 
     /**
      * The formatting codes for [style] in 1.8.9's order: colour, then bold, italic, underline,
      * obfuscated, strikethrough. Colours that aren't one of the 16 legacy colours use the nearest.
      */
-    @JvmStatic
     fun formattingCode(style: Style): String {
         val sb = StringBuilder()
         style.color?.let { sb.append(SECTION).append(nearestLegacy(it.value).char) }
@@ -124,7 +119,6 @@ object TextCompat {
      * sets the colour and clears bold/italic/etc., `§r` clears everything, format codes add to the
      * current style, and an unknown code is skipped.
      */
-    @JvmStatic
     fun fromLegacy(text: String): MutableComponent {
         val root = Component.empty()
         var style = Style.EMPTY

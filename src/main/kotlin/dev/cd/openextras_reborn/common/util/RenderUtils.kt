@@ -64,32 +64,27 @@ object RenderUtils {
     private var rarityType = OerConfig.rarityType
     private var bookmarkType = OerConfig.bookmarkType
 
-    @JvmField
     var animateNextGuiOpen = false
 
     private var level: LevelRenderContext? = null
 
     /** Called by the event bridge around `RenderWorldLastEvent`. */
-    @JvmStatic
     fun beginLevelRender(context: LevelRenderContext) {
         level = context
     }
 
-    @JvmStatic
     fun endLevelRender() {
         level = null
     }
 
     // ---------------------------------------------------------------- item backgrounds
 
-    @JvmStatic
     fun drawRarityBackground(graphics: GuiGraphicsExtractor, stack: ItemStack?, x: Int, y: Int) {
         if (stack == null || stack.isEmpty) return
         drawRarityBackground(graphics, x, y, ItemValueUtils.getRarity(stack))
     }
 
     /** The museum bookmark on items whose `donated_museum` flag is set. */
-    @JvmStatic
     fun drawMuseumDonatedMarker(graphics: GuiGraphicsExtractor, stack: ItemStack?, x: Int, y: Int) {
         if (stack == null || stack.isEmpty) return
         val extra = Utils.getExtraAttributes(stack) ?: return
@@ -102,22 +97,19 @@ object RenderUtils {
         )
     }
 
-    @JvmStatic
     fun drawRarityBackground(graphics: GuiGraphicsExtractor, x: Int, y: Int, rarity: Rarity?) {
         rarity ?: return
         val alpha = Mth.clamp((OerConfig.rarityColorAlpha / 100f * 255f).toInt(), 0, 255)
         graphics.blit(
             RenderPipelines.GUI_TEXTURED, GeneratedTextures.rarityBackground(rarityType), x, y, 0f, 0f, 16, 16, 16, 16,
-            (alpha shl 24) or (rarity.getRgb() and 0xFFFFFF),
+            (alpha shl 24) or (rarity.rgb and 0xFFFFFF),
         )
     }
 
-    @JvmStatic
     fun reloadRarityTexture() {
         rarityType = OerConfig.rarityType
     }
 
-    @JvmStatic
     fun reloadBookmarkTexture() {
         bookmarkType = OerConfig.bookmarkType
     }
@@ -125,7 +117,6 @@ object RenderUtils {
     // ---------------------------------------------------------------- world: blocks and boxes
 
     /** A block's outline in [color], whose channels count only as on or off (see the class notes). */
-    @JvmStatic
     fun drawBlockOutline(pos: BlockPos, color: Color) {
         val box = blockBox(pos, 0.0)
         val argb = clampedGlColor(color.red, color.green, color.blue, color.alpha)
@@ -133,7 +124,6 @@ object RenderUtils {
     }
 
     /** A block outlined and filled, seen through everything. */
-    @JvmStatic
     fun drawFilledBlockNoDepth(pos: BlockPos, glColor: Int) {
         val box = blockBox(pos, 0.0)
         val fill = xorAlphaColor(glColor)
@@ -143,7 +133,6 @@ object RenderUtils {
     }
 
     /** As OpenExtras: the box spans the 3×3×3 blocks round [pos]. */
-    @JvmStatic
     fun drawFilledBlockWithOutline(pos: BlockPos, color: Color) {
         val box = blockBox(pos, 1.0)
         ColorUtils.setGlColor(color.rgb)
@@ -152,10 +141,8 @@ object RenderUtils {
         submit(OeRenderTypes.QUADS, false) { pose, buffer -> legacyBoxQuads(pose, buffer, box, fill, ALL_FACES) }
     }
 
-    @JvmStatic
     fun drawFilledBlock(pos: BlockPos, color: Color) = drawFilledBlock(pos, color.rgb)
 
-    @JvmStatic
     fun drawFilledBlock(pos: BlockPos, glColor: Int) {
         val box = blockBox(pos, 0.0)
         val fill = xorAlphaColor(glColor)
@@ -165,7 +152,6 @@ object RenderUtils {
     }
 
     /** The block's two faces across [facing]'s axis; any facing but north and south gives the x faces. */
-    @JvmStatic
     fun drawBlockFace(pos: BlockPos, color: Color, facing: Direction) {
         val box = blockBox(pos, 0.0)
         ColorUtils.setGlColor(color.rgb)
@@ -175,7 +161,6 @@ object RenderUtils {
     }
 
     /** [box] in world coordinates, outlined in its colour and filled. */
-    @JvmStatic
     fun drawFilledBox(box: AABB, color: Color) {
         val rel = relative(box)
         ColorUtils.setGlColor(color.rgb)
@@ -184,7 +169,6 @@ object RenderUtils {
         submit(OeRenderTypes.QUADS, false) { pose, buffer -> legacyBoxQuads(pose, buffer, rel, fill, ALL_FACES) }
     }
 
-    @JvmStatic
     fun drawBoxOutline(box: AABB, color: Color) {
         val rel = relative(box)
         val argb = clampedGlColor(color.red, color.green, color.blue, color.alpha)
@@ -193,11 +177,9 @@ object RenderUtils {
 
     // ---------------------------------------------------------------- world: lines and text
 
-    @JvmStatic
     fun drawLine(from: Vec3, to: Vec3, color: Color) = line(from, to, color, 8f)
 
     /** A line whose width is (200 / [distance])². */
-    @JvmStatic
     fun drawLineScaledByDistance(from: Vec3, to: Vec3, color: Color, distance: Double) =
         line(from, to, color, (200.0 / distance).pow(2.0).toFloat())
 
@@ -210,14 +192,12 @@ object RenderUtils {
         }
     }
 
-    @JvmStatic
     fun drawWorldText(x: Double, y: Double, z: Double, text: String) = drawWorldText(x, y, z, text, 1.0f)
 
     /**
      * Text facing the camera, seen through blocks, kept readable at a distance (scaled up past 14
      * blocks) and lifted above the point.
      */
-    @JvmStatic
     fun drawWorldText(x: Double, y: Double, z: Double, text: String, scale: Float) {
         val context = level ?: return
         val mc = Minecraft.getInstance()
@@ -244,7 +224,6 @@ object RenderUtils {
     }
 
     /** Text facing the camera with a shadow, hidden behind blocks; white when [color] is null. */
-    @JvmStatic
     fun drawWorldTextWithShadow(x: Double, y: Double, z: Double, text: String, color: Color?) {
         val context = level ?: return
         val camera = context.levelState().cameraRenderState
@@ -267,10 +246,8 @@ object RenderUtils {
     // ---------------------------------------------------------------- world: beacon beams
 
     /** A beacon beam 350 blocks tall from [pos], in [color] (its alpha fades the top). */
-    @JvmStatic
     fun drawBeaconBeam(pos: BlockPos, color: Int, partialTicks: Float) = beaconBeam(pos, color, partialTicks, false)
 
-    @JvmStatic
     fun drawBeaconBeamNoDepth(pos: BlockPos, color: Int, partialTicks: Float) = beaconBeam(pos, color, partialTicks, true)
 
     private fun beaconBeam(pos: BlockPos, color: Int, partialTicks: Float, seeThrough: Boolean) {
@@ -350,7 +327,6 @@ object RenderUtils {
      * The vanilla vignette over the screen, tinted towards the inverse of (r, g, b). A strength
      * over 1 draws it again for each whole step.
      */
-    @JvmStatic
     fun drawVignette(graphics: GuiGraphicsExtractor, r: Float, g: Float, b: Float, strength: Float) {
         var a = strength
         if (a - 1.0f > 0) {
@@ -365,7 +341,6 @@ object RenderUtils {
     }
 
     /** 1.8.9 `ScaledResolution`-snapped position, as OpenExtras's HUD code used it. */
-    @JvmStatic
     fun snapToPixel(value: Float, size: Int, scale: Float): Float {
         val resolution = Minecraft.getInstance().window.guiScale.toFloat()
         var v = value - size * scale / 2.0f
@@ -373,7 +348,6 @@ object RenderUtils {
         return v / scale
     }
 
-    @JvmStatic
     fun renderItem(graphics: GuiGraphicsExtractor, stack: ItemStack, x: Int, y: Int) {
         graphics.item(stack, x, y)
     }
@@ -384,7 +358,6 @@ object RenderUtils {
      *
      * TODO(port): check the placement in game against OpenExtras (26.3 draws entities into a box).
      */
-    @JvmStatic
     fun drawEntityOnScreen(graphics: GuiGraphicsExtractor, x: Int, y: Int, scale: Int, dx: Int, dy: Int, entity: LivingEntity) {
         val xAngle = atan(dx / 40.0f)
         val yAngle = atan(dy / 40.0f)
@@ -410,7 +383,6 @@ object RenderUtils {
     }
 
     /** A circle of [radius] whose box starts at ([x], [y]) (OpenExtras centred it at x + r/2). */
-    @JvmStatic
     fun drawFilledCircle(graphics: GuiGraphicsExtractor, x: Int, y: Int, radius: Int, color: Int) {
         val cx = x + radius / 2
         val cy = y + radius / 2
@@ -424,7 +396,6 @@ object RenderUtils {
         GuiShapeRenderState.Builder().fan(xs, ys, IntArray(360) { color }).submit(graphics)
     }
 
-    @JvmStatic
     fun drawCenteredSquare(graphics: GuiGraphicsExtractor, x: Int, y: Int, size: Int, color: Int) {
         val cx = x + size / 2
         val cy = y + size / 2
@@ -432,7 +403,6 @@ object RenderUtils {
         ColorUtils.resetGlColor()
     }
 
-    @JvmStatic
     fun drawChromaSquareProgress(graphics: GuiGraphicsExtractor, x: Int, y: Int, size: Int, progress: Float) {
         drawSquareProgress(
             graphics, x, y, size, progress,
@@ -441,7 +411,6 @@ object RenderUtils {
     }
 
     /** A 2-pixel square frame filling clockwise from the top left in [color] over [background]. */
-    @JvmStatic
     fun drawSquareProgress(graphics: GuiGraphicsExtractor, x: Int, y: Int, size: Int, progress: Float, color: Int, background: Int) {
         val cx = x + size / 2
         val cy = y + size / 2
@@ -494,7 +463,6 @@ object RenderUtils {
     }
 
     /** A pie of [radius] filled clockwise from 12 o'clock to [progress] (0-1). */
-    @JvmStatic
     fun drawPieProgress(graphics: GuiGraphicsExtractor, x: Int, y: Int, radius: Int, progress: Float, color: Int) {
         val cx = x + radius / 2
         val cy = y + radius / 2
@@ -513,7 +481,6 @@ object RenderUtils {
     }
 
     /** [drawPieProgress] with a rainbow running round the edge. */
-    @JvmStatic
     fun drawChromaPieProgress(graphics: GuiGraphicsExtractor, x: Int, y: Int, radius: Int, progress: Float) {
         val cx = x + radius / 2
         val cy = y + radius / 2

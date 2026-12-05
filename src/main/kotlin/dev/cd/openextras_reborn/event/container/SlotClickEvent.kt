@@ -12,9 +12,9 @@ import net.minecraft.world.inventory.Slot
 class SlotClickEvent(
     slot: Slot,
     container: AbstractContainerScreen<*>,
-    @JvmField var slotId: Int,
-    @JvmField var mouseButton: Int,
-    @JvmField var clickType: Int,
+    var slotId: Int,
+    var mouseButton: Int,
+    var clickType: Int,
 ) : SlotEvent(slot, container) {
     init {
         type = SlotEventType.CLICK

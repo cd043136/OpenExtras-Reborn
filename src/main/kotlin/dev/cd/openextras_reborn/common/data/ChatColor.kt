@@ -10,12 +10,12 @@ package dev.cd.openextras_reborn.common.data
  * Ported from OpenExtras common.data.ChatColor.
  */
 enum class ChatColor(
-    @JvmField val formattingName: String,
-    @JvmField val formattingCode: Char,
-    @JvmField val red: Int,
-    @JvmField val blue: Int,
-    @JvmField val green: Int,
-    @JvmField val alpha: Int,
+    val formattingName: String,
+    val formattingCode: Char,
+    val red: Int,
+    val blue: Int,
+    val green: Int,
+    val alpha: Int,
 ) {
     BLACK("BLACK", '0', 0, 0, 0, 170),
     DARK_BLUE("DARK_BLUE", '1', 0, 0, 170, 150),
@@ -37,7 +37,6 @@ enum class ChatColor(
     ;
 
     companion object {
-        @JvmStatic
         fun fromCode(code: Char): ChatColor = entries.firstOrNull { it.formattingCode == code } ?: NONE
     }
 }

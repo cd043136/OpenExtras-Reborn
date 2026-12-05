@@ -22,43 +22,35 @@ object ScoreboardUtils {
     )
     private val PLAYER_COUNT_PATTERN = Pattern.compile("Players \\((?<count>\\d+)\\)")
 
-    private var scoreboardLines: List<String> = ArrayList()
-    private var tabPlayerNames: Set<String> = HashSet()
-    private var tabListLines: List<String> = ArrayList()
-
     /** The sidebar lines, top first, without formatting codes. */
-    @JvmStatic
-    fun getScoreboardLines(): List<String> = scoreboardLines
-
-    @JvmStatic
-    fun getTabListLines(): List<String> = tabListLines
+    var scoreboardLines: List<String> = ArrayList()
+        private set
+    private var tabPlayerNames: Set<String> = HashSet()
+    var tabListLines: List<String> = ArrayList()
+        private set
 
     /**
      * 1.8.9 `ScorePlayerTeam.formatPlayerName`: the team's prefix, the name, the team's suffix, as
      * legacy `§` text.
      */
-    @JvmStatic
     fun formatPlayerName(team: Team?, name: String): String {
         if (team !is PlayerTeam) return name
         return team.playerPrefix.legacyText + name + team.playerSuffix.legacyText
     }
 
     /** 1.8.9 `GuiPlayerTabOverlay.getPlayerName`: the tab display name, or the team-formatted name. */
-    @JvmStatic
     fun getTabPlayerName(info: PlayerInfo): String {
         val display = info.tabListDisplayName
         return if (display != null) display.formattedText else formatPlayerName(info.team, info.profile.name())
     }
 
     /** The tab list's entries in the order it shows them (1.8.9 sorted the whole player map). */
-    @JvmStatic
     fun getSortedPlayerInfos(): List<PlayerInfo> {
         val connection = Minecraft.getInstance().connection ?: return emptyList()
         return connection.listedOnlinePlayers.sortedWith(PlayerTabOverlay.PLAYER_COMPARATOR)
     }
 
     /** Rereads the sidebar: up to 15 lines, top first, with emoji and formatting codes removed. */
-    @JvmStatic
     fun updateScoreboard() {
         var foundSubLocation = false
         val lines = ArrayList<String>()
@@ -108,7 +100,6 @@ object ScoreboardUtils {
     }
 
     /** 1.8.9 `StringUtils.stripControlCodes`, then printable ASCII only. */
-    @JvmStatic
     fun cleanScoreboardLine(text: String): String {
         val sb = StringBuilder()
         for (c in Utils.stripFormatting(text)) {
@@ -121,7 +112,6 @@ object ScoreboardUtils {
      * A team changed (1.8.9 action 2): sidebar lines arrive as team prefix and suffix. From the
      * network thread.
      */
-    @JvmStatic
     fun onTeamsPacket(packet: ClientboundSetPlayerTeamPacket) {
         // Method 2 (modify) is the only one with parameters and neither a team nor a player action.
         if (packet.teamAction != null || packet.playerAction != null) return
@@ -139,7 +129,6 @@ object ScoreboardUtils {
     }
 
     /** Rereads the player names listed under the tab list's "Players (n)" headers. */
-    @JvmStatic
     fun updateTabPlayers() {
         val mc = Minecraft.getInstance()
         if (mc.hasSingleplayerServer() || mc.level == null) return
@@ -164,7 +153,6 @@ object ScoreboardUtils {
     }
 
     /** Rereads every tab-list entry's text. */
-    @JvmStatic
     fun updateTabList() {
         val mc = Minecraft.getInstance()
         if (mc.hasSingleplayerServer() || mc.level == null) return
@@ -174,7 +162,6 @@ object ScoreboardUtils {
         }
     }
 
-    @JvmStatic
     fun isPlayerInTab(name: String): Boolean {
         val mc = Minecraft.getInstance()
         if (mc.hasSingleplayerServer() || mc.level == null) return false

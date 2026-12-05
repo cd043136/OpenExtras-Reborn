@@ -10,7 +10,7 @@ import net.minecraft.sounds.SoundSource
  * Ported from OpenExtras event.PlaySoundEvent.
  */
 @Cancelable
-class PlaySoundEvent(@JvmField val sound: SoundInstance) : Event() {
-    @JvmField val soundName: String = sound.identifier.path
-    @JvmField val category: SoundSource? = sound.source
+class PlaySoundEvent(val sound: SoundInstance) : Event() {
+    val soundName: String = sound.identifier.path
+    val category: SoundSource? = sound.source
 }

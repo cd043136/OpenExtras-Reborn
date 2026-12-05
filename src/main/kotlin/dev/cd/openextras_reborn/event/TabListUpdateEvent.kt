@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket
  * Ported from OpenExtras event.TabListUpdateEvent.
  */
 class TabListUpdateEvent(packet: ClientboundPlayerInfoUpdatePacket) : Event() {
-    @JvmField val entries: MutableList<String> = ArrayList()
+    val entries: MutableList<String> = ArrayList()
 
     init {
         for (entry in packet.entries()) {

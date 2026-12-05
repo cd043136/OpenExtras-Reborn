@@ -14,14 +14,13 @@ import net.minecraft.world.scores.DisplaySlot
 object LocationTracker {
     private val AREA_PATTERN = Regex("Area: (?<loc>.+)")
 
-    @JvmField var onSkyblock: Boolean = false
-    @JvmField var areaName: String = ""
-    @JvmField var bingoProfile: Boolean = false
-    @JvmField var subLocation: String = ""
-    @JvmField var currentIsland: SkyblockIsland = SkyblockIsland.UNKNOWN
+    var onSkyblock: Boolean = false
+    var areaName: String = ""
+    var bingoProfile: Boolean = false
+    var subLocation: String = ""
+    var currentIsland: SkyblockIsland = SkyblockIsland.UNKNOWN
 
     /** The sidebar objective changed: SkyBlock's is called "SBScoreboard". From the network thread. */
-    @JvmStatic
     fun onDisplayScoreboardPacket(packet: ClientboundSetDisplayObjectivePacket) {
         if (packet.slot != DisplaySlot.SIDEBAR) return
         onSkyblock = packet.objectiveName == "SBScoreboard"

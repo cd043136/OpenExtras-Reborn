@@ -16,7 +16,6 @@ class CopyNotifyClickEvent(payload: String) : TrackedClickEvent("$COPY_NOTIFY_CO
     }
 
     companion object {
-        @JvmField
         var lastCopiedText: String? = null
 
         private const val COPY_NOTIFY_COMMAND = "/copynotify"

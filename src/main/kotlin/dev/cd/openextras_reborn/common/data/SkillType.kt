@@ -30,8 +30,8 @@ enum class SkillType {
         ENCHANTING -> "Enchanting"
     }
 
-    /** The skill's colour (RGB), despite the name kept from OpenExtras. */
-    fun getMaxLevel(): Int = when (this) {
+    /** The skill's colour (RGB). */
+    val color: Int get() = when (this) {
         COMBAT -> 16728866
         MINING -> 8498360
         ALCHEMY -> 308634
@@ -42,7 +42,7 @@ enum class SkillType {
         else -> 13903057
     }
 
-    fun getIcon(): ItemStack = when (this) {
+    fun createIcon(): ItemStack = when (this) {
         COMBAT -> ItemStack(Items.GOLDEN_SWORD)
         MINING -> ItemStack(Items.PRISMARINE_SHARD)
         ALCHEMY -> ItemStack(Items.GLASS_BOTTLE)
@@ -56,7 +56,6 @@ enum class SkillType {
     }
 
     companion object {
-        @JvmStatic
         fun fromName(text: String): SkillType? {
             val upper = text.uppercase()
             return entries.firstOrNull { upper == it.name }
