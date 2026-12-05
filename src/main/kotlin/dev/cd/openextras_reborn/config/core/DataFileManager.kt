@@ -9,6 +9,7 @@ import dev.cd.openextras_reborn.common.tracker.DungeonSplitsTracker
 import dev.cd.openextras_reborn.common.tracker.GhostTracker
 import dev.cd.openextras_reborn.common.tracker.GiantsTracker
 import dev.cd.openextras_reborn.common.tracker.GolemTracker
+import dev.cd.openextras_reborn.common.tracker.HoppityTracker
 import dev.cd.openextras_reborn.common.tracker.MiningTracker
 import dev.cd.openextras_reborn.common.tracker.SeaCreatureTracker
 import dev.cd.openextras_reborn.common.tracker.TarantulaTracker
@@ -31,8 +32,8 @@ object DataFileManager {
 
     // TODO(port-link): SlayerTracker (SlayerLoot.txt) between
     // MiningTracker and SeaCreatureTracker, WaypointStore
-    // (Waypoints.txt) after DungeonSplitsTracker, HoppityTracker
-    // (ChocolateFactory.txt) last, as common.tracker is ported.
+    // (Waypoints.txt) after DungeonSplitsTracker as
+    // common.tracker is ported.
     val dataFiles: List<AbstractTracker> = listOf(
         DianaTracker,
         GiantsTracker,
@@ -43,6 +44,7 @@ object DataFileManager {
         TarantulaTracker,
         DungeonSplitsTracker,
         TrophyFishTracker,
+        HoppityTracker,
     )
 
     fun loadAll() {
