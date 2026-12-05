@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.common.util
 
+import dev.cd.openextras_reborn.common.tracker.TrophyFish
 import com.google.gson.JsonParser
 import dev.cd.openextras_reborn.common.data.Rarity
 import net.minecraft.core.component.DataComponents
@@ -22,13 +23,6 @@ object ItemValueUtils {
 
     /** Rarity by item UUID; null values mean "looked, none found". */
     var rarityCache: MutableMap<String, Rarity?> = HashMap()
-
-    // TODO(port-link): TrophyFish.entries' apiName once common.tracker.TrophyFish is ported.
-    private val TROPHY_FISH_API_NAMES = listOf(
-        "blobfish", "gusher", "obfuscated_1", "flyfish", "lava_horse", "mana_ray", "vanille",
-        "volcanic_stonefish", "golden_fish", "skeleton_fish", "steaming_hot_flounder", "sulphur_skitter",
-        "obfuscated_2", "soul_fish", "moldfin", "slugfish", "obfuscated_3", "karate_fish",
-    )
 
     // TODO(port-link): MiscFeatures.itemPrices once features.MiscFeatures is ported.
     private val itemPrices: Map<String, Double>?
@@ -140,9 +134,7 @@ object ItemValueUtils {
             text = "LVL_" + petLevel + "_" + tier + "_" + json.get("type").asString
         }
         if (text.contains("BRONZE") || text.contains("SILVER") || text.contains("GOLD") || text.contains("DIAMOND")) {
-            for (apiName in TROPHY_FISH_API_NAMES) {
-                if (text.contains(apiName.uppercase())) return ""
-            }
+            if (TrophyFish.entries.any { text.contains(it.apiName.uppercase()) }) return ""
         }
         return text
     }

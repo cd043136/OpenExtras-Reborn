@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.common.data
 
+import dev.cd.openextras_reborn.common.tracker.MiningTracker
 import dev.cd.openextras_reborn.common.util.Utils
 import net.minecraft.world.item.ItemStack
 import java.text.NumberFormat
@@ -49,7 +50,7 @@ class CompactToolCounter(val tool: ItemStack) {
         val extra = Utils.getExtraAttributes(stack) ?: return
         compactBlocks = extra.getIntOr("compact_blocks", 0)
         val mined = compactBlocks - startCount
-        // TODO(port-link): DataFileManager.getMiningLoot().addBlocksMined(mined) (via the mod object)
+        MiningTracker.addBlocksMined(mined)
         blocksCounted += mined
         startCount = compactBlocks
         val perProc = 425 - 25 * extra.getCompoundOrEmpty("enchantments").getIntOr("compact", 0)
