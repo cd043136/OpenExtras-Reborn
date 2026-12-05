@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.common.data
 
+import dev.cd.openextras_reborn.common.data.waypoint.Waypoint
 import java.util.Objects
 
 /**
@@ -16,7 +17,9 @@ class KeyValueEntry(
     constructor(key: Int, value: Int) : this(key.toString(), value.toString())
     constructor(key: String, value: String?) : this(key, value, true)
     constructor(key: String, enabled: Boolean) : this(key, null, enabled)
-    // TODO(port): the Waypoint constructor comes with common.data.waypoint.
+    /** `name@-x,y,z`, with `§` written as `&`. */
+    constructor(waypoint: Waypoint) :
+        this(waypoint.waypointName.replace("§", "&"), "${waypoint.x},${waypoint.y},${waypoint.z}", true)
 
     fun replaceInBoth(text: String, replacement: String) {
         key = key.replace(text, replacement)
