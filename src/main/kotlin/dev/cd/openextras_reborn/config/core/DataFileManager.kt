@@ -15,6 +15,7 @@ import dev.cd.openextras_reborn.common.tracker.SeaCreatureTracker
 import dev.cd.openextras_reborn.common.tracker.SlayerTracker
 import dev.cd.openextras_reborn.common.tracker.TarantulaTracker
 import dev.cd.openextras_reborn.common.tracker.TrophyFishTracker
+import dev.cd.openextras_reborn.common.tracker.WaypointStore
 import java.io.PrintWriter
 import java.nio.file.Files
 import java.util.concurrent.locks.ReentrantLock
@@ -31,7 +32,6 @@ import java.util.concurrent.locks.ReentrantLock
 object DataFileManager {
     private val IO_LOCK = ReentrantLock()
 
-    // TODO(port-link): WaypointStore (Waypoints.txt) after DungeonSplitsTracker, once ported.
     val dataFiles: List<AbstractTracker> = listOf(
         DianaTracker,
         GiantsTracker,
@@ -42,6 +42,7 @@ object DataFileManager {
         GhostTracker,
         TarantulaTracker,
         DungeonSplitsTracker,
+        WaypointStore,
         TrophyFishTracker,
         HoppityTracker,
     )
