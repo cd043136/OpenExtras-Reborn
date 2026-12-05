@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "openextras-reborn",
+  "version": "${version}",
+  "name": "OpenExtras Reborn",
+  "description": "A port of OpenExtras to modern Minecraft.",
+  "authors": [
+    "cd043136"
+  ],
+  "license": "LGPL-3.0-or-later",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      {
+        "adapter": "kotlin",
+        "value": "dev.cd.openextras_reborn.OpenExtrasReborn"
+      }
+    ]
+  },
+  "mixins": [
+    "openextras-reborn.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": ">=0.169.0+26.3",
+    "fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0"
+  }
+}

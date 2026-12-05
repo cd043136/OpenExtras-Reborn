@@ -1,0 +1,25 @@
+# AI agent scratch space: reference jars, cloned sources, plans, notes
+scratch/
+
+# Gradle / Loom
+.gradle/
+.kotlin/
+build/
+out/
+run/
+.loom-cache/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+bin/
+
+# OS
+.DS_Store
+Thumbs.db
+
+*.class
+*.log
