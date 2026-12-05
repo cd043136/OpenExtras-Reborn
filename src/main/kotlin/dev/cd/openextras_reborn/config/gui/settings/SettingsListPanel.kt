@@ -3,45 +3,37 @@ package dev.cd.openextras_reborn.config.gui.settings
 import dev.cd.openextras_reborn.common.gui.LegacyGui
 import dev.cd.openextras_reborn.common.gui.LegacyInput
 import dev.cd.openextras_reborn.common.util.RenderUtils
+import dev.cd.openextras_reborn.config.core.OerConfig
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import java.awt.Color
 
 /**
  * The scrolling area behind the settings list: background, scrollbar, drag and wheel scrolling.
- * The settings themselves are drawn by [SettingsScreen] from [scrollDistance]. Its size in rows
- * is an estimate from the number of headings, settings and description lines.
+ * The settings (or a list editor's rows) are drawn by the screen from [scrollDistance].
  *
- * Works in the settings screen's GUI-scale-2 coordinates. Ported from OpenExtras
+ * Works in GUI-scale-2 coordinates. Ported from OpenExtras
  * config.gui.settings.SettingsListPanel (a copy of Forge's `GuiScrollingList`).
  */
 class SettingsListPanel(
-    private val screen: SettingsScreen,
     private val listWidth: Int,
     private val top: Int,
     private val bottom: Int,
     private val left: Int,
     private val slotHeight: Int,
-    val category: SettingsCategory,
+    /** Rows of [slotHeight] the content is high. */
+    private val size: Int,
+    val category: SettingsCategory? = null,
 ) {
+    /** The settings list of [category]. */
+    constructor(listWidth: Int, top: Int, bottom: Int, left: Int, slotHeight: Int, category: SettingsCategory) :
+        this(listWidth, top, bottom, left, slotHeight, rowsOf(category), category)
+
     var scrollDistance = 0f
     private var initialMouseClickY = -2.0f
     private var scrollFactor = 0f
     private val right = listWidth + left
-    private var size = 100
     private var pendingWheel = 0
-
-    init {
-        var rows = 0.0
-        for (subcategory in category.subcategories) {
-            rows += 2.15
-            for (entry in subcategory.entries) {
-                rows += 3.24
-                if (entry.description.contains("\n")) rows += entry.description.split("\n").size * 0.63
-            }
-        }
-        size = rows.toInt() + 5
-    }
 
     private val contentHeight: Int get() = size * slotHeight
 
@@ -65,7 +57,7 @@ class SettingsListPanel(
         val border = 4
 
         if (LegacyInput.isMouseButtonDown(0)) {
-            if (!screen.sliderDragging) {
+            if (!OerConfig.settingsScreen.sliderDragging) {
                 if (initialMouseClickY == -1.0f) {
                     if (hovering) {
                         if (mouseX in scrollBarLeft..scrollBarRight) {
@@ -102,7 +94,7 @@ class SettingsListPanel(
         g.enableScissor(left, top, left + listWidth, bottom)
         if (LegacyGui.mc.level != null) {
             if (RenderUtils.animateNextGuiOpen) {
-                val elapsed = System.currentTimeMillis() - screen.openTime
+                val elapsed = System.currentTimeMillis() - OerConfig.settingsScreen.openTime
                 var fade = 0.5f
                 if (elapsed <= 800) {
                     fade = (elapsed - 400L).toFloat() / 800
@@ -133,5 +125,20 @@ class SettingsListPanel(
             g.fill(scrollBarLeft, barTop, scrollBarRight - 1, barTop + barHeight - 1, Color(192, 192, 192, 255).rgb)
         }
         g.disableScissor()
+    }
+
+    private companion object {
+        /** An estimate from the number of headings, settings and description lines. */
+        fun rowsOf(category: SettingsCategory): Int {
+            var rows = 0.0
+            for (subcategory in category.subcategories) {
+                rows += 2.15
+                for (entry in subcategory.entries) {
+                    rows += 3.24
+                    if (entry.description.contains("\n")) rows += entry.description.split("\n").size * 0.63
+                }
+            }
+            return rows.toInt() + 5
+        }
     }
 }

@@ -109,6 +109,9 @@ object LegacyInput {
     /** The LWJGL 2 code of a 26.3 key event's scancode, or [KEY_NONE]. */
     fun keyCode(scancode: Int): Int = SCANCODE_TO_LWJGL[scancode] ?: KEY_NONE
 
+    /** `Keyboard.isKeyDown(keyCode)` with an LWJGL 2 key code. */
+    fun isKeyDown(keyCode: Int): Boolean = SCANCODE_TO_LWJGL.entries.any { it.value == keyCode && down(it.key) }
+
     /** 26.3 (SDL) mouse button → LWJGL 2 button: 0 left, 1 right, 2 middle. */
     fun mouseButton(sdlButton: Int): Int = when (sdlButton) {
         InputConstants.MOUSE_BUTTON_LEFT -> 0

@@ -55,7 +55,7 @@ class SettingsScreen : LegacyScreen() {
 
     private fun newListPanel(category: SettingsCategory): SettingsListPanel {
         val left = minOf(60, (LegacyGui.displayWidth / 20.0).toInt())
-        return SettingsListPanel(this, virtualWidth - left - 30, 45, virtualHeight - 35, left, 15, category)
+        return SettingsListPanel(virtualWidth - left - 30, 45, virtualHeight - 35, left, 15, category)
     }
 
     override fun initGui() {
@@ -170,7 +170,7 @@ class SettingsScreen : LegacyScreen() {
         if (panel != null) {
             panel.drawScreen(g, (mouseX / s).toInt(), (mouseY / s).toInt())
             searchField.drawTextBox(g)
-            val category = panel.category
+            val category = panel.category!!
             if (category == favoritesCategory && favoriteEntries.isEmpty()) {
                 pose.pushMatrix()
                 pose.translate(
