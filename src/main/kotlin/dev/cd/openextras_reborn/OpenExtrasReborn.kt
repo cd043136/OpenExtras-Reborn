@@ -9,6 +9,12 @@ import net.fabricmc.api.ClientModInitializer
 object OpenExtrasReborn : ClientModInitializer {
     const val MOD_ID = "openextras-reborn"
 
+    /** Put in front of the mod's chat messages. Ported from the OpenExtras mod class's chat prefix. */
+    const val CHAT_PREFIX = "§3[OE] §a"
+
+    @JvmStatic
+    fun getChatPrefix(): String = CHAT_PREFIX
+
     override fun onInitializeClient() {
         OeSounds.init()
         FabricBridge.init()

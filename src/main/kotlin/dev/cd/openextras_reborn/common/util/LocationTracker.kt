@@ -32,7 +32,7 @@ object LocationTracker {
         if (!onSkyblock) return
         for (entry in event.entries) {
             if (entry.contains("Area")) {
-                val match = AREA_PATTERN.find(TextCompat.stripFormatting(entry)) ?: continue
+                val match = AREA_PATTERN.find(Utils.stripFormatting(entry)) ?: continue
                 areaName = match.groups["loc"]!!.value
                 currentIsland = SkyblockIsland.fromName(areaName) ?: SkyblockIsland.UNKNOWN
                 // TODO(port): WaypointRenderer.refreshActiveWaypoints() once waypoints are ported.

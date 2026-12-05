@@ -1,6 +1,7 @@
 package dev.cd.openextras_reborn.event.hooks
 
 import dev.cd.openextras_reborn.common.util.LocationTracker
+import dev.cd.openextras_reborn.common.util.ScoreboardUtils
 import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.event.ChatPacketPostEvent
 import dev.cd.openextras_reborn.event.ChatPacketReceivedEvent
@@ -69,7 +70,7 @@ object PacketEventHooks {
                 }
             }
             if (packet is ClientboundSetPlayerTeamPacket) {
-                // TODO(port): ScoreboardUtils.onTeamsPacket(packet)
+                ScoreboardUtils.onTeamsPacket(packet)
             }
             if (packet is ClientboundSetDisplayObjectivePacket) {
                 LocationTracker.onDisplayScoreboardPacket(packet)

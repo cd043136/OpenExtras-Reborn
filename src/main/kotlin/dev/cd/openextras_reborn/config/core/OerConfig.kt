@@ -1988,7 +1988,7 @@ object OerConfig {
     @ConfigOption(
         type = OptionType.SWITCH,
         name = "Add Parsed Crystal Hollows Waypoints",
-        description = "If enabled, automatically parses and adds waypoints sent by other OpenExtras Reborn users",
+        description = "If enabled, automatically parses and adds waypoints sent by other OE users",
         category = "General",
         subcategory = "Crystal Hollows"
     )

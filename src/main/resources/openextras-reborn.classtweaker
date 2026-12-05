@@ -19,3 +19,7 @@ accessible	field	net/minecraft/client/gui/components/ChatComponent	chatScrollbar
 
 # Armour stand names (DataWatcher object 2), for the rename event
 accessible	field	net/minecraft/world/entity/Entity	DATA_CUSTOM_NAME	Lnet/minecraft/network/syncher/EntityDataAccessor;
+
+# Chat history (GuiNewChat chatLines) and item custom data without copying
+accessible	field	net/minecraft/client/gui/components/ChatComponent	allMessages	Ljava/util/List;
+accessible	field	net/minecraft/world/item/component/CustomData	tag	Lnet/minecraft/nbt/CompoundTag;
