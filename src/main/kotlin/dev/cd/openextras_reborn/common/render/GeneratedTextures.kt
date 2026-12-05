@@ -28,6 +28,12 @@ object GeneratedTextures {
     /** The colour wheel's pixels, for code that reads colours from it as OpenExtras did. */
     fun chromaWheelPixels(): Canvas = canvas(CHROMA_WHEEL) { ThemeArt.chromaWheel() }
 
+    /** OpenExtras `vignette/rarity<type>.png`. */
+    fun rarityBackground(type: Int): Identifier = texture("vignette/rarity$type") { VignetteArt.rarity(type) }
+
+    /** OpenExtras `vignette/bookmark<type>.png`. */
+    fun museumBookmark(type: Int): Identifier = texture("vignette/bookmark$type") { VignetteArt.bookmark(type) }
+
     private const val CHROMA_WHEEL = "themes/chromawheel"
 
     private fun canvas(path: String, painter: () -> Canvas): Canvas = canvases.getOrPut(path, painter)

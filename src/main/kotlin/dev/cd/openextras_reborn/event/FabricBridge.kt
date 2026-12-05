@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.event
 
+import dev.cd.openextras_reborn.common.util.RenderUtils
 import dev.cd.openextras_reborn.common.util.TextCompat
 import dev.cd.openextras_reborn.common.util.legacyText
 import dev.cd.openextras_reborn.event.game.AttackEntityEvent
@@ -52,9 +53,14 @@ object FabricBridge {
             EventBus.post(WorldEvent.Load(level))
         }
         ClientEntityEvents.ENTITY_LOAD.register { entity, level -> EventBus.post(EntityJoinWorldEvent(entity, level)) }
-        LevelRenderEvents.END_MAIN.register { context ->
+        LevelRenderEvents.COLLECT_SUBMITS.register { context ->
             val partialTicks = Minecraft.getInstance().deltaTracker.getGameTimeDeltaPartialTick(false)
-            EventBus.post(RenderWorldLastEvent(context, partialTicks))
+            RenderUtils.beginLevelRender(context)
+            try {
+                EventBus.post(RenderWorldLastEvent(context, partialTicks))
+            } finally {
+                RenderUtils.endLevelRender()
+            }
         }
 
         ScreenEvents.BEFORE_INIT.register { _, screen, _, _ ->

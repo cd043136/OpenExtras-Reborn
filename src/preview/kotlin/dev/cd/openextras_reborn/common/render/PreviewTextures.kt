@@ -19,6 +19,14 @@ fun main(args: Array<String>) {
     }
     write(ThemeArt.chromaWheel(), File(out, "themes/chromawheel.png"))
     count++
+    for (type in 0..5) {
+        write(VignetteArt.rarity(type), File(out, "vignette/rarity$type.png"))
+        count++
+    }
+    for (type in 0..2) {
+        write(VignetteArt.bookmark(type), File(out, "vignette/bookmark$type.png"))
+        count++
+    }
     // Only the count, so the build log holds no absolute paths.
     println("Wrote $count preview textures")
 }

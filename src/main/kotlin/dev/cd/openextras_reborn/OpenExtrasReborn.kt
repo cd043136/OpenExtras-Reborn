@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn
 
+import dev.cd.openextras_reborn.common.render.OeRenderTypes
 import dev.cd.openextras_reborn.common.util.LocationTracker
 import dev.cd.openextras_reborn.common.util.OeSounds
 import dev.cd.openextras_reborn.event.EventBus
@@ -17,6 +18,7 @@ object OpenExtrasReborn : ClientModInitializer {
 
     override fun onInitializeClient() {
         OeSounds.init()
+        OeRenderTypes.init()
         FabricBridge.init()
         EventBus.register(LocationTracker)
     }
