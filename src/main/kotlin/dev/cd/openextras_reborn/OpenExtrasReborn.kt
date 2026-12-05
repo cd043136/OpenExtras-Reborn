@@ -27,6 +27,7 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import net.fabricmc.api.ClientModInitializer
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
 import net.fabricmc.loader.api.FabricLoader
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -69,8 +70,10 @@ object OpenExtrasReborn : ClientModInitializer {
 
     override fun onInitializeClient() {
         ConfigManager.load()
-        // TODO(port-link): SettingsScreen creation (ConfigManager.openSettingsScreen) and, after start, the
-        //  cosmetics screen, CosmeticsLoader.loadDefaultCosmetics and the TechnoPig layer (Phase 2/3).
+        // Screens need the client's font, so the settings screen is made once the client has started.
+        ClientLifecycleEvents.CLIENT_STARTED.register { ConfigManager.openSettingsScreen() }
+        // TODO(port-link): after start, the cosmetics screen, CosmeticsLoader.loadDefaultCosmetics and the
+        //  TechnoPig layer (Phase 2/3).
         runAsync { HypixelApi.validateDeveloperKey(PersistentValues.apiKey) }
         KeyBindings.register()
         Thread(::startSession).start()

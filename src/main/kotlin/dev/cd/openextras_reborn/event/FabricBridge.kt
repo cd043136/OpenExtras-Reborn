@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.event
 
+import dev.cd.openextras_reborn.common.gui.LegacyInput
 import dev.cd.openextras_reborn.common.util.RenderUtils
 import dev.cd.openextras_reborn.common.util.TextCompat
 import dev.cd.openextras_reborn.common.util.legacyText
@@ -136,7 +137,7 @@ object FabricBridge {
     private fun wheel(amount: Double): Int = Math.round(amount * 120).toInt()
 
     private fun postMouse(screen: Screen, click: MouseButtonEvent, pressed: Boolean, pre: Boolean): Boolean {
-        val button = click.buttonInfo.button
+        val button = LegacyInput.mouseButton(click.buttonInfo.button)
         val event = if (pre) {
             GuiScreenEvent.MouseInputEvent.Pre(screen, button, pressed, 0, click.x, click.y)
         } else {

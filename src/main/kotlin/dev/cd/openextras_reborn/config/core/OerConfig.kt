@@ -12,6 +12,7 @@ import dev.cd.openextras_reborn.config.annotation.OptionType
 import dev.cd.openextras_reborn.config.annotation.PersistentValue
 import dev.cd.openextras_reborn.config.annotation.RequiresApiKey
 import dev.cd.openextras_reborn.config.annotation.UseAtOwnRisk
+import dev.cd.openextras_reborn.config.gui.settings.SettingsScreen
 
 /**
  * Every OpenExtras Reborn setting, with its default. The settings screen and the config file read
@@ -22,7 +23,10 @@ import dev.cd.openextras_reborn.config.annotation.UseAtOwnRisk
  */
 @Suppress("unused")
 object OerConfig {
-    // TODO(port): settingsScreen and cosmeticsScreen come with the settings GUI (Phase 2).
+    /** The settings screen, made once the client has started (see [ConfigManager.openSettingsScreen]). */
+    lateinit var settingsScreen: SettingsScreen
+
+    // TODO(port): cosmeticsScreen comes with the cosmetics GUI (Phase 2).
 
     // TODO(port): MiningFeatures.precursorParts once skyblock.skills.mining is ported.
     private val PRECURSOR_PARTS = listOf(
@@ -4175,7 +4179,7 @@ object OerConfig {
                 }
             }
         }
-        // TODO(port): ConfigManager.save() once config.core.ConfigManager is ported.
+        ConfigManager.save()
     }
 
     /** java.awt.Color(r, g, b, a).getRGB(). */

@@ -176,15 +176,15 @@ object PersistentValues {
 
     /** The developer key, taming level (and its multiplier), crest bonus and dates, then the settings' own values. */
     fun loadValues(json: JsonObject) {
-        if (json.has("apiKey")) apiKey = json.get("apiKey").asString
-        if (json.has("tamingLevel")) {
+        if (json.has("apiKey") && !json.get("apiKey").isJsonNull) apiKey = json.get("apiKey").asString
+        if (json.has("tamingLevel") && !json.get("tamingLevel").isJsonNull) {
             tamingLevel = json.get("tamingLevel").asInt
             tamingMultiplier = 1.0 + tamingLevel / 100.0
         }
-        if (json.has("crestBonus")) crestBonus = json.get("crestBonus").asDouble
-        if (json.has("firstUsed")) firstUsed = json.get("firstUsed").asBoolean
-        if (json.has("lastCenturyCake")) lastCenturyCake = json.get("lastCenturyCake").asLong
-        if (json.has("lastPuzzler")) lastPuzzler = json.get("lastPuzzler").asLong
+        if (json.has("crestBonus") && !json.get("crestBonus").isJsonNull) crestBonus = json.get("crestBonus").asDouble
+        if (json.has("firstUsed") && !json.get("firstUsed").isJsonNull) firstUsed = json.get("firstUsed").asBoolean
+        if (json.has("lastCenturyCake") && !json.get("lastCenturyCake").isJsonNull) lastCenturyCake = json.get("lastCenturyCake").asLong
+        if (json.has("lastPuzzler") && !json.get("lastPuzzler").isJsonNull) lastPuzzler = json.get("lastPuzzler").asLong
         ConfigManager.loadValues(json)
     }
 

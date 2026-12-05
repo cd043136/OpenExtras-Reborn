@@ -31,7 +31,8 @@ open class GuiScreenEvent(val gui: Screen) : Event() {
 
     /**
      * A key press in a screen. 1.8.9 handlers read LWJGL's `Keyboard` state; here the key is in
-     * the event: [key] is a GLFW key code. Character typing is not part of this event.
+     * the event: [key] is the SDL scancode (`InputConstants.KEY_*`, or LWJGL 2 codes through
+     * `LegacyInput.keyCode`), [scanCode] the SDL keycode. Character typing is not part of this event.
      */
     open class KeyboardInputEvent(
         gui: Screen,
