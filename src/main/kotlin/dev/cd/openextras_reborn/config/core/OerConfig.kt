@@ -1,6 +1,7 @@
 package dev.cd.openextras_reborn.config.core
 
 import dev.cd.openextras_reborn.common.data.KeyValueEntry
+import dev.cd.openextras_reborn.common.data.Rarity
 import dev.cd.openextras_reborn.config.annotation.ConfigOption
 import dev.cd.openextras_reborn.config.annotation.CustomEntryList
 import dev.cd.openextras_reborn.config.annotation.CustomList
@@ -3840,7 +3841,7 @@ object OerConfig {
         category = "Quality of Life",
         subcategory = "Museum"
     )
-    @JvmField var bookmarkColor: Int = color(170, 0, 0) // TODO(port): Rarity.SUPREME.rgb once common.data.Rarity is ported
+    @JvmField var bookmarkColor: Int = Rarity.SUPREME.getRgb()
     @ConfigOption(
         type = OptionType.SLIDER,
         name = "Bookmark Type",
