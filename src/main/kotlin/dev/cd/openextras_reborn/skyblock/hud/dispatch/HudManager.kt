@@ -2,6 +2,8 @@ package dev.cd.openextras_reborn.skyblock.hud.dispatch
 
 import dev.cd.openextras_reborn.config.core.ConfigManager
 import dev.cd.openextras_reborn.OpenExtrasReborn
+import dev.cd.openextras_reborn.screens.guieditor.GuiEditorScreen
+import dev.cd.openextras_reborn.screens.guieditor.GuiElementOptionsScreen
 import dev.cd.openextras_reborn.common.data.ChatUtils
 import dev.cd.openextras_reborn.common.util.LocationTracker
 import dev.cd.openextras_reborn.common.util.OeSounds
@@ -38,6 +40,17 @@ object HudManager {
     val font: Font
         get() = Minecraft.getInstance().font
 
+    /** Runs [draw] with the HUD drawing to [g] (the HUD editor's previews). */
+    fun drawTo(g: GuiGraphicsExtractor, draw: () -> Unit) {
+        val previous = if (::graphics.isInitialized) graphics else null
+        graphics = g
+        try {
+            draw()
+        } finally {
+            if (previous != null) graphics = previous
+        }
+    }
+
     var title = ""
     private var titleEndTime = -1L
     private var lastErrorTime = -1L
@@ -70,7 +83,8 @@ object HudManager {
 
     private fun renderAll() {
         if (OerConfig.showOnlyInSkyblock && !LocationTracker.onSkyblock) return
-        // TODO(port-link): nothing is drawn while GuiEditorScreen or GuiElementOptionsScreen is open.
+        val screen = Minecraft.getInstance().gui.screen()
+        if (screen is GuiEditorScreen || screen is GuiElementOptionsScreen) return
         val pose = graphics.pose()
         pose.pushMatrix()
         for (element in elements) {

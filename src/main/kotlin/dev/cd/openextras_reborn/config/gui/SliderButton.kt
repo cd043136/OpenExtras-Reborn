@@ -21,7 +21,7 @@ fun interface SliderListener {
  * A flat cyan slider whose fill gets stronger towards the right, with a grey knob.
  * Ported from OpenExtras config.gui.SliderButton.
  */
-class SliderButton(
+open class SliderButton(
     x: Double, y: Double, width: Int, height: Int, value: Float,
     var min: Float, var max: Float, private val step: Float, private val listener: SliderListener,
 ) : LegacyButton(0, x.toInt(), y.toInt(), "") {

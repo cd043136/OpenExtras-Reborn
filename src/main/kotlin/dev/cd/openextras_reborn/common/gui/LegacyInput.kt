@@ -84,6 +84,10 @@ object LegacyInput {
         put(InputConstants.KEY_NUMPAD5, 76)
         put(InputConstants.KEY_NUMPAD6, 77)
         put(InputConstants.KEY_ADD, 78)
+        // SDL keypad scancodes InputConstants has no names for: minus, divide, period
+        put(86, 74)
+        put(84, 181)
+        put(99, 83)
         put(InputConstants.KEY_NUMPAD1, 79)
         put(InputConstants.KEY_NUMPAD2, 80)
         put(InputConstants.KEY_NUMPAD3, 81)
