@@ -16,25 +16,27 @@ import java.awt.Color
 
 /**
  * Picks a colour setting from the colour wheel, a hex box and an alpha slider; reopens the
- * settings screen when closed. Ported from OpenExtras config.gui.settings.ColorPickerScreen.
+ * settings screen when closed. Subclasses keep the colour elsewhere ([getColor]/[setColor]).
+ *
+ * Ported from OpenExtras config.gui.settings.ColorPickerScreen.
  */
-class ColorPickerScreen(private val entry: SettingEntry) : LegacyScreen() {
+open class ColorPickerScreen(private val entry: SettingEntry?) : LegacyScreen() {
     private val wheel = GeneratedTextures.chromaWheelPixels()
     private var color = 0
     private var alpha = 0
     private var wheelX = 0
     private var wheelY = 0
-    private lateinit var hexField: SettingsSearchField
-    private lateinit var alphaSlider: SliderButton
+    protected lateinit var hexField: SettingsSearchField
+    protected lateinit var alphaSlider: SliderButton
 
-    private fun getColor(): Int = try {
-        entry.field.getInt(null)
+    open fun getColor(): Int = try {
+        entry!!.field.getInt(null)
     } catch (_: Exception) {
         Color.YELLOW.rgb
     }
 
-    private fun setColor(value: Int) {
-        runCatching { entry.field.setInt(null, value) }
+    open fun setColor(value: Int) {
+        runCatching { entry!!.field.setInt(null, value) }
     }
 
     override fun initGui() {

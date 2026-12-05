@@ -1,11 +1,13 @@
 package dev.cd.openextras_reborn.common.gui
 
+import dev.cd.openextras_reborn.common.util.TextCompat
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.resources.Identifier
+import org.joml.Vector2f
 
 /**
  * 1.8.9 `Gui`/`FontRenderer` drawing as OpenExtras's screens used it, on 26.3's GUI extractor.
@@ -31,6 +33,15 @@ object LegacyGui {
     fun drawString(g: GuiGraphicsExtractor, text: String, x: Int, y: Int, color: Int): Int {
         g.text(font, text, x, y, textColor(color), true)
         return x + font.width(text) + 1
+    }
+
+    /** `drawStringWithShadow` at a fractional position. */
+    fun drawString(g: GuiGraphicsExtractor, text: String, x: Float, y: Float, color: Int) {
+        val pose = g.pose()
+        pose.pushMatrix()
+        pose.translate(x, y)
+        g.text(font, text, 0, 0, textColor(color), true)
+        pose.popMatrix()
     }
 
     /** `FontRenderer.drawString` without shadow; returns the end x. */
@@ -78,4 +89,14 @@ object LegacyGui {
     /** `FontRenderer.trimStringToWidth`. */
     fun trimStringToWidth(text: String, width: Int, reverse: Boolean = false): String =
         font.plainSubstrByWidth(text, width, reverse)
+
+    /**
+     * `GuiScreen.drawHoveringText`: a vanilla tooltip at the mouse, drawn after everything else.
+     * [mouseX]/[mouseY] are in the units of the current pose.
+     */
+    fun drawHoveringText(g: GuiGraphicsExtractor, lines: List<String>, mouseX: Int, mouseY: Int) {
+        if (lines.isEmpty()) return
+        val at = g.pose().transformPosition(mouseX.toFloat(), mouseY.toFloat(), Vector2f())
+        g.setComponentTooltipForNextFrame(font, lines.map { TextCompat.fromLegacy(it) }, at.x.toInt(), at.y.toInt())
+    }
 }

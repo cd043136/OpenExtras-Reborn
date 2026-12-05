@@ -20,10 +20,6 @@ object WaypointStore : AbstractTracker() {
 
     val WAYPOINT_GROUPS: MutableSet<WaypointGroup> = TreeSet()
 
-    // TODO(port): OpenExtras's Swing "Import / Export Waypoints" window (a text box with Import,
-    // Import from Clipboard and Export ALL, plus an "Ingame Confirmation" box) is ported with
-    // config/gui/waypoints; it calls importWaypoints and exportAllBase64.
-
     /** Shared folders from a Base64 `{"data": [...]}`; anything that fails is ignored. */
     fun importFromBase64(text: String) {
         try {

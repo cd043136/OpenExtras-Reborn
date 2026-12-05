@@ -56,10 +56,21 @@ abstract class ListEditorScreen<T>(
     private lateinit var moveUpButton: LegacyButton
     private lateinit var moveDownButton: LegacyButton
 
-    protected val listTop: Int get() = maxOf((LIST_TOP_FRACTION * height).toInt(), 45)
+    /** The list's top is at least this far down. */
+    protected open val minListTop = 45
+
+    /** Rows are hidden this far from the bottom (and lower). */
+    protected open val rowsBottomMargin = 45
+
+    protected val listTop: Int get() = maxOf((LIST_TOP_FRACTION * height).toInt(), minListTop)
 
     override fun initGui() {
         super.initGui()
+        layoutEditor()
+    }
+
+    /** The bottom buttons, the list panel and the rows. */
+    protected open fun layoutEditor() {
         val scroll = listPanel?.scrollDistance ?: 0f
         buttonList.add(LegacyButton(1, width / 2 - 240, height - 38, 90, 20, "Add Setting"))
         buttonList.add(LegacyButton(2, width / 2 - 145, height - 38, 90, 20, "Edit Setting"))
@@ -104,13 +115,13 @@ abstract class ListEditorScreen<T>(
         drawListButtons()
     }
 
-    /** Places the buttons [isRow] accepts down the list, 30 apart, hiding those outside it. */
-    protected fun placeRows(isRow: (LegacyButton) -> Boolean) {
+    /** Places the buttons [isRow] accepts down the list, [spacing] apart, hiding those outside it. */
+    protected fun placeRows(spacing: Int = 30, isRow: (LegacyButton) -> Boolean) {
         var offset = -20
         for (button in buttonList) {
             if (!isRow(button)) continue
             placeRow(button, offset)
-            offset += 30
+            offset += spacing
         }
     }
 
@@ -118,7 +129,7 @@ abstract class ListEditorScreen<T>(
         val panel = listPanel ?: return
         val y = offset + (listTop * 2 - panel.scrollDistance).toInt() - LegacyGui.FONT_HEIGHT / 2.0
         if (y < listTop - 2 + LegacyGui.FONT_HEIGHT * 1.0 ||
-            y > minOf((height * LIST_BOTTOM_FRACTION).toInt(), height - 45) - 10
+            y > minOf((height * LIST_BOTTOM_FRACTION).toInt(), height - rowsBottomMargin) - 10
         ) {
             button.visible = false
         } else {
@@ -183,7 +194,7 @@ abstract class ListEditorScreen<T>(
         selectedRow = row
     }
 
-    private companion object {
+    protected companion object {
         const val LIST_TOP_FRACTION = 0.0884086444
         const val LIST_BOTTOM_FRACTION = 0.9115913555992141
         const val LIST_WIDTH_FRACTION = 0.875

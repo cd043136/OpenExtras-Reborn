@@ -22,7 +22,7 @@ class SettingsListPanel(
     private val left: Int,
     private val slotHeight: Int,
     /** Rows of [slotHeight] the content is high. */
-    private val size: Int,
+    var size: Int,
     val category: SettingsCategory? = null,
 ) {
     /** The settings list of [category]. */
