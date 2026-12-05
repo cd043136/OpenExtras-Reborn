@@ -21,6 +21,7 @@
   "mixins": [
     "openextras-reborn.mixins.json"
   ],
+  "accessWidener": "openextras-reborn.classtweaker",
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.3",

@@ -27,6 +27,7 @@ dependencies {
 }
 
 loom {
+    accessWidenerPath = file("src/main/resources/openextras-reborn.classtweaker")
     mods {
         register(modId) {
             sourceSet(sourceSets.main.get())

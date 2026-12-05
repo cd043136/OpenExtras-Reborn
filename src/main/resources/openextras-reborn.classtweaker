@@ -1,0 +1,18 @@
+classTweaker v2 official
+
+# Ported from OpenExtras's access transformer. Entries with no 26.3 counterpart, or with a public
+# replacement, are left out.
+
+# Container screens (GuiContainer theSlot, drawSlot, isMouseOverSlot)
+accessible	field	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	hoveredSlot	Lnet/minecraft/world/inventory/Slot;
+accessible	method	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	extractSlot	(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;II)V
+accessible	method	net/minecraft/client/gui/screens/inventory/AbstractContainerScreen	isHovering	(Lnet/minecraft/world/inventory/Slot;DD)Z
+
+# Tab list (GuiPlayerTabOverlay header, footer and its player ordering)
+accessible	field	net/minecraft/client/gui/components/PlayerTabOverlay	header	Lnet/minecraft/network/chat/Component;
+accessible	field	net/minecraft/client/gui/components/PlayerTabOverlay	footer	Lnet/minecraft/network/chat/Component;
+accessible	field	net/minecraft/client/gui/components/PlayerTabOverlay	PLAYER_COMPARATOR	Ljava/util/Comparator;
+
+# Chat (GuiNewChat drawnChatLines, scrollPos)
+accessible	field	net/minecraft/client/gui/components/ChatComponent	trimmedMessages	Ljava/util/List;
+accessible	field	net/minecraft/client/gui/components/ChatComponent	chatScrollbarPos	I
