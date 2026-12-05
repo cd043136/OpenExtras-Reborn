@@ -1,7 +1,7 @@
 package dev.cd.openextras_reborn.common.util.math
 
 /** Two values. Ported from OpenExtras common.util.math.Pair. */
-class Pair<K, V>(private val key: K, private val value: V) {
+open class Pair<K, V>(private val key: K, private val value: V) {
     constructor(pair: Pair<out K, out V>) : this(pair.getKey(), pair.getValue())
 
     fun getKey(): K = key

@@ -24,6 +24,8 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:${property("loader_version")}")
     implementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version")}")
     implementation("net.fabricmc:fabric-language-kotlin:${property("fabric_kotlin_version")}")
+    // Burrow guess solver (BOBYQA) and matrices, as OpenExtras used. Apache-2.0, bundled.
+    include(implementation("org.apache.commons:commons-math3:3.6.1")!!)
 }
 
 loom {
