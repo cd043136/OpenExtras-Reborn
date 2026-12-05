@@ -1,0 +1,168 @@
+package dev.cd.openextras_reborn.event.hooks
+
+import dev.cd.openextras_reborn.common.util.TextCompat
+import dev.cd.openextras_reborn.common.util.legacyText
+import dev.cd.openextras_reborn.event.BlockChangeEvent
+import dev.cd.openextras_reborn.event.EventBus
+import dev.cd.openextras_reborn.event.GuiOpenChangeEvent
+import dev.cd.openextras_reborn.event.LeftClickEvent
+import dev.cd.openextras_reborn.event.MiddleClickEvent
+import dev.cd.openextras_reborn.event.PlaySoundEvent
+import dev.cd.openextras_reborn.event.SpawnParticleEvent
+import dev.cd.openextras_reborn.event.container.ContainerTooltipEvent
+import dev.cd.openextras_reborn.event.entity.ArmorStandEquipEvent
+import dev.cd.openextras_reborn.event.entity.ArmorStandRenameEvent
+import dev.cd.openextras_reborn.event.entity.EntityDeathStatusEvent
+import dev.cd.openextras_reborn.event.entity.EntityHurtStatusEvent
+import dev.cd.openextras_reborn.event.game.ClientChatReceivedEvent
+import dev.cd.openextras_reborn.event.game.GuiOpenEvent
+import dev.cd.openextras_reborn.event.game.InputEvent
+import dev.cd.openextras_reborn.event.game.LivingDeathEvent
+import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+import net.minecraft.client.resources.sounds.SoundInstance
+import net.minecraft.core.BlockPos
+import net.minecraft.core.particles.ParticleOptions
+import net.minecraft.network.chat.Component
+import net.minecraft.network.syncher.EntityDataSerializers
+import net.minecraft.network.syncher.SyncedDataHolder
+import net.minecraft.network.syncher.SynchedEntityData
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.decoration.ArmorStand
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.state.BlockState
+import java.util.Optional
+
+/**
+ * The bodies of OpenExtras Reborn's event mixins, so the Java mixins stay one call long.
+ *
+ * Ported from the event-posting parts of OpenExtras's mixins (system.MixinMinecraft,
+ * MixinSoundManager, game.MixinDataWatcher, MixinWorld, render.MixinEntityLivingBase,
+ * MixinGuiContainer) and from the Forge hooks they relied on.
+ */
+object GameEventHooks {
+    /** After the main-hand swing of an attack. */
+    @JvmStatic
+    fun onLeftClick() {
+        try {
+            EventBus.post(LeftClickEvent())
+        } catch (_: Exception) {
+        }
+        // TODO(port): the block zapper undo (leftClickZapperUndo) belongs to its feature.
+    }
+
+    /** Before the middle-click pick. Returns true to cancel it. */
+    @JvmStatic
+    fun onMiddleClick(): Boolean = EventBus.post(MiddleClickEvent())
+
+    /**
+     * Before a screen change: OpenExtras's GuiOpenChangeEvent, then Forge's GuiOpenEvent. Returns
+     * the event; when it was cancelled the current screen stays, otherwise its `gui` is shown.
+     *
+     * TODO(port): 1.8.9 replaced a null screen with the title or game-over screen before these
+     * events; 26.3 does that inside setScreen, so handlers see null there.
+     */
+    @JvmStatic
+    fun onSetScreen(current: Screen?, screen: Screen?): GuiOpenEvent {
+        if (current !== screen) EventBus.post(GuiOpenChangeEvent(current, screen))
+        val event = GuiOpenEvent(screen)
+        EventBus.post(event)
+        return event
+    }
+
+    /**
+     * Forge's ClientChatReceivedEvent, before a system message or action bar text is shown.
+     * Returns the message to show, or null to drop it.
+     */
+    @JvmStatic
+    fun onChatReceived(type: Byte, message: Component): Component? {
+        val event = ClientChatReceivedEvent(type, message)
+        if (EventBus.post(event)) return null
+        return event.message
+    }
+
+    /** Before a sound plays. Returns true to cancel it. */
+    @JvmStatic
+    fun onPlaySound(sound: SoundInstance): Boolean = EventBus.post(PlaySoundEvent(sound))
+
+    /** Before a client particle is created. Returns true to cancel it. */
+    @JvmStatic
+    fun onSpawnParticle(
+        options: ParticleOptions, x: Double, y: Double, z: Double, dx: Double, dy: Double, dz: Double,
+    ): Boolean = EventBus.post(SpawnParticleEvent(options, x, y, z, dx, dy, dz))
+
+    /** Before a block changes in the client level. */
+    @JvmStatic
+    fun onSetBlock(level: Level, pos: BlockPos, state: BlockState, flags: Int) {
+        if (!level.isClientSide) return
+        val old = level.getBlockState(pos)
+        if (state !== old) EventBus.post(BlockChangeEvent(pos, old, state, flags))
+    }
+
+    /**
+     * Before an entity data value from the server is stored. Armour stand names go through
+     * [ArmorStandRenameEvent], compared as legacy `§` strings like 1.8.9's string names.
+     * Returns the value to store.
+     */
+    @JvmStatic
+    fun onAssignValue(owner: SyncedDataHolder, value: SynchedEntityData.DataValue<*>): SynchedEntityData.DataValue<*> {
+        if (false /* TODO(port): !LocationTracker.onSkyblock */) return value
+        if (owner !is ArmorStand || value.id != Entity.DATA_CUSTOM_NAME.id) return value
+        val name = (value.value as? Optional<*>)?.orElse(null) as? Component
+        val text = name.legacyText
+        val current = owner.customName.legacyText
+        if (text == current) return value
+        val event = if (current.isEmpty()) ArmorStandRenameEvent(owner, text) else ArmorStandRenameEvent(owner, text, current)
+        if (EventBus.post(event)) owner.discard()
+        if (event.newName == text) return value
+        return SynchedEntityData.DataValue(
+            value.id, EntityDataSerializers.OPTIONAL_COMPONENT, Optional.of<Component>(TextCompat.fromLegacy(event.newName)),
+        )
+    }
+
+    /** Before an item is put in an armour stand's slot. */
+    @JvmStatic
+    fun onSetItemSlot(entity: LivingEntity, slot: EquipmentSlot, stack: ItemStack) {
+        if (entity !is ArmorStand) return
+        val legacySlot = when (slot) {
+            EquipmentSlot.MAINHAND -> 0
+            EquipmentSlot.FEET -> 1
+            EquipmentSlot.LEGS -> 2
+            EquipmentSlot.CHEST -> 3
+            EquipmentSlot.HEAD -> 4
+            else -> return
+        }
+        EventBus.post(ArmorStandEquipEvent(entity, legacySlot, stack))
+    }
+
+    /**
+     * The server reported damage to [entity]. In 1.8.9 this was entity status 2; 26.3 sends a
+     * damage event packet instead.
+     */
+    @JvmStatic
+    fun onDamageEvent(entity: LivingEntity) {
+        if (false /* TODO(port): OerConfig.showDamageCalculations */) EventBus.post(EntityHurtStatusEvent(entity))
+    }
+
+    /** Entity status [id] from the server; 3 is a death. */
+    @JvmStatic
+    fun onEntityEvent(entity: LivingEntity, id: Byte) {
+        if (id.toInt() != 3) return
+        if (false /* TODO(port): OerConfig.showDamageCalculations */) EventBus.post(EntityDeathStatusEvent(entity))
+        EventBus.post(LivingDeathEvent(entity))
+    }
+
+    /** Before a container screen draws its tooltip. Returns true to skip the tooltip. */
+    @JvmStatic
+    fun onContainerTooltip(screen: AbstractContainerScreen<*>, mouseX: Int, mouseY: Int): Boolean =
+        EventBus.post(ContainerTooltipEvent(mouseX, mouseY, screen))
+
+    /** After a key event that arrived while no screen was open. */
+    @JvmStatic
+    fun onKeyInput(key: Int, scanCode: Int, action: Int, modifiers: Int) {
+        EventBus.post(InputEvent.KeyInputEvent(key, scanCode, action, modifiers))
+    }
+}

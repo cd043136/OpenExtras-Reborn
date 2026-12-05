@@ -2,7 +2,19 @@
   "required": true,
   "package": "dev.cd.openextras_reborn.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": [],
+  "client": [
+    "game.MixinLevel",
+    "game.MixinLivingEntity",
+    "game.MixinSynchedEntityData",
+    "network.MixinClientPacketListener",
+    "network.MixinConnection",
+    "render.MixinAbstractContainerScreen",
+    "render.MixinParticleEngine",
+    "system.MixinGui",
+    "system.MixinKeyboardHandler",
+    "system.MixinMinecraft",
+    "system.MixinSoundManager"
+  ],
   "injectors": {
     "defaultRequire": 1
   },
