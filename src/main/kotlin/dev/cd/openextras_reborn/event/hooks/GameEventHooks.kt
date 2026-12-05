@@ -1,6 +1,8 @@
 package dev.cd.openextras_reborn.event.hooks
 
+import dev.cd.openextras_reborn.common.util.LocationTracker
 import dev.cd.openextras_reborn.common.util.TextCompat
+import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.common.util.legacyText
 import dev.cd.openextras_reborn.event.BlockChangeEvent
 import dev.cd.openextras_reborn.event.EventBus
@@ -109,7 +111,7 @@ object GameEventHooks {
      */
     @JvmStatic
     fun onAssignValue(owner: SyncedDataHolder, value: SynchedEntityData.DataValue<*>): SynchedEntityData.DataValue<*> {
-        if (false /* TODO(port): !LocationTracker.onSkyblock */) return value
+        if (!LocationTracker.onSkyblock) return value
         if (owner !is ArmorStand || value.id != Entity.DATA_CUSTOM_NAME.id) return value
         val name = (value.value as? Optional<*>)?.orElse(null) as? Component
         val text = name.legacyText
@@ -144,14 +146,14 @@ object GameEventHooks {
      */
     @JvmStatic
     fun onDamageEvent(entity: LivingEntity) {
-        if (false /* TODO(port): OerConfig.showDamageCalculations */) EventBus.post(EntityHurtStatusEvent(entity))
+        if (OerConfig.showDamageCalculations) EventBus.post(EntityHurtStatusEvent(entity))
     }
 
     /** Entity status [id] from the server; 3 is a death. */
     @JvmStatic
     fun onEntityEvent(entity: LivingEntity, id: Byte) {
         if (id.toInt() != 3) return
-        if (false /* TODO(port): OerConfig.showDamageCalculations */) EventBus.post(EntityDeathStatusEvent(entity))
+        if (OerConfig.showDamageCalculations) EventBus.post(EntityDeathStatusEvent(entity))
         EventBus.post(LivingDeathEvent(entity))
     }
 

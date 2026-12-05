@@ -1,5 +1,7 @@
 package dev.cd.openextras_reborn.event.hooks
 
+import dev.cd.openextras_reborn.common.util.LocationTracker
+import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.event.ChatPacketPostEvent
 import dev.cd.openextras_reborn.event.ChatPacketReceivedEvent
 import dev.cd.openextras_reborn.event.EventBus
@@ -70,7 +72,7 @@ object PacketEventHooks {
                 // TODO(port): ScoreboardUtils.onTeamsPacket(packet)
             }
             if (packet is ClientboundSetDisplayObjectivePacket) {
-                // TODO(port): LocationTracker.onDisplayScoreboardPacket(packet)
+                LocationTracker.onDisplayScoreboardPacket(packet)
             }
         } catch (e: Exception) {
             logError(e)
@@ -102,7 +104,7 @@ object PacketEventHooks {
             if (packet is ClientboundSystemChatPacket && player != null) {
                 EventBus.post(ChatPacketPostEvent(if (packet.overlay) 2 else 0, packet.content))
             }
-            if (true /* TODO(port): LocationTracker.onSkyblock */) {
+            if (LocationTracker.onSkyblock) {
                 EventBus.post(PacketReceivedEvent(packet))
             }
         } catch (e: Exception) {
@@ -113,12 +115,12 @@ object PacketEventHooks {
     /** From the container screen's slot click. Returns true to cancel the click. */
     @JvmStatic
     fun onSlotClick(slot: Slot?, screen: AbstractContainerScreen<*>, slotId: Int, button: Int, clickType: Int): Boolean {
-        if (false /* TODO(port): !LocationTracker.onSkyblock */) return false
+        if (!LocationTracker.onSkyblock) return false
         try {
             if (slot == null || !slot.hasItem() || slot.item.componentsPatch.isEmpty) return false
             return EventBus.post(SlotClickEvent(slot, screen, slotId, button, clickType))
         } catch (e: Exception) {
-            if (false /* TODO(port): OerConfig.devMode */) logError(e)
+            if (OerConfig.devMode) logError(e)
         }
         return false
     }
@@ -129,7 +131,7 @@ object PacketEventHooks {
      */
     @JvmStatic
     fun onDrawSlot(graphics: GuiGraphicsExtractor, slot: Slot?, screen: AbstractContainerScreen<*>, overlay: Boolean): Boolean {
-        if (false /* TODO(port): !LocationTracker.onSkyblock */) return false
+        if (!LocationTracker.onSkyblock) return false
         try {
             if (slot == null || !slot.hasItem() || slot.item.componentsPatch.isEmpty) return false
             val event: SlotEvent = when {
@@ -140,12 +142,12 @@ object PacketEventHooks {
             event.graphics = graphics
             return EventBus.post(event)
         } catch (e: Exception) {
-            if (false /* TODO(port): OerConfig.devMode */) logError(e)
+            if (OerConfig.devMode) logError(e)
         }
         return false
     }
 
     private fun logError(e: Exception) {
-        if (true /* TODO(port): OerConfig.showErrorMessage */) logger.error("Error in a packet hook", e)
+        if (OerConfig.showErrorMessage) logger.error("Error in a packet hook", e)
     }
 }
