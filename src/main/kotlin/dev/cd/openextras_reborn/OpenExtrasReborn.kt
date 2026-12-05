@@ -8,6 +8,7 @@ import dev.cd.openextras_reborn.common.util.LocationTracker
 import dev.cd.openextras_reborn.common.util.OeSounds
 import dev.cd.openextras_reborn.event.EventBus
 import dev.cd.openextras_reborn.event.FabricBridge
+import dev.cd.openextras_reborn.service.NeuPetRepo
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.ChatDispatcher
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.TickDispatcher
@@ -52,5 +53,6 @@ object OpenExtrasReborn : ClientModInitializer {
         EventBus.register(TickDispatcher)
         EventBus.register(ChatDispatcher)
         HudManager.init()
+        NeuPetRepo.load()
     }
 }

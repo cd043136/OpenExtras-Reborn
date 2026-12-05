@@ -5,6 +5,7 @@ import com.google.gson.JsonParser
 import dev.cd.openextras_reborn.common.data.BestiaryMob
 import dev.cd.openextras_reborn.common.data.BestiaryProgress
 import dev.cd.openextras_reborn.common.data.BestiaryUtils
+import dev.cd.openextras_reborn.common.data.PetData
 import dev.cd.openextras_reborn.common.data.SkillLevel
 import dev.cd.openextras_reborn.common.data.SkillType
 import dev.cd.openextras_reborn.common.data.SlayerLevel
@@ -429,5 +430,122 @@ object ProfileStats {
             "[§a" + NUMBER_FORMAT.format(experience.toLong()) + "§6/§a" + NUMBER_FORMAT.format(XpTables.HOTM[level].toLong()) + "§6]"
         }
         return "§6Level §d$level§6 - $progress"
+    }
+
+    private val RARITY_SCORES = mapOf("Mythic" to 6, "Legendary" to 5, "Epic" to 4, "Rare" to 3, "Uncommon" to 2, "Common" to 1)
+
+    /**
+     * One line per pet ("Legendary Bee (100)", the active one marked with its XP, the held item
+     * after a "*"), then the pet score with its Magic Find bonus and the unique pet count; sorted
+     * by rarity, then level. Null without a profile.
+     */
+    fun petSummary(profile: JsonObject?, uuid: String): ArrayList<String>? {
+        val summary = ArrayList<String>()
+        val bestByType = HashMap<String, Int>()
+        profile ?: return null
+        try {
+            val table = XpTables.PET
+            for (element in member(profile, uuid).getAsJsonArray("pets")) {
+                val pet = element.asJsonObject
+                val type = Utils.capitalizeWords(pet.get("type").asString.replace("_", " ").lowercase())
+                val active = pet.get("active").asBoolean
+                var tier = Utils.capitalizeWords(pet.get("tier").asString.lowercase())
+                val heldItem = pet.get("heldItem")
+                if (!heldItem.isJsonNull) {
+                    if (heldItem.asString == "PET_ITEM_TIER_BOOST") {
+                        tier = when {
+                            tier.equals("COMMON", ignoreCase = true) -> "UNCOMMON"
+                            tier.equals("UNCOMMON", ignoreCase = true) -> "RARE"
+                            tier.equals("RARE", ignoreCase = true) -> "EPIC"
+                            tier.equals("EPIC", ignoreCase = true) -> "LEGENDARY"
+                            else -> tier
+                        }
+                    }
+                    tier = Utils.capitalizeWords(tier.lowercase())
+                }
+                bestByType.merge(type, RARITY_SCORES.getValue(tier), ::maxOf)
+                val exp = pet.get("exp").asDouble
+                val offset = PetData.rarityOffset(tier)
+                val maxLevel = if (pet.get("type").asString == "GOLDEN_DRAGON") 200 else 100
+                val level = minOf(PetData.levelFor(exp, offset, maxLevel), maxLevel)
+                var line = "$tier $type ($level)"
+                if (active) {
+                    line = if (level < maxLevel) {
+                        ">>> " + line + " - Active " +
+                            NUMBER_FORMAT.format((exp.toInt() - table[level + offset - 1] + table[offset]).toLong()) + "/" +
+                            NUMBER_FORMAT.format((table[level + offset] - table[level + offset - 1]).toLong()) + " <<<"
+                    } else {
+                        ">>> $line - Active MAX LEVEL <<<"
+                    }
+                }
+                if (!heldItem.isJsonNull) {
+                    var itemName = Utils.capitalizeWords(heldItem.asString.replace("_", " ").lowercase())
+                    itemName = when {
+                        itemName.contains("Epic") -> "§5$itemName"
+                        itemName.contains("Rare") -> "§9$itemName"
+                        itemName.contains("Uncommon") -> "§a$itemName"
+                        itemName.contains("Common") -> "§f$itemName"
+                        else -> itemName
+                    }
+                    line += "*$itemName"
+                }
+                summary.add(line)
+            }
+            val petScore = bestByType.values.sum()
+            val magicFind = when {
+                petScore >= 175 -> 7
+                petScore >= 130 -> 6
+                petScore >= 100 -> 5
+                petScore >= 75 -> 4
+                petScore >= 50 -> 3
+                petScore >= 25 -> 2
+                petScore >= 10 -> 1
+                else -> 0
+            }
+            summary.add("§7Pet Score: §f$petScore §b(+$magicFind MF)")
+            // OpenExtras counted the pets in its server's pet data; without that data the line is left out.
+            val petCount = NeuPetRepo.petCount ?: return sortByRarity(summary)
+            summary.add("§7Unique Pets: §f" + bestByType.size + " / " + petCount)
+        } catch (_: Exception) {
+        }
+        return sortByRarity(summary)
+    }
+
+    /** Mythic to common lines (each by level, highest first), then the rest in order. */
+    private fun sortByRarity(lines: List<String>): ArrayList<String> {
+        val buckets = List(7) { ArrayList<String>() }
+        for (line in lines) {
+            val lower = line.lowercase()
+            val bucket = when {
+                lower.contains("mythic") -> 0
+                lower.contains("legendary") -> 1
+                lower.contains("epic") -> 2
+                lower.contains("rare") -> 3
+                lower.contains("uncommon") -> 4
+                lower.contains("common") -> 5
+                else -> 6
+            }
+            buckets[bucket].add(line)
+        }
+        val sorted = ArrayList<String>()
+        for (i in 0 until 6) sorted.addAll(sortByLevel(buckets[i]))
+        sorted.addAll(buckets[6])
+        return sorted
+    }
+
+    /** Selection sort on the number in the first brackets, highest first (ties keep OpenExtras's order). */
+    private fun sortByLevel(lines: List<String>): List<String> {
+        val texts = lines.toTypedArray()
+        fun level(text: String) = text.substring(text.indexOf("(") + 1, text.indexOf(")")).toInt()
+        for (i in 0 until texts.size - 1) {
+            var best = i
+            for (j in i + 1 until texts.size) {
+                if (level(texts[j]) > level(texts[best])) best = j
+            }
+            val swap = texts[best]
+            texts[best] = texts[i]
+            texts[i] = swap
+        }
+        return texts.toList()
     }
 }
