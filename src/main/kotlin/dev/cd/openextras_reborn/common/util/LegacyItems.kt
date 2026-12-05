@@ -19,26 +19,22 @@ import org.slf4j.LoggerFactory
  * text in 1.8.9 data and become styled components here; the SkyBlock data (`ExtraAttributes`)
  * becomes the item's custom data, as on the live server.
  *
+ * Items the mod saves itself (the storage cache) are written in this version's format with its
+ * data version, and read back through the same fixers.
+ *
  * TODO(port): not checked in game yet (skulls, potions, leather colours).
  */
 object LegacyItems {
-    private const val LEGACY_DATA_VERSION = 99
+    const val LEGACY_DATA_VERSION = 99
 
     private val logger = LoggerFactory.getLogger("OpenExtras Reborn")
 
+    val currentDataVersion: Int
+        get() = SharedConstants.getCurrentVersion().dataVersion().version()
+
     /** The item, or an empty stack if it can't be read or no world is loaded. */
     fun fromLegacyTag(tag: CompoundTag): ItemStack {
-        if (tag.isEmpty) return ItemStack.EMPTY
-        val registries = Minecraft.getInstance().connection?.registryAccess() ?: return ItemStack.EMPTY
-        val fixed = DataFixers.getDataFixer().update(
-            References.ITEM_STACK,
-            Dynamic(registries.createSerializationContext(NbtOps.INSTANCE), tag),
-            LEGACY_DATA_VERSION,
-            SharedConstants.getCurrentVersion().dataVersion().version(),
-        )
-        val stack = ItemStack.OPTIONAL_CODEC.parse(fixed)
-            .resultOrPartial { logger.warn("Could not read a 1.8.9 item: {}", it) }
-            .orElse(ItemStack.EMPTY)
+        val stack = parse(tag, LEGACY_DATA_VERSION)
         if (stack.isEmpty) return stack
         stack.get(DataComponents.CUSTOM_NAME)?.let { stack.set(DataComponents.CUSTOM_NAME, TextCompat.fromLegacy(it.string)) }
         stack.get(DataComponents.LORE)?.let { lore ->
@@ -48,5 +44,32 @@ object LegacyItems {
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(data.copyTag().getCompoundOrEmpty("ExtraAttributes")))
         }
         return stack
+    }
+
+    /** An item saved by [toTag] under [dataVersion] (1.8.9 data if it is [LEGACY_DATA_VERSION]). */
+    fun fromTag(tag: CompoundTag, dataVersion: Int): ItemStack =
+        if (dataVersion == LEGACY_DATA_VERSION) fromLegacyTag(tag) else parse(tag, dataVersion)
+
+    /** The item in this version's format, or an empty tag if no world is loaded. */
+    fun toTag(stack: ItemStack): CompoundTag {
+        if (stack.isEmpty) return CompoundTag()
+        val registries = Minecraft.getInstance().connection?.registryAccess() ?: return CompoundTag()
+        return ItemStack.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), stack)
+            .resultOrPartial { logger.warn("Could not save an item: {}", it) }
+            .orElse(null) as? CompoundTag ?: CompoundTag()
+    }
+
+    private fun parse(tag: CompoundTag, dataVersion: Int): ItemStack {
+        if (tag.isEmpty) return ItemStack.EMPTY
+        val registries = Minecraft.getInstance().connection?.registryAccess() ?: return ItemStack.EMPTY
+        val fixed = DataFixers.getDataFixer().update(
+            References.ITEM_STACK,
+            Dynamic(registries.createSerializationContext(NbtOps.INSTANCE), tag),
+            dataVersion,
+            currentDataVersion,
+        )
+        return ItemStack.OPTIONAL_CODEC.parse(fixed)
+            .resultOrPartial { logger.warn("Could not read an item: {}", it) }
+            .orElse(ItemStack.EMPTY)
     }
 }

@@ -3,6 +3,7 @@ package dev.cd.openextras_reborn.common.data
 import dev.cd.openextras_reborn.common.util.LegacyItems
 import dev.cd.openextras_reborn.common.util.Utils
 import dev.cd.openextras_reborn.config.core.OerConfig
+import dev.cd.openextras_reborn.service.CachedData
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtAccounter
 import net.minecraft.nbt.NbtIo
@@ -37,12 +38,12 @@ object BackpackPreview {
         val skyblockId = Utils.getSkyblockId(stack)
         if (skyblockId.isEmpty()) return null
         if (OerConfig.showStoragePreviews) {
-            backpackContents[Utils.getItemUuid(stack)]?.let { return it }
+            CachedData.backpackContents[Utils.getItemUuid(stack)]?.let { return it }
             if (isStorageShortcut(stack)) {
                 val extra = Utils.getExtraAttributes(stack)
                 if (extra != null && extra.contains("shortcut_slot")) {
-                    val slotId = backpackSlotIds[(extra.getIntOr("shortcut_slot", 0) + 1).toString()]
-                    slotId?.let { backpackContents[it] }?.let { return it }
+                    val slotId = CachedData.backpackSlotIds[(extra.getIntOr("shortcut_slot", 0) + 1).toString()]
+                    slotId?.let { CachedData.backpackContents[it] }?.let { return it }
                 }
             }
         }
@@ -88,21 +89,13 @@ object BackpackPreview {
     /** Copies the storage cache into the settings (backpackCache, backpackSlots) and saves them. */
     fun reloadBackpackSlots() {
         OerConfig.backpackCache.clear()
-        for ((id, contents) in backpackContents) {
-            OerConfig.backpackCache.add(KeyValueEntry(id, encodeItems(contents)))
+        for ((id, contents) in CachedData.backpackContents) {
+            OerConfig.backpackCache.add(KeyValueEntry(id, CachedData.encodeItems(contents)))
         }
         OerConfig.backpackSlots.clear()
-        backpackSlotIds.forEach { (slot, id) -> OerConfig.backpackSlots.add(KeyValueEntry(slot, id)) }
+        CachedData.backpackSlotIds.forEach { (slot, id) -> OerConfig.backpackSlots.add(KeyValueEntry(slot, id)) }
         saveConfig()
     }
-
-    // TODO(port-link): CachedData.backpackContents / backpackSlotIds (service).
-    private val backpackContents: MutableMap<String, Array<ItemStack?>> = HashMap()
-    private val backpackSlotIds: MutableMap<String, String> = HashMap()
-
-    // TODO(port-link): HypixelApi.encodeItems (service).
-    @Suppress("UNUSED_PARAMETER")
-    private fun encodeItems(contents: Array<ItemStack?>): String = ""
 
     // TODO(port-link): the mod object's configManager.save() (Phase 2).
     private fun saveConfig() {}

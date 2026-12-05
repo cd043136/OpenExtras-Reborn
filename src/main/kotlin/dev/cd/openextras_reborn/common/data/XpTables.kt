@@ -28,9 +28,55 @@ object XpTables {
     )
 
     /**
+     * Total pet XP, 220 entries; a pet of a rarity counts from that rarity's offset (see
+     * [petLevel]). Built from SkyBlock's public per-level pet XP: 119 levels shared by every
+     * rarity, then the Golden Dragon's levels 101 (free), 102 and 103-200.
+     */
+    val PET: IntArray = run {
+        val perLevel = intArrayOf(
+            100, 110, 120, 130, 145, 160, 175, 190, 210, 230, 250, 275, 300, 330, 360, 400, 440, 490, 540, 600,
+            660, 730, 800, 880, 960, 1050, 1150, 1260, 1380, 1510, 1650, 1800, 1960, 2130, 2310, 2500, 2700, 2920,
+            3160, 3420, 3700, 4000, 4350, 4750, 5200, 5700, 6300, 7000, 7800, 8700, 9700, 10800, 12000, 13300,
+            14700, 16200, 17800, 19500, 21300, 23200, 25200, 27400, 29800, 32400, 35200, 38200, 41400, 44800,
+            48400, 52200, 56200, 60400, 64800, 69400, 74200, 79200, 84700, 90700, 97200, 104200, 111700, 119700,
+            128200, 137200, 146700, 156700, 167700, 179700, 192700, 206700, 221700, 237700, 254700, 272700,
+            291700, 311700, 333700, 357700, 383700, 411700, 441700, 476700, 516700, 561700, 611700, 666700,
+            726700, 791700, 861700, 936700, 1016700, 1101700, 1191700, 1286700, 1386700, 1496700, 1616700,
+            1746700, 1886700, 0, 5555,
+        )
+        val table = IntArray(220)
+        for (i in 1 until table.size) table[i] = table[i - 1] + (perLevel.getOrNull(i - 1) ?: 1886700)
+        table
+    }
+
+    /**
+     * A pet's level from its rarity and total XP, at most 100 (200 for the Golden Dragon).
+     * Mythic and unknown rarities count from the common offset, as in OpenExtras.
+     */
+    fun petLevel(tier: String, exp: Int, goldenDragon: Boolean): Int {
+        val offset = when {
+            tier.equals("UNCOMMON", ignoreCase = true) -> 6
+            tier.equals("RARE", ignoreCase = true) -> 11
+            tier.equals("EPIC", ignoreCase = true) -> 16
+            tier.equals("LEGENDARY", ignoreCase = true) -> 20
+            else -> 0
+        }
+        val maxLevel = if (goldenDragon) 200 else 100
+        var level = -1
+        for (i in offset..offset + maxLevel) {
+            level = i - offset
+            if (i < PET.size && PET[i] - PET[offset] > exp) break
+        }
+        return minOf(level, maxLevel)
+    }
+
+    /**
      * The Catacombs level with its progress, cut to 3 decimals. Past level 51 every 200M XP is one
      * more level's worth of progress on top of 51.
      */
+    /** Heart of the Mountain XP needed for each level after the first (level 7 is the last). */
+    val HOTM = intArrayOf(0, 3000, 9000, 25000, 60000, 100000, 150000)
+
     fun xpToCatacombsLevel(xp: Double): Double {
         var level = 0
         for (threshold in CATACOMBS) {

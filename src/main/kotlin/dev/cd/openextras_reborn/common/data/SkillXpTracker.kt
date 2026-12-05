@@ -11,7 +11,7 @@ import java.util.Locale
  * without gains and stopping `timeOutTime` seconds into a pause. Tracking starts on the third
  * gain.
  *
- * Ported from OpenExtras common.data.SkillXpTracker.
+ * Ported from OpenExtras common.data.SkillXpTracker and service.SkillData.
  */
 class SkillXpTracker(val skill: SkillType) {
     private var lastGainTime = 0L
@@ -209,8 +209,19 @@ class SkillXpTracker(val skill: SkillType) {
     companion object {
         private val NUMBER_FORMAT: NumberFormat = NumberFormat.getInstance(Locale.US)
 
-        // TODO(port-link): SkillData.skillProgressList (service).
-        private val skillProgressList: MutableList<SkillXpTracker> = ArrayList()
+        /** The trackers shown, in the order they were turned on. */
+        val skillProgressList: MutableList<SkillXpTracker> = ArrayList()
+
+        /** The tracker of each skill with one (not taming, dungeons or carpentry). */
+        val BY_SKILL: Map<SkillType, SkillXpTracker> = listOf(
+            SkillType.FARMING,
+            SkillType.FISHING,
+            SkillType.FORAGING,
+            SkillType.COMBAT,
+            SkillType.ALCHEMY,
+            SkillType.ENCHANTING,
+            SkillType.MINING,
+        ).associateWith { SkillXpTracker(it) }
 
         fun pauseAll() {
             try {

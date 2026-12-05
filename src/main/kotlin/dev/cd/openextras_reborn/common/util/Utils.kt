@@ -314,6 +314,21 @@ object Utils {
 
     fun truncate(text: String, length: Int): String = if (text.length > length) text.substring(0, length) else text
 
+    /** The first letter of each whitespace-separated word in title case, the rest unchanged (commons-lang's WordUtils.capitalize). */
+    fun capitalizeWords(text: String): String {
+        val chars = text.toCharArray()
+        var wordStart = true
+        for (i in chars.indices) {
+            if (Character.isWhitespace(chars[i])) {
+                wordStart = true
+            } else if (wordStart) {
+                chars[i] = Character.toTitleCase(chars[i])
+                wordStart = false
+            }
+        }
+        return String(chars)
+    }
+
     fun truncateOrPadZeros(text: String, length: Int): String {
         if (text.length > length) return text.substring(0, length)
         return text + "0".repeat(length - text.length)

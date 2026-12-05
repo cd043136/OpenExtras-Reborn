@@ -3,6 +3,7 @@ package dev.cd.openextras_reborn.common.util
 import dev.cd.openextras_reborn.common.tracker.TrophyFish
 import com.google.gson.JsonParser
 import dev.cd.openextras_reborn.common.data.Rarity
+import dev.cd.openextras_reborn.common.data.XpTables
 import net.minecraft.core.component.DataComponents
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -129,8 +130,7 @@ object ItemValueUtils {
             val json = JsonParser.parseString(petInfo).asJsonObject
             val exp = json.get("exp").asInt
             val tier = json.get("tier").asString
-            // TODO(port-link): HypixelApi.getPetLevel(tier, exp, petInfo.contains("GOLDEN_DRAGON"))
-            val petLevel = 0
+            val petLevel = XpTables.petLevel(tier, exp, petInfo.contains("GOLDEN_DRAGON"))
             text = "LVL_" + petLevel + "_" + tier + "_" + json.get("type").asString
         }
         if (text.contains("BRONZE") || text.contains("SILVER") || text.contains("GOLD") || text.contains("DIAMOND")) {
