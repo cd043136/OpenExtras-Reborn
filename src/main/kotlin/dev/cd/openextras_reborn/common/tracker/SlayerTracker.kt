@@ -5,6 +5,7 @@ import dev.cd.openextras_reborn.OpenExtrasReborn
 import dev.cd.openextras_reborn.common.data.ChatUtils
 import dev.cd.openextras_reborn.common.util.Utils
 import dev.cd.openextras_reborn.config.core.OerConfig
+import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
 import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
@@ -181,7 +182,7 @@ object SlayerTracker : AbstractTracker() {
         }
         if (rareDrop != null) {
             if (OerConfig.announceRareDrops) {
-                RARE_DROPS.getValue(slayer).entries.firstOrNull { it.value == index }?.let { showTitle("§a" + it.key, 2) }
+                RARE_DROPS.getValue(slayer).entries.firstOrNull { it.value == index }?.let { HudManager.showTitle("§a" + it.key, 2) }
             }
             if (rareDrop.reset) resetRngCounter()
         }
@@ -193,11 +194,6 @@ object SlayerTracker : AbstractTracker() {
     private fun bossKilled() {
         // TODO(port-link): MiscFeatures.lastSlayerDropTime = System.currentTimeMillis()
         bossesSinceRng++
-    }
-
-    // TODO(port-link): HudManager.showTitle(text, seconds)
-    @Suppress("UNUSED_PARAMETER")
-    private fun showTitle(text: String, seconds: Int) {
     }
 
     /**

@@ -1,22 +1,25 @@
 package dev.cd.openextras_reborn
 
+import com.google.common.util.concurrent.ThreadFactoryBuilder
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import dev.cd.openextras_reborn.common.render.OeRenderTypes
 import dev.cd.openextras_reborn.common.util.LocationTracker
 import dev.cd.openextras_reborn.common.util.OeSounds
 import dev.cd.openextras_reborn.event.EventBus
 import dev.cd.openextras_reborn.event.FabricBridge
-import com.google.common.util.concurrent.ThreadFactoryBuilder
-import com.google.gson.Gson
-import com.google.gson.GsonBuilder
-import net.fabricmc.api.ClientModInitializer
-import net.fabricmc.loader.api.FabricLoader
-import org.slf4j.Logger
-import org.slf4j.LoggerFactory
+import dev.cd.openextras_reborn.skyblock.hud.dispatch.ChatDispatcher
+import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
+import dev.cd.openextras_reborn.skyblock.hud.dispatch.TickDispatcher
 import java.nio.file.Path
 import java.util.concurrent.Executor
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import net.fabricmc.api.ClientModInitializer
+import net.fabricmc.loader.api.FabricLoader
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 
 object OpenExtrasReborn : ClientModInitializer {
     const val MOD_ID = "openextras-reborn"
@@ -46,5 +49,8 @@ object OpenExtrasReborn : ClientModInitializer {
         OeRenderTypes.init()
         FabricBridge.init()
         EventBus.register(LocationTracker)
+        EventBus.register(TickDispatcher)
+        EventBus.register(ChatDispatcher)
+        HudManager.init()
     }
 }

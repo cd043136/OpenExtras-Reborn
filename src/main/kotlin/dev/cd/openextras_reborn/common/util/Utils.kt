@@ -7,9 +7,18 @@ import com.mojang.authlib.GameProfile
 import com.mojang.authlib.properties.Property
 import com.mojang.authlib.properties.PropertyMap
 import dev.cd.openextras_reborn.common.data.ChatUtils
-import net.minecraft.client.multiplayer.chat.GuiMessage
+import dev.cd.openextras_reborn.skyblock.hud.HudRenderable
+import java.nio.charset.StandardCharsets
+import java.text.NumberFormat
+import java.util.Base64
+import java.util.Locale
+import java.util.Random
+import java.util.UUID
+import java.util.regex.Pattern
+import kotlin.math.pow
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.ChatComponent
+import net.minecraft.client.multiplayer.chat.GuiMessage
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponents
@@ -17,11 +26,11 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.server.network.Filterable
 import net.minecraft.util.Mth
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.decoration.ItemFrame
-import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.CustomData
@@ -39,14 +48,6 @@ import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
-import java.nio.charset.StandardCharsets
-import java.text.NumberFormat
-import java.util.Base64
-import java.util.Locale
-import java.util.Random
-import java.util.UUID
-import java.util.regex.Pattern
-import kotlin.math.pow
 
 /**
  * OpenExtras's grab bag of helpers: text, numbers, time, items and a few world queries.
@@ -74,18 +75,10 @@ object Utils {
     /** Removes every formatting code, including runs like `§§a`. */
     fun stripFormatting(text: String): String = FORMATTING_PATTERN.matcher(text).replaceAll("")
 
-    /** OpenExtras formats these through HudRenderable.formatDurationSeconds. */
-    fun formatNumber(seconds: Int): String = formatDurationSeconds(seconds.toLong())
+    fun formatNumber(seconds: Int): String = HudRenderable.formatDurationSeconds(seconds.toLong())
 
-    fun formatNumber(seconds: Long): String = formatDurationSeconds(seconds)
+    fun formatNumber(seconds: Long): String = HudRenderable.formatDurationSeconds(seconds)
 
-    // TODO(port-link): call HudRenderable.formatDurationSeconds once skyblock.hud is ported.
-    private fun formatDurationSeconds(s: Long): String = when {
-        s / 60L == 0L -> "${s}s"
-        s / 3600L == 0L -> "${s / 60L}m${s % 60L}s"
-        s / 86400L == 0L -> "${s / 3600L}h${s % 3600L / 60L}m"
-        else -> "${s / 86400L}d${s % 86400L / 3600L}h"
-    }
 
     /** Copies [text] and, if [message] is given, says so in chat. */
     fun copyToClipboard(text: String, message: String?) {

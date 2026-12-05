@@ -1,19 +1,20 @@
 package dev.cd.openextras_reborn.common.util
 
+import dev.cd.openextras_reborn.common.data.ChatUtils
 import dev.cd.openextras_reborn.common.tracker.DungeonSplitsTracker
 import dev.cd.openextras_reborn.config.core.DataFileManager
-import dev.cd.openextras_reborn.common.data.ChatUtils
 import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.event.SubscribeEvent
 import dev.cd.openextras_reborn.event.TabListUpdateEvent
 import dev.cd.openextras_reborn.event.game.ClientChatReceivedEvent
-import net.minecraft.client.Minecraft
-import net.minecraft.util.Mth
+import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
 import java.util.regex.Pattern
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
+import net.minecraft.client.Minecraft
+import net.minecraft.util.Mth
 
 /**
  * Dungeon score estimate (skill, exploration, speed, bonus) from the tab list and the sidebar's
@@ -176,7 +177,7 @@ class DungeonScoreCalculator {
             val text = OerConfig.scoreAnnouncement.replace("{score}", "270")
             ChatUtils.sendInfo("270 Score Reached! Time: $elapsed")
             if (OerConfig.send270ScoreMessage) ChatUtils.queueCommand("/pc $text")
-            showWarningTitle(text, 2)
+            HudManager.showWarningTitle(text, 2)
             return
         }
         if (totalScore < 300 || !OerConfig.score300Notification || sent300Message) return
@@ -184,7 +185,7 @@ class DungeonScoreCalculator {
         val text = OerConfig.scoreAnnouncement.replace("{score}", "300")
         ChatUtils.sendInfo("300 Score Reached! Time: $elapsed")
         if (OerConfig.send300ScoreMessage) ChatUtils.queueCommand("/pc $text")
-        showWarningTitle(text, 2)
+        HudManager.showWarningTitle(text, 2)
     }
 
     fun updateSkillScore() {
@@ -499,11 +500,6 @@ class DungeonScoreCalculator {
     // TODO(port-link): the first of the mod's DungeonFeatures.getSolvers() named [puzzle] gets reset()
     @Suppress("UNUSED_PARAMETER")
     private fun resetPuzzleSolver(puzzle: String) {
-    }
-
-    // TODO(port-link): HudManager.showWarningTitle(text, seconds)
-    @Suppress("UNUSED_PARAMETER")
-    private fun showWarningTitle(text: String, seconds: Int) {
     }
 
     private companion object {
