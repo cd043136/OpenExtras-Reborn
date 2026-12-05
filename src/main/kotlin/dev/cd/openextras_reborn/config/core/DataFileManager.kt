@@ -4,6 +4,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import dev.cd.openextras_reborn.OpenExtrasReborn
 import dev.cd.openextras_reborn.common.tracker.AbstractTracker
+import dev.cd.openextras_reborn.common.tracker.DianaTracker
 import dev.cd.openextras_reborn.common.tracker.DungeonSplitsTracker
 import dev.cd.openextras_reborn.common.tracker.GhostTracker
 import dev.cd.openextras_reborn.common.tracker.GiantsTracker
@@ -27,11 +28,12 @@ import java.util.concurrent.locks.ReentrantLock
 object DataFileManager {
     private val IO_LOCK = ReentrantLock()
 
-    // TODO(port-link): DianaTracker (MythosLoot.txt) first, SlayerTracker (SlayerLoot.txt) after
+    // TODO(port-link): SlayerTracker (SlayerLoot.txt) after
     // MiningTracker, SeaCreatureTracker (FishingLoot.txt) after it, WaypointStore
     // (Waypoints.txt) after DungeonSplitsTracker, HoppityTracker
     // (ChocolateFactory.txt) last, as common.tracker is ported.
     val dataFiles: List<AbstractTracker> = listOf(
+        DianaTracker,
         GiantsTracker,
         MiningTracker,
         GolemTracker,
