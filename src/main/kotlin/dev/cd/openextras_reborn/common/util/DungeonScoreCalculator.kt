@@ -1,5 +1,7 @@
 package dev.cd.openextras_reborn.common.util
 
+import dev.cd.openextras_reborn.common.tracker.DungeonSplitsTracker
+import dev.cd.openextras_reborn.config.core.DataFileManager
 import dev.cd.openextras_reborn.common.data.ChatUtils
 import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.event.SubscribeEvent
@@ -111,7 +113,7 @@ class DungeonScoreCalculator {
         if (wasFinished || !splitReached[last]) return
 
         val runTime = (splitTimes[splitTimes.size - 1] - dungeonStartTime) / 1000.0
-        val isBestRun = splitBestRunTime == 0.0 || runTime < splitBestRunTime
+        val isBestRun = DungeonSplitsTracker.bestRunTime == 0.0 || runTime < DungeonSplitsTracker.bestRunTime
         var runSum = 0.0
         OerConfig.customSplitMessages.forEachIndexed { i, entry ->
             val now = System.currentTimeMillis()
@@ -124,15 +126,15 @@ class DungeonScoreCalculator {
             val seconds = elapsed / 1000.0
             ChatUtils.addMessage("§b" + entry.key.replace("&", "§") + " §bin " + String.format("%,.2f", seconds) + " seconds")
             if (isBestRun) {
-                splitBestRunSplits[entry.key] = seconds
+                DungeonSplitsTracker.bestRunSplits[entry.key] = seconds
                 runSum += seconds
             }
             // A stored 0 is always beaten; a missing best (-1) is never filled in.
-            val best = splitBestSplits.getOrDefault(entry.key, -1.0)
-            if (best == 0.0 || (best != -1.0 && seconds < best)) splitBestSplits[entry.key] = seconds
+            val best = DungeonSplitsTracker.bestSplits.getOrDefault(entry.key, -1.0)
+            if (best == 0.0 || (best != -1.0 && seconds < best)) DungeonSplitsTracker.bestSplits[entry.key] = seconds
         }
-        if (isBestRun) splitBestRunTime = runSum
-        saveDataFiles()
+        if (isBestRun) DungeonSplitsTracker.bestRunTime = runSum
+        DataFileManager.saveAll()
     }
 
     /** Reads the floor from the sidebar's floor text, then updates the speed score and, when rooms changed, the room estimate. */
@@ -502,14 +504,6 @@ class DungeonScoreCalculator {
     // TODO(port-link): HudManager.showWarningTitle(text, seconds)
     @Suppress("UNUSED_PARAMETER")
     private fun showWarningTitle(text: String, seconds: Int) {
-    }
-
-    // TODO(port-link): the mod's DataFileManager.getSplitTimings() (common.tracker.DungeonSplitsTracker):
-    // bestRunTime, bestRunSplits, bestSplits; and DataFileManager.saveAll().
-    private var splitBestRunTime: Double = 0.0
-    private val splitBestRunSplits: MutableMap<String, Double> = HashMap()
-    private val splitBestSplits: MutableMap<String, Double> = HashMap()
-    private fun saveDataFiles() {
     }
 
     private companion object {
