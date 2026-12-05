@@ -4,12 +4,14 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 
 /**
- * Saves [TrophyFish] counts (`NAME`: four counts) and caught tiers (`NAME_TIER`: four flags).
+ * Saves [TrophyFish] to `TrophyFish.txt`: counts (`NAME`: four counts) and caught tiers (`NAME_TIER`: four flags).
  * Missing keys leave the numbers as they are, so a reset keeps them, as in OpenExtras.
  *
  * Ported from OpenExtras common.tracker.TrophyFishTracker.
  */
-class TrophyFishTracker(override val name: String) : AbstractTracker() {
+object TrophyFishTracker : AbstractTracker() {
+    override val name = "TrophyFish.txt"
+
     override fun toJson(): JsonObject {
         val json = JsonObject()
         for (fish in TrophyFish.entries) {

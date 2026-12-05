@@ -16,11 +16,6 @@ abstract class AbstractTracker {
     private var sessionActive = false
     private var savedTotals: JsonObject? = null
 
-    init {
-        @Suppress("LeakingThis")
-        DataFileManager.FILES_BY_CLASS[javaClass] = this
-    }
-
     abstract fun toJson(): JsonObject
 
     abstract fun fromJson(json: JsonObject)

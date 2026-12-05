@@ -4,6 +4,11 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import dev.cd.openextras_reborn.OpenExtrasReborn
 import dev.cd.openextras_reborn.common.tracker.AbstractTracker
+import dev.cd.openextras_reborn.common.tracker.GhostTracker
+import dev.cd.openextras_reborn.common.tracker.GiantsTracker
+import dev.cd.openextras_reborn.common.tracker.GolemTracker
+import dev.cd.openextras_reborn.common.tracker.MiningTracker
+import dev.cd.openextras_reborn.common.tracker.TarantulaTracker
 import dev.cd.openextras_reborn.common.tracker.TrophyFishTracker
 import java.io.PrintWriter
 import java.nio.file.Files
@@ -19,15 +24,20 @@ import java.util.concurrent.locks.ReentrantLock
  * Ported from OpenExtras config.core.DataFileManager.
  */
 object DataFileManager {
-    val FILES_BY_CLASS: MutableMap<Class<*>, AbstractTracker> = HashMap()
     private val IO_LOCK = ReentrantLock()
 
-    val trophyFish = TrophyFishTracker("TrophyFish.txt")
-
-    // TODO(port-link): the other trackers (MythosLoot, FragLoot, MiningLoot, SlayerLoot, FishingLoot,
-    // GolemLoot, GhostLoot, SpiderLoot, SplitTimings, Waypoints before TrophyFish; ChocolateFactory
-    // after it) join this list, in that order, as common.tracker is ported.
-    val dataFiles: List<AbstractTracker> = listOf(trophyFish)
+    // TODO(port-link): DianaTracker (MythosLoot.txt) first, SlayerTracker (SlayerLoot.txt) after
+    // MiningTracker, SeaCreatureTracker (FishingLoot.txt) after it, DungeonSplitsTracker
+    // (SplitTimings.txt) and WaypointStore (Waypoints.txt) after TarantulaTracker, HoppityTracker
+    // (ChocolateFactory.txt) last, as common.tracker is ported.
+    val dataFiles: List<AbstractTracker> = listOf(
+        GiantsTracker,
+        MiningTracker,
+        GolemTracker,
+        GhostTracker,
+        TarantulaTracker,
+        TrophyFishTracker,
+    )
 
     fun loadAll() {
         dataFiles.forEach(::loadFile)
@@ -46,10 +56,7 @@ object DataFileManager {
         dataFiles.forEach(::writeFile)
     }
 
-    fun save(type: Class<*>) {
-        val tracker = FILES_BY_CLASS[type] ?: return
-        withLock { writeFile(tracker) }
-    }
+    fun save(tracker: AbstractTracker) = withLock { writeFile(tracker) }
 
     private fun withLock(task: () -> Unit) = OpenExtrasReborn.runAsync {
         if (IO_LOCK.tryLock()) {
