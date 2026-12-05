@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.service
 
+import dev.cd.openextras_reborn.config.core.ConfigManager
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import dev.cd.openextras_reborn.common.data.ChatUtils
@@ -427,7 +428,7 @@ object HypixelApi {
                 "FRENCH" -> 4
                 else -> 0
             }
-            saveConfig()
+            ConfigManager.save()
         } catch (_: Exception) {
         }
     }
@@ -496,7 +497,7 @@ object HypixelApi {
                 PersistentValues.keysLoaded = true
                 ChatUtils.sendInfo("The Hypixel API Developer key has been saved!")
                 ChatUtils.sendInfo("API Requests will be routed to Hypixel's Own API.")
-                saveConfig()
+                ConfigManager.save()
                 return
             }
             ChatUtils.sendError(
@@ -507,6 +508,4 @@ object HypixelApi {
         }
     }
 
-    // TODO(port-link): the mod object's configManager.save() (Phase 2).
-    private fun saveConfig() {}
 }

@@ -1,0 +1,357 @@
+package dev.cd.openextras_reborn.config.core
+
+import com.google.gson.JsonArray
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import dev.cd.openextras_reborn.OpenExtrasReborn
+import dev.cd.openextras_reborn.common.data.ChatUtils
+import dev.cd.openextras_reborn.common.data.KeyValueEntry
+import dev.cd.openextras_reborn.common.data.waypoint.DwarvenMinesLocation
+import dev.cd.openextras_reborn.common.data.waypoint.SpiderRelic
+import dev.cd.openextras_reborn.common.util.Utils
+import dev.cd.openextras_reborn.config.annotation.ConfigOption
+import dev.cd.openextras_reborn.config.annotation.CustomEntryList
+import dev.cd.openextras_reborn.config.annotation.CustomList
+import dev.cd.openextras_reborn.config.annotation.EntrySeparator
+import dev.cd.openextras_reborn.config.annotation.OptionType
+import dev.cd.openextras_reborn.config.annotation.PersistentValue
+import dev.cd.openextras_reborn.service.CachedData
+import dev.cd.openextras_reborn.service.HypixelPrices
+import dev.cd.openextras_reborn.service.MiningData
+import dev.cd.openextras_reborn.skyblock.hud.SavedHudElement
+import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
+import java.lang.reflect.Field
+import java.nio.charset.StandardCharsets
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.StringJoiner
+import java.util.concurrent.locks.ReentrantLock
+
+/**
+ * Loads and saves the settings file `config/openextras-reborn/config.json`: HUD element positions
+ * ("gui"), kept values ("values"), loot prices ("prices"), every switch, slider and colour setting
+ * ("settings", by lower-case name with underscores), the forge timers ("forge") and the custom
+ * lists ("custom"). Saving runs on the mod's thread pool and is skipped while another save runs.
+ *
+ * Not ported: reading the oldest versions' properties file, and the licence keys OpenExtras kept
+ * with the values.
+ *
+ * Ported from OpenExtras config.core.ConfigManager.
+ */
+object ConfigManager {
+    private val SAVE_LOCK = ReentrantLock()
+
+    /** While the API key is missing, the real values of the settings that need it (shown off). */
+    val apiKeyOptionValues: MutableMap<Field, Boolean> = HashMap()
+    var apiKeyMissing = false
+    var autoSaveEnabled = false
+
+    /** The chat filters OpenExtras ships, added back while "use default chat filters" is on. */
+    private val defaultChatFilters: List<KeyValueEntry> = ArrayList(OerConfig.customChatFilters)
+
+    val configFile: Path
+        get() = OpenExtrasReborn.dataDir.resolve("config.json")
+
+    @Volatile
+    private var dirty = false
+
+    private val settingsFields: List<Field>
+        get() = OerConfig::class.java.fields.toList()
+
+    /** Switches, sliders and colours by `name_in_lower_case` (features switched off are left out). */
+    fun serializeSettings(): JsonObject {
+        val json = JsonObject()
+        for (field in settingsFields) {
+            val option = field.getAnnotation(ConfigOption::class.java) ?: continue
+            if (option.name in OerConfig.disabledFeatures) continue
+            try {
+                val key = option.name.replace(" ", "_").lowercase()
+                when (option.type) {
+                    OptionType.SWITCH -> {
+                        val value = if (apiKeyMissing && field in apiKeyOptionValues) apiKeyOptionValues[field] else field.getBoolean(null)
+                        json.add(key, JsonParser.parseString(value.toString()))
+                    }
+                    OptionType.SLIDER, OptionType.COLOR -> json.add(key, JsonParser.parseString("" + field.getInt(null)))
+                    else -> {}
+                }
+            } catch (_: Exception) {
+            }
+        }
+        return json
+    }
+
+    private fun loadSettings(json: JsonObject) {
+        val byKey = HashMap<String, Field>()
+        for (field in settingsFields) {
+            val option = field.getAnnotation(ConfigOption::class.java) ?: continue
+            if (option.name !in OerConfig.disabledFeatures) byKey[Utils.stripFormatting(option.name).replace(" ", "_").lowercase()] = field
+        }
+        for ((key, value) in json.entrySet()) {
+            val field = byKey[Utils.stripFormatting(key)] ?: continue
+            try {
+                when (field.getAnnotation(ConfigOption::class.java).type) {
+                    OptionType.SWITCH -> field.setBoolean(null, value.asBoolean)
+                    OptionType.SLIDER, OptionType.COLOR -> field.setInt(null, value.asInt)
+                    else -> {}
+                }
+            } catch (_: IllegalAccessException) {
+            }
+        }
+    }
+
+    /** Adds every [PersistentValue] setting to [json]. */
+    fun serializeValues(json: JsonObject): JsonObject {
+        for (field in settingsFields) {
+            val annotation = field.getAnnotation(PersistentValue::class.java) ?: continue
+            val key = annotation.value.replace(" ", "_")
+            try {
+                when (field.type) {
+                    Long::class.javaPrimitiveType -> json.add(key, JsonParser.parseString("" + field.getLong(null)))
+                    Int::class.javaPrimitiveType -> json.add(key, JsonParser.parseString("" + field.getInt(null)))
+                    String::class.java -> json.addProperty(key, field.get(null).toString())
+                    Boolean::class.javaPrimitiveType -> json.add(key, JsonParser.parseString("" + field.getBoolean(null)))
+                    Double::class.javaPrimitiveType -> json.add(key, JsonParser.parseString("" + field.getDouble(null)))
+                }
+            } catch (_: Exception) {
+            }
+        }
+        return json
+    }
+
+    fun loadValues(json: JsonObject) {
+        for ((key, value) in json.entrySet()) {
+            for (field in settingsFields) {
+                val annotation = field.getAnnotation(PersistentValue::class.java) ?: continue
+                if (annotation.value.replace(" ", "_") != key) continue
+                try {
+                    when (field.type) {
+                        Boolean::class.javaPrimitiveType -> field.setBoolean(null, value.asBoolean)
+                        Int::class.javaPrimitiveType -> field.setInt(null, value.asInt)
+                        Long::class.javaPrimitiveType -> field.setLong(null, value.asLong)
+                        String::class.java -> field.set(null, value.asString)
+                        Double::class.javaPrimitiveType -> field.set(null, value.asDouble)
+                        else -> continue
+                    }
+                    break
+                } catch (_: IllegalAccessException) {
+                }
+            }
+        }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun serializeCustom(): JsonObject {
+        val json = JsonObject()
+        for (field in settingsFields) {
+            val key = field.getAnnotation(CustomList::class.java)?.value?.replace(" ", "_") ?: continue
+            val separator = field.getAnnotation(EntrySeparator::class.java)
+            try {
+                val collection = field.get(null) as Collection<Any?>
+                json.add(
+                    key,
+                    if (field.isAnnotationPresent(CustomEntryList::class.java)) {
+                        val entries = collection as Collection<KeyValueEntry?>
+                        if (separator != null) toJsonArrayEscaped(entries, separator.keyValueSeparator, separator.escapeChar) else toJsonArray(entries)
+                    } else {
+                        val texts = collection as Collection<String>
+                        if (separator != null) stringsToJsonArrayEscaped(texts, separator.keyValueSeparator, separator.escapeChar) else stringsToJsonArray(texts)
+                    },
+                )
+            } catch (_: Exception) {
+            }
+        }
+        json.add("mineWaypoints", toJsonArray(PersistentValues.mineWaypoints))
+        json.add("spiderWaypoints", toJsonArray(OerConfig.spiderDenWaypoints))
+        return json
+    }
+
+    private fun loadCustom(json: JsonObject) {
+        for ((key, value) in json.entrySet()) {
+            for (field in settingsFields) {
+                val name = field.getAnnotation(CustomList::class.java)?.value?.replace(" ", "_") ?: continue
+                if (name != key) continue
+                val separator = field.getAnnotation(EntrySeparator::class.java)
+                val isSet = field.type == Set::class.java
+                try {
+                    val texts = value.asJsonArray.map { element ->
+                        if (separator != null) element.asString.replace(separator.keyValueSeparator, separator.escapeChar) else element.asString
+                    }
+                    val items: Collection<Any?> = if (field.isAnnotationPresent(CustomEntryList::class.java)) {
+                        texts.map(KeyValueEntry::parse)
+                    } else {
+                        texts
+                    }
+                    field.set(null, if (isSet) HashSet(items) else ArrayList(items))
+                } catch (_: Exception) {
+                }
+            }
+        }
+        // TODO(port-link): each parsed waypoint (and each default) also goes into
+        //  WaypointFeatures.dwarvenMinesWaypoints / spiderDenWaypoints as a features.Waypoint (features).
+        val mineWaypoints = ArrayList<KeyValueEntry?>()
+        json.getAsJsonArray("mineWaypoints")?.forEach { mineWaypoints.add(KeyValueEntry.parse(it.asString)) }
+        if (mineWaypoints.none { it != null }) DwarvenMinesLocation.entries.forEach { mineWaypoints.add(KeyValueEntry(it)) }
+        PersistentValues.mineWaypoints = mineWaypoints
+        val spiderWaypoints = ArrayList<KeyValueEntry>()
+        json.getAsJsonArray("spiderWaypoints")?.forEach { element -> KeyValueEntry.parse(element.asString)?.let { spiderWaypoints.add(it) } }
+        if (spiderWaypoints.isEmpty()) SpiderRelic.entries.forEach { spiderWaypoints.add(KeyValueEntry(it)) }
+        OerConfig.spiderDenWaypoints = spiderWaypoints
+        if (OerConfig.useDefaultChatFilters) {
+            for (filter in defaultChatFilters) {
+                if (filter !in OerConfig.customChatFilters) OerConfig.customChatFilters.add(filter)
+            }
+        }
+    }
+
+    /** OpenExtras wrote its lists as text and parsed that back; a backslash in an entry is saved as "=". */
+    private fun toJsonArray(entries: Collection<KeyValueEntry?>): JsonArray {
+        if (entries.isEmpty()) return JsonArray()
+        val joiner = StringJoiner("\",\"")
+        for (entry in entries) joiner.add(entry.toString().replace("\\", "="))
+        return JsonParser.parseString("[\"$joiner\"]").asJsonArray
+    }
+
+    private fun toJsonArrayEscaped(entries: Collection<KeyValueEntry?>, separator: String, escape: String): JsonArray {
+        if (entries.isEmpty()) return JsonArray()
+        val joiner = StringJoiner("\",\"")
+        for (entry in entries) joiner.add(entry.toString().replace(escape, separator).replace("/", ""))
+        return JsonParser.parseString("[\"$joiner\"]").asJsonArray
+    }
+
+    fun stringsToJsonArray(texts: Collection<String>): JsonArray {
+        if (texts.isEmpty()) return JsonArray()
+        return JsonParser.parseString("[\"" + texts.joinToString("\",\"") + "\"]").asJsonArray
+    }
+
+    fun stringsToJsonArrayEscaped(texts: Collection<String>, separator: String, escape: String): JsonArray {
+        if (texts.isEmpty()) return JsonArray()
+        val lines = texts.map { it.replace("§", "").replace(escape, separator) }
+        return JsonParser.parseString("[\"" + lines.joinToString("\",\"") + "\"]").asJsonArray
+    }
+
+    /** Forge timers: `endTime@-@item name`, colour codes as `&`. */
+    private fun loadForgeTimes(array: JsonArray) {
+        MiningData.timers.clear()
+        for (element in array) {
+            val text = element.asString
+            if (!text.contains("@-@")) continue
+            val parts = text.split("@-@", limit = 2)
+            parts[0].toLongOrNull()?.let { MiningData.timers[it] = parts[1].replace("&", "§") }
+        }
+    }
+
+    private fun serializeForgeTimes(): JsonArray =
+        stringsToJsonArray(MiningData.timers.map { (time, name) -> time.toString() + "@-@" + name.replace("§", "&") })
+
+    /** The features OpenExtras switched off by default (unfinished or against the rules). */
+    private fun applyDefaultDisabledFeatures() {
+        OerConfig.disabledFeatures.addAll(
+            listOf(
+                "Show Optimal Hires", "Show Time to Upgrade", "Rabbit Catch Warning", "Hoppity's Hunt Solver",
+                "Rabbit Barn Warning", "Lock Slayer Tier", "Lock Slayer Quests", "Lock Slayer Type", "Chocolate Display",
+            ),
+        )
+    }
+
+    /** Loads the settings file, creating it first if there is none, then saves. */
+    fun load() {
+        applyDefaultDisabledFeatures()
+        if (!Files.exists(configFile)) {
+            dirty = true
+            writeConfig()
+        }
+        read(configFile, ownValues = true)
+    }
+
+    /** Loads a settings profile from [file] (its kept values except the developer key, taming and dates). */
+    fun loadFromFile(file: Path) {
+        read(file, ownValues = false)
+    }
+
+    private fun read(file: Path, ownValues: Boolean) {
+        try {
+            val text = Files.readAllLines(file, StandardCharsets.UTF_8).joinToString("") { it.trim() }
+            val json = JsonParser.parseString(text.replace("\\u00a7", "§")).asJsonObject
+            for (element in json.get("gui").asJsonArray) {
+                val hud = element.asJsonObject
+                val name = hud.get("name").asString
+                if (!HudManager.guiElements.containsKey(name)) HudManager.guiElements[name] = SavedHudElement(hud)
+            }
+            val values = json.get("values").asJsonObject
+            if (ownValues) PersistentValues.loadValues(values) else loadValues(values)
+            json.get("settings")?.takeUnless(JsonElement::isJsonNull)?.let { loadSettings(it.asJsonObject) }
+            json.get("custom")?.takeUnless(JsonElement::isJsonNull)?.let { loadCustom(it.asJsonObject) }
+            json.get("forge")?.takeUnless(JsonElement::isJsonNull)?.let { loadForgeTimes(it.asJsonArray) }
+            try {
+                PersistentValues.loadPrices(json.get("prices").asJsonObject)
+            } catch (_: Exception) {
+                save()
+            }
+            CachedData.loadAll()
+        } catch (_: Exception) {
+        }
+        save()
+    }
+
+    fun save() {
+        dirty = true
+        OpenExtrasReborn.runAsync(::writeConfig)
+    }
+
+    fun buildConfigJson(): JsonObject {
+        val json = JsonObject()
+        val gui = JsonArray()
+        for (element in HudManager.guiElements.values) gui.add(element.toJson())
+        json.add("values", PersistentValues.toValuesJson())
+        json.add("gui", gui)
+        json.add("prices", PersistentValues.toPricesJson())
+        json.add("settings", serializeSettings())
+        json.add("forge", serializeForgeTimes())
+        json.add("custom", serializeCustom())
+        return json
+    }
+
+    private fun writeConfig() {
+        if (!SAVE_LOCK.tryLock()) return
+        try {
+            if (dirty) {
+                try {
+                    Files.createDirectories(configFile.parent)
+                    Files.writeString(configFile, OpenExtrasReborn.GSON.toJson(buildConfigJson()).replace("§", "\\u00a7") + System.lineSeparator())
+                } catch (_: Exception) {
+                }
+                dirty = false
+                CachedData.loadCustomSkulls()
+                OerConfig.lastChocolateFactoryUpdate = System.currentTimeMillis()
+            }
+        } finally {
+            SAVE_LOCK.unlock()
+        }
+    }
+
+    /** Lowest BIN and bazaar prices from the Hypixel API, for the item value features. */
+    fun downloadPriceData() {
+        val prices = HashMap<String, Double>()
+        var loaded = false
+        try {
+            val bins = HypixelPrices.fetchLowestBins()
+            // TODO(port-link): MiscFeatures.dungeonRunTime = now, MiscFeatures.itemPrices = HashMap(bins) (features).
+            prices.putAll(bins)
+            loaded = true
+            OpenExtrasReborn.LOGGER.info("Loaded " + bins.size + " lowest BIN prices from the Hypixel API")
+        } catch (e: Exception) {
+            OpenExtrasReborn.LOGGER.info("Unable to download auction prices: " + e.javaClass)
+        }
+        try {
+            val bazaar = HypixelPrices.fetchBazaarPrices()
+            // TODO(port-link): MiscFeatures.itemPrices (created if null) gets these on top (features).
+            prices.putAll(bazaar)
+            loaded = true
+            OpenExtrasReborn.LOGGER.info("Loaded " + bazaar.size + " bazaar prices from the Hypixel API")
+        } catch (e: Exception) {
+            OpenExtrasReborn.LOGGER.info("Unable to download bazaar prices: " + e.javaClass)
+        }
+        if (!loaded) ChatUtils.sendError("Unable to download bin data. This may result in certain features not working!")
+    }
+}

@@ -12,6 +12,15 @@ import dev.cd.openextras_reborn.service.NeuPetRepo
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.ChatDispatcher
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.TickDispatcher
+import dev.cd.openextras_reborn.common.data.KeyBindings
+import dev.cd.openextras_reborn.common.tracker.DragonTracker
+import dev.cd.openextras_reborn.common.tracker.DungeonLootTracker
+import dev.cd.openextras_reborn.config.core.ConfigManager
+import dev.cd.openextras_reborn.config.core.DataFileManager
+import dev.cd.openextras_reborn.config.core.OerConfig
+import dev.cd.openextras_reborn.config.core.PersistentValues
+import dev.cd.openextras_reborn.service.HypixelApi
+import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.Executor
 import java.util.concurrent.LinkedBlockingQueue
@@ -45,7 +54,26 @@ object OpenExtrasReborn : ClientModInitializer {
         EXECUTOR.execute(task)
     }
 
+    /** The logged-in account's undashed UUID and its name as Hypixel's lookup gives it. */
+    var sessionUuid: String = ""
+        private set
+    var username: String = ""
+
+    private fun runSafelyNamed(task: Runnable, name: String?) {
+        try {
+            task.run()
+        } catch (e: Exception) {
+            LOGGER.info("An exception was caught while initializing configs." + e + (name ?: ""))
+        }
+    }
+
     override fun onInitializeClient() {
+        ConfigManager.load()
+        // TODO(port-link): SettingsScreen creation (ConfigManager.openSettingsScreen) and, after start, the
+        //  cosmetics screen, CosmeticsLoader.loadDefaultCosmetics and the TechnoPig layer (Phase 2/3).
+        runAsync { HypixelApi.validateDeveloperKey(PersistentValues.apiKey) }
+        KeyBindings.register()
+        Thread(::startSession).start()
         OeSounds.init()
         OeRenderTypes.init()
         FabricBridge.init()
@@ -54,5 +82,29 @@ object OpenExtrasReborn : ClientModInitializer {
         EventBus.register(ChatDispatcher)
         HudManager.init()
         NeuPetRepo.load()
+        // TODO(port-link): register the features and commands (OpenExtras registerAll), then
+        //  DungeonScoreCalculator.reloadSplits() (Phase 2/3).
+        runAsync {
+            HypixelApi.fetchUserLanguage(sessionUuid)
+            if (OerConfig.matriarchReminder) HypixelApi.updateMatriarchPearls(sessionUuid)
+            HypixelApi.fetchItemsResource()
+        }
+    }
+
+    /** Looks the player up, makes the profiles folder and loads the data files and prices. */
+    private fun startSession() {
+        try {
+            sessionUuid = HypixelApi.playerUuid
+            username = HypixelApi.fetchUsername(sessionUuid)
+            Files.createDirectories(dataDir.resolve("profiles"))
+            runAsync {
+                runSafelyNamed(DragonTracker::loadFile, "Drag Loot Counter")
+                runSafelyNamed(DataFileManager::loadAll, "Persistent Values")
+                runSafelyNamed(DungeonLootTracker::loadFile, "Dungeon Loot")
+                runSafelyNamed(ConfigManager::downloadPriceData, "Auction Data")
+            }
+        } catch (e: Exception) {
+            LOGGER.info("Exception caught during pre-init: " + e.javaClass)
+        }
     }
 }

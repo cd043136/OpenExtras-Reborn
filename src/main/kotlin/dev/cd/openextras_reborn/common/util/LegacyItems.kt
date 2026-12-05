@@ -1,5 +1,7 @@
 package dev.cd.openextras_reborn.common.util
 
+import net.minecraft.core.HolderLookup
+import net.minecraft.data.registries.VanillaRegistries
 import com.mojang.serialization.Dynamic
 import net.minecraft.SharedConstants
 import net.minecraft.client.Minecraft
@@ -50,10 +52,18 @@ object LegacyItems {
     fun fromTag(tag: CompoundTag, dataVersion: Int): ItemStack =
         if (dataVersion == LEGACY_DATA_VERSION) fromLegacyTag(tag) else parse(tag, dataVersion)
 
-    /** The item in this version's format, or an empty tag if no world is loaded. */
+    /**
+     * The server's registries, or vanilla's own before joining one (the storage cache is read at
+     * start, as in OpenExtras).
+     */
+    private val registries: HolderLookup.Provider
+        get() = Minecraft.getInstance().connection?.registryAccess() ?: vanillaRegistries
+
+    private val vanillaRegistries: HolderLookup.Provider by lazy { VanillaRegistries.createWorldLookup() }
+
+    /** The item in this version's format. */
     fun toTag(stack: ItemStack): CompoundTag {
         if (stack.isEmpty) return CompoundTag()
-        val registries = Minecraft.getInstance().connection?.registryAccess() ?: return CompoundTag()
         return ItemStack.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), stack)
             .resultOrPartial { logger.warn("Could not save an item: {}", it) }
             .orElse(null) as? CompoundTag ?: CompoundTag()
@@ -61,7 +71,6 @@ object LegacyItems {
 
     private fun parse(tag: CompoundTag, dataVersion: Int): ItemStack {
         if (tag.isEmpty) return ItemStack.EMPTY
-        val registries = Minecraft.getInstance().connection?.registryAccess() ?: return ItemStack.EMPTY
         val fixed = DataFixers.getDataFixer().update(
             References.ITEM_STACK,
             Dynamic(registries.createSerializationContext(NbtOps.INSTANCE), tag),

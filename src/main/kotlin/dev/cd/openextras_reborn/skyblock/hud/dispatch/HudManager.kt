@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.skyblock.hud.dispatch
 
+import dev.cd.openextras_reborn.config.core.ConfigManager
 import dev.cd.openextras_reborn.OpenExtrasReborn
 import dev.cd.openextras_reborn.common.data.ChatUtils
 import dev.cd.openextras_reborn.common.util.LocationTracker
@@ -62,7 +63,7 @@ object HudManager {
             guiElements[element.name] = element.copySettingsFrom(saved)
         } else {
             guiElements[element.name] = element
-            // TODO(port-link): the mod's configManager.save() (Phase 2).
+            ConfigManager.save()
         }
         elements.add(element)
     }

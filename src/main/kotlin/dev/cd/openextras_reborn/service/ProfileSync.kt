@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.service
 
+import dev.cd.openextras_reborn.config.core.ConfigManager
 import com.google.gson.JsonObject
 import dev.cd.openextras_reborn.common.data.BackpackPreview
 import dev.cd.openextras_reborn.common.data.ChatUtils
@@ -71,7 +72,7 @@ object ProfileSync {
             PersistentValues.tamingLevel = level
             PersistentValues.tamingMultiplier = 1.0 + level / 100.0
             ChatUtils.sendInfo("Set Taming Level to $level")
-            saveConfig()
+            ConfigManager.save()
         }
     }
 
@@ -89,7 +90,7 @@ object ProfileSync {
                 val matcher = CREST_BONUS_PATTERN.matcher(Utils.stripFormatting(lore.getStringOr(j, "")))
                 if (matcher.find()) {
                     PersistentValues.crestBonus = matcher.group("percent").toDouble()
-                    saveConfig()
+                    ConfigManager.save()
                 }
             }
         }
@@ -213,6 +214,4 @@ object ProfileSync {
         CachedData.quiverArrows = arrows
     }
 
-    // TODO(port-link): the mod object's configManager.save() (Phase 2).
-    private fun saveConfig() {}
 }

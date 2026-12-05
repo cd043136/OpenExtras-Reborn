@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.common.data
 
+import dev.cd.openextras_reborn.config.core.ConfigManager
 import dev.cd.openextras_reborn.common.util.LegacyItems
 import dev.cd.openextras_reborn.common.util.Utils
 import dev.cd.openextras_reborn.config.core.OerConfig
@@ -94,9 +95,7 @@ object BackpackPreview {
         }
         OerConfig.backpackSlots.clear()
         CachedData.backpackSlotIds.forEach { (slot, id) -> OerConfig.backpackSlots.add(KeyValueEntry(slot, id)) }
-        saveConfig()
+        ConfigManager.save()
     }
 
-    // TODO(port-link): the mod object's configManager.save() (Phase 2).
-    private fun saveConfig() {}
 }
