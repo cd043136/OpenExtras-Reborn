@@ -8,6 +8,7 @@
     "cd043136"
   ],
   "license": "LGPL-3.0-or-later",
+  "icon": "assets/openextras-reborn/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
