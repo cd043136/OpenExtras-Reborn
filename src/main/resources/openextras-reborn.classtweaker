@@ -26,3 +26,6 @@ accessible	field	net/minecraft/world/item/component/CustomData	tag	Lnet/minecraf
 
 # Custom GUI shapes (1.8.9 tessellator drawing in screens): circles, pies, polygons
 accessible	field	net/minecraft/client/gui/GuiGraphicsExtractor	guiRenderState	Lnet/minecraft/client/renderer/state/gui/GuiRenderState;
+
+# Boss bar (BossStatus bossName / statusBarTime), for the mining event tracker
+accessible	field	net/minecraft/client/gui/components/BossHealthOverlay	events	Ljava/util/Map;
