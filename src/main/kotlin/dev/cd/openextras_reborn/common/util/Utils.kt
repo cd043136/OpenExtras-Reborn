@@ -195,7 +195,7 @@ object Utils {
     fun getExtraAttributes(stack: ItemStack): CompoundTag? = stack.get(DataComponents.CUSTOM_DATA)?.copyTag()
 
     /** The item's SkyBlock data without copying. Don't change it. */
-    private fun readExtraAttributes(stack: ItemStack): CompoundTag? = stack.get(DataComponents.CUSTOM_DATA)?.tag
+    fun readExtraAttributes(stack: ItemStack): CompoundTag? = stack.get(DataComponents.CUSTOM_DATA)?.tag
 
     /** The SkyBlock item id, or "". */
     fun getSkyblockId(stack: ItemStack?): String {

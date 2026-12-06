@@ -20,7 +20,17 @@ import net.minecraft.network.chat.Style
 import net.minecraft.util.ARGB
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.Mth
+import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.item.ItemStack
+import net.minecraft.network.protocol.Packet
+import net.minecraft.network.protocol.game.ServerboundAttackPacket
+import net.minecraft.network.protocol.game.ServerboundInteractPacket
+import net.minecraft.world.entity.decoration.ItemFrame
+import dev.cd.openextras_reborn.features.dungeons.DungeonFeatures
+import net.minecraft.world.item.component.ResolvableProfile
+import net.minecraft.network.chat.Component
+import net.minecraft.core.component.DataComponents
+import dev.cd.openextras_reborn.common.util.legacyText
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
@@ -34,8 +44,8 @@ import kotlin.math.roundToInt
  * The bodies of the mixins that change how the game behaves for a feature (rather than posting
  * an event).
  *
- * Ported from OpenExtras's game.MixinEntityFishHook, MixinItem, MixinItemArmor, MixinKeyBinding,
- * MixinGuiChat and network.MixinPlayerControllerMP.
+ * Ported from OpenExtras's game.MixinEntityFishHook, MixinItem, MixinItemArmor, MixinItemStack,
+ * MixinKeyBinding, MixinGuiChat, network.MixinPlayerControllerMP and MixinNetHandlerPlayClient.
  */
 object FeatureHooks {
     private val mc: Minecraft get() = Minecraft.getInstance()
@@ -177,5 +187,135 @@ object FeatureHooks {
         }
         if (current != null) sb.append("§r")
         return sb.toString()
+    }
+
+    private val MASTER_STARS = charArrayOf('➊', '➋', '➌', '➍', '➎')
+
+    /**
+     * The item's name as shown. In a screen, ender chest pages and backpack slots get their custom
+     * names; Revert Master Stars turns the master star count back into red ✪ stars. Null leaves
+     * the name alone.
+     */
+    @JvmStatic
+    fun hoverName(stack: ItemStack, original: Component): Component? {
+        if (!LocationTracker.onSkyblock) return null
+        val screenOpen = mc.gui.screen() != null
+        if ((OerConfig.showCustomEChestNames || OerConfig.showCustomBackpackName) && screenOpen) {
+            val unaltered = stack.get(DataComponents.CUSTOM_NAME)?.legacyText ?: ""
+            if (OerConfig.showCustomEChestNames) {
+                for (entry in OerConfig.echestPage) {
+                    if (unaltered.contains("Ender Chest Page " + entry.key)) return named((entry.value ?: "").replace("&", "§"))
+                }
+            }
+            if (OerConfig.showCustomBackpackName) {
+                val clean = Utils.stripFormatting(unaltered)
+                for (entry in OerConfig.backpackNames) {
+                    if (!clean.contains("Empty") && clean == "Backpack Slot " + entry.key && clean.endsWith(entry.key)) {
+                        return named((entry.value ?: "").replace("&", "§"))
+                    }
+                }
+            }
+        }
+        if (OerConfig.revertMasterStars) {
+            val plain = original.string
+            val tier = MASTER_STARS.indexOfFirst { plain.indexOf(it) >= 0 } + 1
+            if (tier == 0) return null
+            var text = original.legacyText.replace(MASTER_STARS[tier - 1].toString(), "")
+            repeat(tier) { text = text.replaceFirst("§6✪", "§c✪") }
+            return named(text)
+        }
+        return null
+    }
+
+    /** A name from a `§` string, not italic (as 1.8.9 drew item names). */
+    private fun named(text: String): Component = TextCompat.fromLegacy(text).withStyle { it.withItalic(false) }
+
+    /** Hide Item Durability: no item counts as damaged. */
+    @JvmStatic
+    fun hidesDurability(): Boolean = OerConfig.hideItemDurability
+
+    /**
+     * The enchantment glint: on SkyBlock every enchanted item glows (Show Enchant Glow), or
+     * Remove Enchant Glow takes it off dungeon boots. Null leaves it alone.
+     */
+    @JvmStatic
+    fun foil(stack: ItemStack): Boolean? {
+        if (!LocationTracker.onSkyblock) return null
+        val attributes = Utils.readExtraAttributes(stack)
+        if (OerConfig.showEnchantGlow) {
+            return if (attributes != null && attributes.contains("enchantments")) true else null
+        }
+        if (OerConfig.removeEnchantGlow && stack.get(DataComponents.EQUIPPABLE)?.slot() == EquipmentSlot.FEET &&
+            attributes != null && attributes.contains("dungeon_item_level")
+        ) {
+            return false
+        }
+        return null
+    }
+
+    private val RED_SKULL: ResolvableProfile by lazy {
+        Utils.createSkullOwnerTag(
+            "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvY2I4NTJiYTE1ODRkYTllNTcxNDg1OTk5NTQ1MWU0Yjk0NzQ4YzRkZDYzYWU0NTQzYzE1ZjlmOGFlYzY1YzgifX19",
+        )
+    }
+    private const val VOIDGLOOM_SKULL_TEXTURE =
+        "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZWIwNzU5NGUyZGYyNzM5MjFhNzdjMTAxZDBiZmRmYTExMTVhYmVkNWI5YjIwMjllYjQ5NmNlYmE5YmRiYjRiMyJ9fX0="
+
+    private fun textureOf(profile: ResolvableProfile?): String =
+        profile?.partialProfile()?.properties()?.get("textures")?.firstOrNull()?.value() ?: ""
+
+    /**
+     * The head drawn for a skull item (held, in a GUI or worn): in The End the Voidgloom skulls
+     * are drawn red (Highlight Skull Textures, first mode); otherwise Show Custom Skull Textures
+     * swaps heads by item uuid, then by texture. Only items with a name or lore count, as in
+     * OpenExtras (which needed a display tag).
+     */
+    @JvmStatic
+    fun skullProfile(stack: ItemStack, profile: ResolvableProfile?): ResolvableProfile? {
+        if (!stack.has(DataComponents.CUSTOM_NAME) && !stack.has(DataComponents.LORE)) return profile
+        if (OerConfig.highlightSkullTextures == 1 && LocationTracker.areaName.contains("The End") &&
+            textureOf(profile).contains(VOIDGLOOM_SKULL_TEXTURE)
+        ) {
+            return RED_SKULL
+        }
+        if (!OerConfig.showCustomSkullTextures || (CachedData.customSkullsByTexture.isEmpty() && CachedData.customSkullsByUuid.isEmpty())) return profile
+        var result = profile
+        val uuid = Utils.getItemUuid(stack)
+        if (uuid.isNotEmpty()) CachedData.customSkullsByUuid[uuid]?.let { result = it }
+        if (CachedData.customSkullsByTexture.isNotEmpty() && result != null) {
+            CachedData.customSkullsByTexture[textureOf(result)]?.let { result = it }
+        }
+        return result
+    }
+
+    /**
+     * The F7 arrow puzzle: a click on an arrow that already points right is dropped (Cancel
+     * Block Changes, Shift to click anyway if allowed); otherwise a right click counts down its
+     * clicks needed. Returns true to drop the packet.
+     */
+    @JvmStatic
+    fun onSendPacket(packet: Packet<*>): Boolean {
+        val (entityId, interact) = when (packet) {
+            is ServerboundInteractPacket -> packet.entityId() to true
+            is ServerboundAttackPacket -> packet.entityId() to false
+            else -> return false
+        }
+        if (!OerConfig.arrowSolver || !MiscFeatures.inDungeon || !MiscFeatures.currentFloor.contains("7")) return false
+        val frame = mc.level?.getEntity(entityId) as? ItemFrame ?: return false
+        if (!frame.item.`is`(Items.ARROW)) return false
+        val solver = DungeonFeatures.arrowPuzzleSolver
+        if (!solver.initialized || solver.clicksNeeded.isEmpty()) return false
+        var cancel = false
+        solver.clicksNeeded.computeIfPresent(frame.pos) { _, clicks ->
+            if (OerConfig.cancelBlockChanges && clicks % 8 == 0) {
+                if (!OerConfig.cancelBlockChangesShiftBypass || !mc.hasShiftDown()) cancel = true
+                clicks
+            } else if (interact) {
+                clicks - 1
+            } else {
+                clicks
+            }
+        }
+        return cancel
     }
 }
