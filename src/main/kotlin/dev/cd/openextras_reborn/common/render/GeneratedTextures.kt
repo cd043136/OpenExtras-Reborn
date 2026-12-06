@@ -37,6 +37,12 @@ object GeneratedTextures {
     /** OpenExtras `arrow.png`. */
     fun pageArrow(): Identifier = texture("arrow") { MenuArt.arrow() }
 
+    /** OpenExtras `crystalmap.png` (labels drawn separately, see [MapArt.CRYSTAL_LABELS]). */
+    fun crystalMap(): Identifier = texture("crystalmap") { MapArt.crystalMap() }
+
+    /** OpenExtras `dwarvenmap.png` (labels drawn separately, see [MapArt.DWARVEN_LABELS]). */
+    fun dwarvenMap(): Identifier = texture("dwarvenmap") { MapArt.dwarvenMap() }
+
     private const val CHROMA_WHEEL = "themes/chromawheel"
 
     private fun canvas(path: String, painter: () -> Canvas): Canvas = canvases.getOrPut(path, painter)

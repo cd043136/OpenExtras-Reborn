@@ -54,6 +54,18 @@ object MiscFeatures {
     /** Whether the special zealot's eye warning was shown; Show Only For Own Boss then marks a fresh boss nearby. */
     @JvmField var enderEyeWarningShown = false
 
+    /** The tab list's commission lines, for the Mining Utilities display. */
+    @JvmField var commissionLines: List<String> = ArrayList()
+
+    /** Time to the next Star Cult ("§aActive!" while one is on), or "". */
+    @JvmField var starCultTimerText = ""
+
+    /** Time until the Puzzler can be done again, or "". */
+    @JvmField var puzzlerTimerText = ""
+
+    /** The held drill's fuel, or "". */
+    @JvmField var fuelDisplayText = ""
+
     @JvmField var partyCheckRequested = false
     @JvmField var partyCheckRunning = false
     @JvmField var awaitingPartyList = false

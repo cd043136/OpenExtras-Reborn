@@ -10,14 +10,17 @@ import dev.cd.openextras_reborn.common.data.KeyValueEntry
 import dev.cd.openextras_reborn.common.data.waypoint.CrystalNucleusWaypoint
 import dev.cd.openextras_reborn.common.data.waypoint.SpiderRelic
 import dev.cd.openextras_reborn.common.exceptions.CommandUsageException
+import dev.cd.openextras_reborn.common.util.DelayedTask
 import dev.cd.openextras_reborn.config.core.ConfigManager
 import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.config.gui.settings.KeyValueInputScreen
-import dev.cd.openextras_reborn.common.util.DelayedTask
 import dev.cd.openextras_reborn.features.LabeledWaypoint
 import dev.cd.openextras_reborn.features.WaypointFeatures
 import dev.cd.openextras_reborn.service.HypixelApi
 import dev.cd.openextras_reborn.service.ProfileSync
+import dev.cd.openextras_reborn.skyblock.skills.mining.MiningFeatures
+import java.util.Collections
+import java.util.concurrent.ConcurrentHashMap
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.MutableComponent
 
@@ -137,8 +140,10 @@ private fun crystalWaypointCommand(args: Array<String>) {
             "Type §e/crystalwaypoint§a to open current crystal waypoints. Type §e/crystalwaypoint send§a to get a copy-able list of all custom waypoints set. Type §e/crystalwaypoint parse <TEXT>§a to parse in data. Type §e/crystalwaypoint <NAME> §ato add a waypoint with the given name at your current location.",
         )
         "undolastparse" -> {
-            // TODO(port-link): OerConfig.hollowWaypoints = MiningFeatures.hollowWaypoints, then rebuild
-            //  WaypointFeatures.crystalHollowWaypoints from it, keeping the custom, enabled ones.
+            OerConfig.hollowWaypoints = MiningFeatures.hollowWaypoints
+            WaypointFeatures.crystalHollowWaypoints = OerConfig.hollowWaypoints
+                .map(::LabeledWaypoint)
+                .filterTo(Collections.newSetFromMap(ConcurrentHashMap())) { it.custom && it.enabled }
             ChatUtils.sendInfo("Successfully undid last automatic add.")
         }
         "parse" -> {

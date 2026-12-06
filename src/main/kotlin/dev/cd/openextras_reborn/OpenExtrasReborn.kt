@@ -51,6 +51,8 @@ import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.DojoHelper
 import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.KuudraFeatures
 import dev.cd.openextras_reborn.skyblock.skills.experiments.ExperimentationHelper
 import dev.cd.openextras_reborn.skyblock.skills.fishing.FishingFeatures
+import dev.cd.openextras_reborn.skyblock.skills.mining.MiningExtras
+import dev.cd.openextras_reborn.skyblock.skills.mining.MiningFeatures
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.Executor
@@ -143,6 +145,8 @@ object OpenExtrasReborn : ClientModInitializer {
         EventBus.register(MayorTracker)
         MuseumHelper.init()
         EventBus.register(MuseumHelper)
+        MiningFeatures.init()
+        EventBus.register(MiningFeatures)
         EndFeatures.init()
         EventBus.register(EndFeatures)
         EventBus.register(PartyFeatures)
@@ -168,6 +172,8 @@ object OpenExtrasReborn : ClientModInitializer {
         FishingFeatures.init()
         EventBus.register(FishingFeatures)
         EventBus.register(ExperimentationHelper)
+        MiningExtras.init()
+        EventBus.register(MiningExtras)
         CrimsonIsleFeatures.init()
         EventBus.register(CrimsonIsleFeatures)
         CakeAndOrbTracker.init()

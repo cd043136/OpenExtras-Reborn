@@ -14,6 +14,7 @@ import dev.cd.openextras_reborn.config.annotation.RequiresApiKey
 import dev.cd.openextras_reborn.config.annotation.UseAtOwnRisk
 import dev.cd.openextras_reborn.config.gui.cosmetics.CosmeticsScreen
 import dev.cd.openextras_reborn.config.gui.settings.SettingsScreen
+import dev.cd.openextras_reborn.skyblock.skills.mining.MiningFeatures
 
 /**
  * Every OpenExtras Reborn setting, with its default. The settings screen and the config file read
@@ -29,11 +30,6 @@ object OerConfig {
 
     /** The cosmetics screen, made with the settings screen. */
     lateinit var cosmeticsScreen: CosmeticsScreen
-
-    // TODO(port): MiningFeatures.precursorParts once skyblock.skills.mining is ported.
-    private val PRECURSOR_PARTS = listOf(
-        "Electron Transmitter", "FTX 3070", "Robotron Reflector", "Superlite Motor", "Control Switch", "Synthetic Heart",
-    )
 
     @JvmField val disabledFeatures: MutableSet<String> = hashSetOf(
         "Show Optimal Hires",
@@ -199,7 +195,7 @@ object OerConfig {
     @CustomList("communityBingoGoals")
     @JvmField var communityBingoGoals: MutableList<String> = ArrayList()
     @CustomList("precursorComponents")
-    @JvmField var precursorComponents: MutableList<String> = ArrayList(PRECURSOR_PARTS)
+    @JvmField var precursorComponents: MutableList<String> = ArrayList(MiningFeatures.PRECURSOR_PARTS)
     @CustomList("favoritedPets")
     @JvmField var favoritedPets: MutableList<String> = ArrayList()
     @NewFeature
