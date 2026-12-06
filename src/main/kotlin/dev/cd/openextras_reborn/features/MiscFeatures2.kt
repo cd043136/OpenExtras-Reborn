@@ -2,6 +2,7 @@ package dev.cd.openextras_reborn.features
 
 import dev.cd.openextras_reborn.OpenExtrasReborn
 import dev.cd.openextras_reborn.command.CustomCommand
+import dev.cd.openextras_reborn.command.DamageCalculator
 import dev.cd.openextras_reborn.common.data.ChatUtils
 import dev.cd.openextras_reborn.common.data.KeyBindings
 import dev.cd.openextras_reborn.common.data.KeyValueEntry
@@ -396,7 +397,7 @@ object MiscFeatures2 {
         }
         if (OerConfig.hideNonCrits && PLAIN_DAMAGE_PATTERN.matcher(cleanText).matches()) event.isCanceled = true
         if (OerConfig.removeArmorStands && MiscFeatures.inDungeon && !cleanText.contains("✯") && !newName.contains("Blaze")) {
-            // TODO(port-link): cancel when DamageCalculator.MOB_NAMETAG_PATTERN finds newName (features).
+            if (DamageCalculator.MOB_NAMETAG_PATTERN.matcher(newName).find()) event.isCanceled = true
         }
         if (OerConfig.hideZeroDamageNametags && newName == "§f✧§f0§e✧") event.isCanceled = true
     }

@@ -167,15 +167,19 @@ internal fun registerItemCommands() {
     OeCommands.command("damagecalc", "damagecalc [NONE/resimulate/reset]", "") { args ->
         when {
             args.size == 1 && args[0] == "resimulate" -> {
-                // TODO(port-link): DamageCalculator: if target == null sendError("No last damage hit has been tracked! Try hitting a mob.") else recalculate()
+                if (DamageCalculator.target == null) {
+                    ChatUtils.sendError("No last damage hit has been tracked! Try hitting a mob.")
+                } else {
+                    DamageCalculator.recalculate()
+                }
             }
             args.size == 1 && args[0] == "reset" -> {
-                // TODO(port-link): DamageCalculator.customStrength = -1; customCritDamage = -1
+                DamageCalculator.customStrength = -1
+                DamageCalculator.customCritDamage = -1
                 ChatUtils.sendInfo("Reset values to auto.")
             }
             args.isEmpty() -> {
-                // TODO(port-link): open DamageStatsEditorScreen("Custom Damage Stats", current screen, "Stat Name:",
-                //  "Integer Value: (Set to -1 for Auto)", DefaultDamageStats) with DamageStatsSaveCallback, next tick
+                openNextTick { DamageCalculator.openStatsEditor(mc.gui.screen()) }
             }
             else -> throw CommandUsageException()
         }

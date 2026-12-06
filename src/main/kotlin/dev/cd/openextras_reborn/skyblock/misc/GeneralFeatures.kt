@@ -2,6 +2,7 @@ package dev.cd.openextras_reborn.skyblock.misc
 
 import com.google.gson.JsonParser
 import dev.cd.openextras_reborn.OpenExtrasReborn
+import dev.cd.openextras_reborn.command.DamageCalculator
 import dev.cd.openextras_reborn.command.RepartyHandler
 import dev.cd.openextras_reborn.common.data.BestiaryUtils
 import dev.cd.openextras_reborn.common.data.ChatUtils
@@ -96,10 +97,6 @@ object GeneralFeatures : TickListener, ActionBarListener {
     private val BESTIARY_FAMILY_PATTERN =
         Pattern.compile(" (?<family>[\\w\\s]+) (?<level>\\d+): (?:((?<curr>[\\d,]+)/(?<max>[\\d,]+))|(MAX))")
 
-    // TODO(port-link): DamageCalculator.ACTION_BAR_HEALTH_PATTERN, DEFENSE_PATTERN and MULTI_HIT_WEAPONS
-    private val ACTION_BAR_HEALTH_PATTERN = Pattern.compile("§c(?<curr>[\\d,]+)/(?<max>[\\d,]+)❤")
-    private val DEFENSE_PATTERN = Pattern.compile("§a(?<def>[\\d,]+)§a❈ Defense")
-    private val MULTI_HIT_WEAPONS = setOf("TERMINATOR")
 
     // TODO(port-link): DungeonFeatures.lastDoorOpener
     private val lastDoorOpener: String get() = ""
@@ -608,7 +605,7 @@ object GeneralFeatures : TickListener, ActionBarListener {
         val heldItem = Minecraft.getInstance().player?.mainHandItem ?: return
         if (heldItem.item !is BowItem) return
         val skyblockId = Utils.getSkyblockId(heldItem)
-        if ((skyblockId.contains("SHORTBOW") || skyblockId in MULTI_HIT_WEAPONS) && OerConfig.showSelectedArrowCount) updateArrowCount(heldItem)
+        if ((skyblockId.contains("SHORTBOW") || skyblockId in DamageCalculator.MULTI_HIT_WEAPONS) && OerConfig.showSelectedArrowCount) updateArrowCount(heldItem)
     }
 
     @SubscribeEvent
@@ -749,12 +746,12 @@ object GeneralFeatures : TickListener, ActionBarListener {
     /** Revert Health And Defense: Hypixel's abbreviated health and defense shown in full. */
     override fun onChatMessage(event: ClientChatReceivedEvent, cleanText: String, formattedText: String, containsColon: Boolean) {
         if (!LocationTracker.onSkyblock || !OerConfig.revertHealthAndDefense) return
-        var matcher = ACTION_BAR_HEALTH_PATTERN.matcher(formattedText)
+        var matcher = DamageCalculator.ACTION_BAR_HEALTH_PATTERN.matcher(formattedText)
         if (matcher.find()) {
             val health = "§c" + matcher.group("curr").replace(",", "") + "/" + matcher.group("max").replace(",", "") + "❤"
             event.message = TextCompat.fromLegacy(TextCompat.formattedText(event.message).replace(matcher.group(), health))
         }
-        matcher = DEFENSE_PATTERN.matcher(formattedText)
+        matcher = DamageCalculator.DEFENSE_PATTERN.matcher(formattedText)
         if (matcher.find()) {
             val defense = "§a" + matcher.group("def").replace(",", "") + "§a❈ Defense"
             event.message = TextCompat.fromLegacy(TextCompat.formattedText(event.message).replace(matcher.group(), defense))

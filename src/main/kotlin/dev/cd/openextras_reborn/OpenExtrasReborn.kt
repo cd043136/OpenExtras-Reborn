@@ -17,6 +17,7 @@ import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.config.core.PersistentValues
 import dev.cd.openextras_reborn.event.EventBus
 import dev.cd.openextras_reborn.event.FabricBridge
+import dev.cd.openextras_reborn.command.DamageCalculator
 import dev.cd.openextras_reborn.features.ContainerFeatures
 import dev.cd.openextras_reborn.features.DevTools
 import dev.cd.openextras_reborn.features.MiscFeatures
@@ -155,6 +156,8 @@ object OpenExtrasReborn : ClientModInitializer {
         EventBus.register(MiscFeatures2)
         EventBus.register(MiscFeatures)
         EventBus.register(ContainerFeatures)
+        EventBus.register(DamageCalculator)
+        DamageCalculator.init()
         if (OerConfig.devMode) DevTools.load()
         PetXpTracker.init()
         EventBus.register(SkillGainTracker)
