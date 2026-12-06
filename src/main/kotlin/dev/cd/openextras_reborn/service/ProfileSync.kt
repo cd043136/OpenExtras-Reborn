@@ -1,5 +1,7 @@
 package dev.cd.openextras_reborn.service
 
+import dev.cd.openextras_reborn.skyblock.skills.combat.SoulflowHud
+import dev.cd.openextras_reborn.features.MiscFeatures
 import dev.cd.openextras_reborn.skyblock.misc.CenturyCakeBuff
 import dev.cd.openextras_reborn.features.WaypointFeatures
 import dev.cd.openextras_reborn.features.PetXpTracker
@@ -59,7 +61,8 @@ object ProfileSync {
             updateBackpacks(profile, uuid)
             updateDungeonClassLevels(profile, uuid)
             updateQuiver(profile, uuid)
-            // TODO(port-link): updateSoulflow (SoulflowHud), updateMinibossKills (CrimsonMinibossTracker) (features).
+            updateSoulflow(profile, uuid)
+            // TODO(port-link): updateMinibossKills (CrimsonMinibossTracker) (features).
         } catch (_: NullPointerException) {
             WaypointFeatures.burrowFetchPending = false
             return
@@ -69,6 +72,12 @@ object ProfileSync {
         } catch (_: NullPointerException) {
             WaypointFeatures.burrowFetchPending = false
         }
+    }
+
+    private fun updateSoulflow(profile: JsonObject, uuid: String) {
+        if (!OerConfig.showSoulFlowDisplay) return
+        val member = member(profile, uuid)
+        if (member.has("soulflow")) SoulflowHud.soulflow = MiscFeatures.NUMBER_FORMAT.format(member.get("soulflow").asInt.toLong())
     }
 
     private fun member(profile: JsonObject, uuid: String): JsonObject = profile.getAsJsonObject("members").getAsJsonObject(uuid)

@@ -51,6 +51,7 @@ import dev.cd.openextras_reborn.mixin.accessor.AccessorAbstractContainerScreen
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.minecraft.ChatFormatting
 import dev.cd.openextras_reborn.skyblock.skills.combat.DianaHelper
+import dev.cd.openextras_reborn.skyblock.skills.combat.RiftEffigyTimer
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
@@ -197,7 +198,8 @@ object MiscFeatures2 {
         }
         // TODO(port-link): F7BossFeatures.dragonTypes.clear(); F7BossFeatures.simonSaysSequence = ArrayList();
         //  WitherDragon.resetAll(); CrimsonMinibossTracker.resetMinibossTimers(); GlowingMushroomHighlighter.glowingMushrooms.clear();
-        //  RiftEffigyTimer.reset() (dungeons, skills).
+        //  (dungeons, skills).
+        RiftEffigyTimer.reset()
         BurrowGuessSolver.burrowGuess = null
     }
 

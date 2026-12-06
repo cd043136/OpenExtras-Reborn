@@ -21,6 +21,8 @@ import dev.cd.openextras_reborn.skyblock.misc.waypoints.WaypointRenderer
 import dev.cd.openextras_reborn.skyblock.skills.MinionXpOverlay
 import dev.cd.openextras_reborn.skyblock.skills.combat.DianaHelper
 import dev.cd.openextras_reborn.skyblock.skills.combat.EndFeatures
+import dev.cd.openextras_reborn.skyblock.skills.combat.RiftEffigyTimer
+import dev.cd.openextras_reborn.skyblock.skills.combat.SpiderHud
 import dev.cd.openextras_reborn.skyblock.skills.combat.SlayerDropFeatures
 import dev.cd.openextras_reborn.skyblock.skills.SkillGainTracker
 import dev.cd.openextras_reborn.common.util.LocationTracker
@@ -142,6 +144,7 @@ object OpenExtrasReborn : ClientModInitializer {
         EventBus.register(DungeonScoreCalculator)
         SlotHighlighter.init()
         EventBus.register(SlotHighlighter)
+        SpiderHud()
         GeneralFeatures.init()
         EventBus.register(GeneralFeatures)
         EventBus.register(SpookMessageFilter)
@@ -149,6 +152,8 @@ object OpenExtrasReborn : ClientModInitializer {
         EventBus.register(ItemCounterTooltip)
         CakeAndOrbTracker.init()
         EventBus.register(CakeAndOrbTracker)
+        RiftEffigyTimer.init()
+        EventBus.register(RiftEffigyTimer)
         DungeonScoreCalculator.reloadSplits()
     }
 

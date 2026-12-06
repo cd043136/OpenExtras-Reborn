@@ -359,7 +359,7 @@ object EndFeatures : TickListener {
         for (enderman in if (marked != null) listOf(marked) else endermen) {
             val stands = Utils.getArmorStandsAbove(enderman) ?: continue
             for (stand in stands) {
-                val name = stand.name.string
+                val name = TextCompat.formattedText(stand.name)
                 if (!name.contains("Voidgloom Seraph")) continue
                 VoidgloomHud.bossActive = true
                 ownBoss = enderman
