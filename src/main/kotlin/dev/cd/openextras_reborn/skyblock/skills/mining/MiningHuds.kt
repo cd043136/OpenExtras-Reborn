@@ -138,7 +138,7 @@ internal class MiningPassHud : HudElement("Hollow Pass Timer", 0.4f, 0.4f), Tick
     }
 
     private companion object {
-        val ICON = ItemStack(Items.PUMPKIN_PIE)
+        val ICON by lazy { ItemStack(Items.PUMPKIN_PIE) }
     }
 }
 

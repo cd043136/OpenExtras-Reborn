@@ -55,6 +55,6 @@ open class ItemIconButton private constructor(id: Int, x: Int, y: Int) : LegacyB
         }
 
     private companion object {
-        val DEFAULT_ICON = ItemStack(Items.OAK_BOAT)
+        val DEFAULT_ICON by lazy { ItemStack(Items.OAK_BOAT) }
     }
 }

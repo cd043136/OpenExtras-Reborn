@@ -80,10 +80,18 @@ object BlazeSlayerHelper : TickListener, ChatListener {
         private set
 
     // The Attunement Display's state.
-    var twilightDagger: ItemStack = ItemStack(Items.IRON_SWORD)
-        private set
-    var fireDagger: ItemStack = ItemStack(Items.STONE_SWORD)
-        private set
+    private var twilightDaggerStack: ItemStack? = null
+    var twilightDagger: ItemStack
+        get() = twilightDaggerStack ?: ItemStack(Items.IRON_SWORD).also { twilightDaggerStack = it }
+        private set(value) {
+            twilightDaggerStack = value
+        }
+    private var fireDaggerStack: ItemStack? = null
+    var fireDagger: ItemStack
+        get() = fireDaggerStack ?: ItemStack(Items.STONE_SWORD).also { fireDaggerStack = it }
+        private set(value) {
+            fireDaggerStack = value
+        }
     /** 0 a fire dagger, 1 a twilight dagger, -1 neither. */
     private var heldDaggerType = -1
     var holdingFireDagger = false

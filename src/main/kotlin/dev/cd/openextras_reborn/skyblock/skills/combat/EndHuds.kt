@@ -108,14 +108,18 @@ class SoulflowHud : HudElement("Soul Flow Display", 0.7f, 0.7f, 2.0f) {
     override fun renderPreview() = render()
 
     companion object {
-        private val SOULFLOW_ICON =
+        private val SOULFLOW_ICON by lazy {
             Utils.createSkull("Soul Stack", "RAW_SOULFLOW", Utils.randomUuid(), "813ff0fbc8171a3062b6bd5cacf7aa2efdfe8de399462b2e030c9dc9c60")
-        private val ESPRESSO_ICON =
+        }
+        private val ESPRESSO_ICON by lazy {
             Utils.createSkull("Espresso Stack", "POCKET_ESPRESSO_MACHINE", Utils.randomUuid(), "666070ce03a545ee4d263bcf27f36338d249d7cb7a2376f92c1673ae134e04b6")
-        private val CHALICE_ICON =
+        }
+        private val CHALICE_ICON by lazy {
             Utils.createSkull("Chalice Stack", "HANDY_BLOOD_CHALICE", Utils.randomUuid(), "431cd7ed4e4bf07c3dfd9ba498708e730e69d807335affabc12d87ff542f6a88")
-        private val SUPERCELL_ICON =
+        }
+        private val SUPERCELL_ICON by lazy {
             Utils.createSkull("Soulflow Stack", "SOULFLOW_SUPERCELL", Utils.randomUuid(), "468c1fa4a21ba4f27dcb30ab3bfab0dc22a1e4fcf9ed12c1d7a70feb07f8d7ae")
+        }
         val SOULFLOW_ITEMS = setOf("SOULFLOW_SUPERCELL", "SOULFLOW_BATTERY", "SOULFLOW_PILE")
 
         /** The Soulflow value as the lore shows it, with its commas. */
@@ -231,6 +235,6 @@ class FinalDestinationHud : HudElement("Final Destination Display", 0.7f, 0.8f, 
     override fun renderPreview() = render()
 
     private companion object {
-        val ICON = ItemStack(Items.NETHER_STAR)
+        val ICON by lazy { ItemStack(Items.NETHER_STAR) }
     }
 }

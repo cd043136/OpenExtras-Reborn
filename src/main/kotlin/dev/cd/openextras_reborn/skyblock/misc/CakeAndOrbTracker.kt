@@ -271,7 +271,7 @@ class SelectedArrowHud : HudElement("Selected Arrow", 0.8f, 0.95f), ChatListener
     companion object {
         private val SELECTED_ARROW_PATTERN: Pattern =
             Pattern.compile("You set your selected arrow type to §r(?<name>§[0-9a-f].*)§r§a!")
-        private val ICON = ItemStack(Items.ARROW)
+        private val ICON by lazy { ItemStack(Items.ARROW) }
 
         /** The selected arrow's Skyblock id, Flint Arrow and None counting as plain arrows. */
         var selectedArrowName = ""

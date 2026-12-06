@@ -40,7 +40,7 @@ class FishingUtilitiesHud : HudElement("Fishing Utilities", 0.689f, 0.344f), Tic
         val lineHeight = mc.font.lineHeight
         val quarter = getWidth() / 4.0f
         if (OerConfig.spidersDenRainTimer) {
-            renderItemStack(rainIcon)
+            renderItemStack(rainIcon ?: ItemStack(Items.BUCKET).also { rainIcon = it })
             pose.translate(quarter, 0.0f)
             drawString(rainTimerText, 0, lineHeight / 2, 61680)
             pose.translate(-quarter, 0.0f)
@@ -145,12 +145,12 @@ class FishingUtilitiesHud : HudElement("Fishing Utilities", 0.689f, 0.344f), Tic
     }
 
     companion object {
-        private val CLOCK_ICON = ItemStack(Items.CLOCK)
-        private val GOLDEN_FISH_ICON = ItemStack(Items.GOLD_INGOT)
+        private val CLOCK_ICON by lazy { ItemStack(Items.CLOCK) }
+        private val GOLDEN_FISH_ICON by lazy { ItemStack(Items.GOLD_INGOT) }
 
         /** When the fishing timer started (the keybind), or 0 when it is off. */
         @JvmField var lastCatchTime = 0L
-        private var rainIcon = ItemStack(Items.BUCKET)
+        private var rainIcon: ItemStack? = null
         private var fishingTimerText = "04:20"
         private var rainTimerText = "3:14:15"
         private var goldenFishSpawnText = "Spawn: 15m00s"
@@ -323,7 +323,7 @@ class TrophyFishHud : HudElement("Trophy Fish", 0.04f, 0.2f) {
     override fun renderPreview() = render()
 
     private companion object {
-        val GRAY_DYE_ICON = ItemStack(Items.DYE.gray())
-        val TIER_ICONS = arrayOf(ItemStack(Items.BRICK), ItemStack(Items.IRON_INGOT), ItemStack(Items.GOLD_INGOT), ItemStack(Items.DIAMOND))
+        val GRAY_DYE_ICON by lazy { ItemStack(Items.DYE.gray()) }
+        val TIER_ICONS by lazy { arrayOf(ItemStack(Items.BRICK), ItemStack(Items.IRON_INGOT), ItemStack(Items.GOLD_INGOT), ItemStack(Items.DIAMOND)) }
     }
 }

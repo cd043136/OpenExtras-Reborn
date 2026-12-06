@@ -69,7 +69,7 @@ class CookieTimerHud : HudElement("Cookie Timer", 0.8f, 0.2f), TickListener {
     }
 
     private companion object {
-        val ICON: ItemStack = Utils.withSkyblockId(ItemStack(Items.COOKIE), "BOOSTER_COOKIE")
+        val ICON: ItemStack by lazy { Utils.withSkyblockId(ItemStack(Items.COOKIE), "BOOSTER_COOKIE") }
         val DURATION_PATTERN: Pattern = Pattern.compile("(?<val>\\d+)[ydhm]")
     }
 }
@@ -106,7 +106,7 @@ class JerryTimerHud : HudElement("Jerry Timer", 0.95f, 0.2f), TickListener {
 
     companion object {
         // 1.8.9 spawn egg damage 120 is the villager egg.
-        private val ICON = ItemStack(Items.VILLAGER_SPAWN_EGG)
+        private val ICON by lazy { ItemStack(Items.VILLAGER_SPAWN_EGG) }
         @JvmField var lastJerryTime = -1L
     }
 }
@@ -141,7 +141,7 @@ class CakeTimerHud : HudElement("Cake Timer", 0.1f, 0.1f), TickListener {
     }
 
     private companion object {
-        val ICON = ItemStack(Items.CAKE)
+        val ICON by lazy { ItemStack(Items.CAKE) }
     }
 }
 
@@ -180,7 +180,7 @@ class PeltHud : HudElement("Pelt Display", 0.8f, 0.3f), SlowTickListener {
 
     private companion object {
         val PELTS_PATTERN: Pattern = Pattern.compile("§r §r§fPelts: §r§5(?<pelts>[\\d,.]+)§r")
-        val ICON = ItemStack(Items.LEATHER)
+        val ICON by lazy { ItemStack(Items.LEATHER) }
     }
 }
 
@@ -218,8 +218,9 @@ class CustomSkillHud : HudElement("Custom Skill Display", 0.45f, 0.7f) {
  *
  * Ported from OpenExtras skyblock.misc.DolphinPetHud and LegionHud.
  */
-class CounterHud(name: String, yRatio: Float, private val icon: ItemStack, private val enabled: () -> Boolean) :
+class CounterHud(name: String, yRatio: Float, createIcon: () -> ItemStack, private val enabled: () -> Boolean) :
     HudElement(name, 0.0f, yRatio) {
+    private val icon by lazy(createIcon)
     var count = 0
     var percentText = "0.00%"
 
@@ -241,9 +242,9 @@ class CounterHud(name: String, yRatio: Float, private val icon: ItemStack, priva
     companion object {
         fun dolphin() = CounterHud(
             "Dolphin Display", 0.35f,
-            Utils.createSkull("Dolphin Pet", "DOLPHIN", Utils.randomUuid(), "cefe7d803a45aa2af1993df2544a28df849a762663719bfefc58bf389ab7f5"),
+            { Utils.createSkull("Dolphin Pet", "DOLPHIN", Utils.randomUuid(), "cefe7d803a45aa2af1993df2544a28df849a762663719bfefc58bf389ab7f5") },
         ) { OerConfig.showDolphinPetDisplay }
 
-        fun legion() = CounterHud("Legion Display", 0.3f, ItemStack(Items.ENCHANTED_BOOK)) { OerConfig.showLegionCounter }
+        fun legion() = CounterHud("Legion Display", 0.3f, { ItemStack(Items.ENCHANTED_BOOK) }) { OerConfig.showLegionCounter }
     }
 }

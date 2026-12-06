@@ -429,7 +429,7 @@ class SpiritBearTimerHud : HudElement("Spirit Bear Timer", 0.0f, 0.2f), ChatList
  * Ported from OpenExtras features.dungeons.ScoreEstimateHud.
  */
 class ScoreEstimateHud : HudElement("Score Approximation", 0.5544f, 0.202f) {
-    private val icon = ItemStack(Items.PAPER)
+    private val icon by lazy { ItemStack(Items.PAPER) }
 
     override fun getHeight() = 40
     override fun getWidth() = 80
@@ -509,7 +509,7 @@ class RunRatesHud : HudElement("Cata EXP Tracker", 0.1f, 0.1f) {
  * Ported from OpenExtras features.dungeons.WitherDoorCounterHud.
  */
 class WitherDoorCounterHud : HudElement("Wither Door Counter", 0.8f, 0.2f) {
-    private val icon = ItemStack(Items.WITHER_SKELETON_SKULL)
+    private val icon by lazy { ItemStack(Items.WITHER_SKELETON_SKULL) }
 
     override fun getHeight() = 20
     override fun getWidth() = 40
