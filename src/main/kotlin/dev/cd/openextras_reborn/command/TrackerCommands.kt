@@ -20,9 +20,10 @@ import dev.cd.openextras_reborn.config.core.ConfigManager
 import dev.cd.openextras_reborn.config.core.DataFileManager
 import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.config.core.PersistentValues
+import dev.cd.openextras_reborn.skyblock.skills.farming.ChocolateFactoryHelper
+import kotlin.reflect.KMutableProperty0
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
-import kotlin.reflect.KMutableProperty0
 
 private const val DRAG_LINE = "§b-----------------------------------------------------"
 
@@ -193,12 +194,13 @@ internal fun registerTrackerCommands() {
                 if (args.size == 1) throw CommandUsageException()
                 when (args[1]) {
                     "import" -> {
-                        // TODO(port-link): ChocolateFactoryHelper: clear rabbitDuplicates and foundRabbits,
-                        //  zero totalCount and totalUnique, set collectionScanRequested.
+                        ChocolateFactoryHelper.totalCount.fill(0L)
+                        ChocolateFactoryHelper.totalUnique.fill(0L)
                         ChatUtils.sendInfo("Please open your Hoppity's Collection and click through all the pages")
                     }
                     "confirm" -> {
-                        // TODO(port-link): HoppityTracker.totalUnique/totalCount = ChocolateFactoryHelper's totals
+                        HoppityTracker.totalUnique = ChocolateFactoryHelper.totalUnique
+                        HoppityTracker.totalCount = ChocolateFactoryHelper.totalCount
                         DataFileManager.save(HoppityTracker)
                         ChatUtils.sendInfo("Updated Hoppity Collection stats!")
                     }

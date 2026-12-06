@@ -108,7 +108,7 @@ object DianaHelper : SlowTickListener {
                 return
             }
             if (trailOffsets.size < 11) return
-            BurrowGuessSolver.solveFromParticles(trailOffsets, true)
+            BurrowGuessSolver.solveFromParticles(trailOffsets)
             spadeUseTime = -1L
         } else if (OerConfig.fasterDianaWaypoint && !predicted && elapsed > 750L) {
             if (trailOffsets.isEmpty()) {
@@ -117,7 +117,7 @@ object DianaHelper : SlowTickListener {
                 return
             }
             predicted = true
-            BurrowGuessSolver.solveFromParticles(trailOffsets, true)
+            BurrowGuessSolver.solveFromParticles(trailOffsets)
         }
         if (OerConfig.dianaWaypointWarp && OerConfig.hubWarps == 0) {
             ChatUtils.sendInfo("Make sure you open §3/warp -> hub§a to get updated quick warp points!")

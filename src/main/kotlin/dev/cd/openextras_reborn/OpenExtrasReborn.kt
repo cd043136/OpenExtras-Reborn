@@ -50,6 +50,9 @@ import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonMinibossTr
 import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.DojoHelper
 import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.KuudraFeatures
 import dev.cd.openextras_reborn.skyblock.skills.experiments.ExperimentationHelper
+import dev.cd.openextras_reborn.skyblock.skills.farming.ChocolateFactoryHelper
+import dev.cd.openextras_reborn.skyblock.skills.farming.GardenFeatures
+import dev.cd.openextras_reborn.skyblock.skills.farming.GlowingMushroomHighlighter
 import dev.cd.openextras_reborn.skyblock.skills.fishing.FishingFeatures
 import dev.cd.openextras_reborn.skyblock.skills.mining.MiningExtras
 import dev.cd.openextras_reborn.skyblock.skills.mining.MiningFeatures
@@ -176,10 +179,14 @@ object OpenExtrasReborn : ClientModInitializer {
         EventBus.register(MiningExtras)
         CrimsonIsleFeatures.init()
         EventBus.register(CrimsonIsleFeatures)
+        GlowingMushroomHighlighter.init()
+        EventBus.register(GlowingMushroomHighlighter)
         CakeAndOrbTracker.init()
         EventBus.register(CakeAndOrbTracker)
         RiftEffigyTimer.init()
         EventBus.register(RiftEffigyTimer)
+        ChocolateFactoryHelper.init()
+        GardenFeatures.init()
         DungeonScoreCalculator.reloadSplits()
     }
 
