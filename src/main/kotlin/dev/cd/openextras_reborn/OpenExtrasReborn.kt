@@ -3,11 +3,30 @@ package dev.cd.openextras_reborn
 import com.google.common.util.concurrent.ThreadFactoryBuilder
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import dev.cd.openextras_reborn.command.OeCommands
+import dev.cd.openextras_reborn.common.data.KeyBindings
 import dev.cd.openextras_reborn.common.render.OeRenderTypes
+import dev.cd.openextras_reborn.common.tracker.DragonTracker
+import dev.cd.openextras_reborn.common.tracker.DungeonLootTracker
 import dev.cd.openextras_reborn.common.util.DungeonScoreCalculator
+import dev.cd.openextras_reborn.common.util.LocationTracker
+import dev.cd.openextras_reborn.common.util.OeSounds
+import dev.cd.openextras_reborn.config.core.ConfigManager
+import dev.cd.openextras_reborn.config.core.DataFileManager
+import dev.cd.openextras_reborn.config.core.OerConfig
+import dev.cd.openextras_reborn.config.core.PersistentValues
+import dev.cd.openextras_reborn.event.EventBus
+import dev.cd.openextras_reborn.event.FabricBridge
 import dev.cd.openextras_reborn.features.MiscFeatures2
 import dev.cd.openextras_reborn.features.PetXpTracker
 import dev.cd.openextras_reborn.features.WaypointFeatures
+import dev.cd.openextras_reborn.screens.menus.pets.PetsMenuHandler
+import dev.cd.openextras_reborn.screens.menus.wardrobe.WardrobeMenuHandler
+import dev.cd.openextras_reborn.service.HypixelApi
+import dev.cd.openextras_reborn.service.NeuPetRepo
+import dev.cd.openextras_reborn.skyblock.hud.dispatch.ChatDispatcher
+import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
+import dev.cd.openextras_reborn.skyblock.hud.dispatch.TickDispatcher
 import dev.cd.openextras_reborn.skyblock.misc.BingoHelper
 import dev.cd.openextras_reborn.skyblock.misc.CakeAndOrbTracker
 import dev.cd.openextras_reborn.skyblock.misc.GeneralFeatures
@@ -19,31 +38,17 @@ import dev.cd.openextras_reborn.skyblock.misc.SlotHighlighter
 import dev.cd.openextras_reborn.skyblock.misc.SpookMessageFilter
 import dev.cd.openextras_reborn.skyblock.misc.waypoints.WaypointRenderer
 import dev.cd.openextras_reborn.skyblock.skills.MinionXpOverlay
+import dev.cd.openextras_reborn.skyblock.skills.SkillGainTracker
 import dev.cd.openextras_reborn.skyblock.skills.combat.DianaHelper
 import dev.cd.openextras_reborn.skyblock.skills.combat.EndFeatures
 import dev.cd.openextras_reborn.skyblock.skills.combat.RiftEffigyTimer
-import dev.cd.openextras_reborn.skyblock.skills.combat.SpiderHud
 import dev.cd.openextras_reborn.skyblock.skills.combat.SlayerDropFeatures
-import dev.cd.openextras_reborn.skyblock.skills.SkillGainTracker
-import dev.cd.openextras_reborn.common.util.LocationTracker
-import dev.cd.openextras_reborn.common.util.OeSounds
-import dev.cd.openextras_reborn.event.EventBus
-import dev.cd.openextras_reborn.event.FabricBridge
-import dev.cd.openextras_reborn.screens.menus.pets.PetsMenuHandler
-import dev.cd.openextras_reborn.screens.menus.wardrobe.WardrobeMenuHandler
-import dev.cd.openextras_reborn.service.NeuPetRepo
-import dev.cd.openextras_reborn.skyblock.hud.dispatch.ChatDispatcher
-import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
-import dev.cd.openextras_reborn.skyblock.hud.dispatch.TickDispatcher
-import dev.cd.openextras_reborn.command.OeCommands
-import dev.cd.openextras_reborn.common.data.KeyBindings
-import dev.cd.openextras_reborn.common.tracker.DragonTracker
-import dev.cd.openextras_reborn.common.tracker.DungeonLootTracker
-import dev.cd.openextras_reborn.config.core.ConfigManager
-import dev.cd.openextras_reborn.config.core.DataFileManager
-import dev.cd.openextras_reborn.config.core.OerConfig
-import dev.cd.openextras_reborn.config.core.PersistentValues
-import dev.cd.openextras_reborn.service.HypixelApi
+import dev.cd.openextras_reborn.skyblock.skills.combat.SpiderHud
+import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.BlazeSlayerHelper
+import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonIsleFeatures
+import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonMinibossTracker
+import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.DojoHelper
+import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.KuudraFeatures
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.Executor
@@ -141,6 +146,8 @@ object OpenExtrasReborn : ClientModInitializer {
         EventBus.register(PartyFeatures)
         BingoHelper.init()
         EventBus.register(BingoHelper)
+        DojoHelper.init()
+        EventBus.register(DojoHelper)
         EventBus.register(DungeonScoreCalculator)
         SlotHighlighter.init()
         EventBus.register(SlotHighlighter)
@@ -149,7 +156,15 @@ object OpenExtrasReborn : ClientModInitializer {
         EventBus.register(GeneralFeatures)
         EventBus.register(SpookMessageFilter)
         EventBus.register(WaypointRenderer)
+        BlazeSlayerHelper.init()
+        EventBus.register(BlazeSlayerHelper)
+        KuudraFeatures.init()
+        EventBus.register(KuudraFeatures)
+        CrimsonMinibossTracker.init()
+        EventBus.register(CrimsonMinibossTracker)
         EventBus.register(ItemCounterTooltip)
+        CrimsonIsleFeatures.init()
+        EventBus.register(CrimsonIsleFeatures)
         CakeAndOrbTracker.init()
         EventBus.register(CakeAndOrbTracker)
         RiftEffigyTimer.init()

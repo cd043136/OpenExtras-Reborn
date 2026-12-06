@@ -16,6 +16,8 @@ import dev.cd.openextras_reborn.config.gui.waypoints.WaypointFoldersScreen
 import dev.cd.openextras_reborn.screens.PatchNotesScreen
 import dev.cd.openextras_reborn.service.HypixelApi
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
+import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonIsleFeatures
+import java.nio.file.Path
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
@@ -23,7 +25,6 @@ import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.world.entity.player.Player
-import java.nio.file.Path
 
 /** The separator line around most command output. */
 internal const val LINE = "§c§m--------------------"
@@ -177,12 +178,8 @@ object OeCommands {
             sub == "profiles" -> openNextTick { ProfilesScreen.instance }
             sub == "mob" -> if (OerConfig.devMode) logNearbyPlayerProfiles()
             sub == "waypoint" -> openNextTick { WaypointFoldersScreen(null) }
-            sub == "confirmMatriarch" -> {
-                // TODO(port-link): CrimsonIsleFeatures.markMatriarchDone()
-            }
-            sub == "undoMatriarch" -> {
-                // TODO(port-link): CrimsonIsleFeatures.unmarkMatriarchDone()
-            }
+            sub == "confirmMatriarch" -> CrimsonIsleFeatures.markMatriarchDone()
+            sub == "undoMatriarch" -> CrimsonIsleFeatures.unmarkMatriarchDone()
             sub == "gui" -> OerConfig.editGuiButton = true
             sub == "cosmetics" -> DelayedTask({
                 RenderUtils.animateNextGuiOpen = true

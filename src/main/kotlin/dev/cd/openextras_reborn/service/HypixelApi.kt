@@ -1,6 +1,5 @@
 package dev.cd.openextras_reborn.service
 
-import dev.cd.openextras_reborn.config.core.ConfigManager
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import dev.cd.openextras_reborn.common.data.ChatUtils
@@ -13,9 +12,10 @@ import dev.cd.openextras_reborn.common.exceptions.HttpResponseCodeException
 import dev.cd.openextras_reborn.common.exceptions.InvalidPlayerNameException
 import dev.cd.openextras_reborn.common.exceptions.InvalidProfileNameException
 import dev.cd.openextras_reborn.common.util.SkyblockItem
+import dev.cd.openextras_reborn.config.core.ConfigManager
 import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.config.core.PersistentValues
-import net.minecraft.client.Minecraft
+import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonIsleFeatures
 import java.io.IOException
 import java.net.URI
 import java.net.http.HttpClient
@@ -23,6 +23,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.text.NumberFormat
 import java.util.Locale
+import net.minecraft.client.Minecraft
 
 /**
  * Requests to the Hypixel API (`api.hypixel.net/v2`) and to playerdb.co (names and UUIDs).
@@ -447,7 +448,7 @@ object HypixelApi {
                 OerConfig.lastMatriarch = matriarch.get("last_attempt").asLong
                 return
             }
-            // TODO(port-link): CrimsonIsleFeatures.matriarchAttempts = pearlsCollected (features).
+            CrimsonIsleFeatures.matriarchAttempts = pearlsCollected
         } catch (_: Exception) {
         }
     }

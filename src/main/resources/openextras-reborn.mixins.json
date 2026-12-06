@@ -5,6 +5,7 @@
   "client": [
     "accessor.AccessorAbstractContainerScreen",
     "game.MixinClientLevel",
+    "game.MixinInventory",
     "game.MixinLevel",
     "game.MixinLivingEntity",
     "game.MixinMultiPlayerGameMode",

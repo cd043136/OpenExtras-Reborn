@@ -1,5 +1,8 @@
 package dev.cd.openextras_reborn.event.hooks
 
+import net.minecraft.client.Minecraft
+import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonIsleFeatures
+import net.minecraft.world.entity.player.Inventory
 import dev.cd.openextras_reborn.common.util.LocationTracker
 import dev.cd.openextras_reborn.common.util.TextCompat
 import dev.cd.openextras_reborn.common.util.legacyText
@@ -165,6 +168,13 @@ object GameEventHooks {
     @JvmStatic
     fun onLivingUpdate(entity: LivingEntity): Boolean =
         entity.level().isClientSide && EventBus.post(LivingUpdateEvent(entity))
+
+    /** Before a slot of the player's inventory changes from [old] to [stack]: thunder bottle charges. */
+    @JvmStatic
+    fun onInventorySetItem(inventory: Inventory, old: ItemStack, stack: ItemStack) {
+        if (!LocationTracker.onSkyblock || !OerConfig.displayThunderBottles || inventory.player !== Minecraft.getInstance().player) return
+        CrimsonIsleFeatures.updateThunderBottle(old, stack)
+    }
 
     /** Before an item is put in an armour stand's slot. */
     @JvmStatic

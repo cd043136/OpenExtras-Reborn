@@ -1,11 +1,5 @@
 package dev.cd.openextras_reborn.service
 
-import dev.cd.openextras_reborn.skyblock.skills.combat.SoulflowHud
-import dev.cd.openextras_reborn.features.MiscFeatures
-import dev.cd.openextras_reborn.skyblock.misc.CenturyCakeBuff
-import dev.cd.openextras_reborn.features.WaypointFeatures
-import dev.cd.openextras_reborn.features.PetXpTracker
-import dev.cd.openextras_reborn.config.core.ConfigManager
 import com.google.gson.JsonObject
 import dev.cd.openextras_reborn.common.data.BackpackPreview
 import dev.cd.openextras_reborn.common.data.ChatUtils
@@ -15,11 +9,19 @@ import dev.cd.openextras_reborn.common.data.SkillXpTracker
 import dev.cd.openextras_reborn.common.data.XpTables
 import dev.cd.openextras_reborn.common.util.LegacyItems
 import dev.cd.openextras_reborn.common.util.Utils
+import dev.cd.openextras_reborn.config.core.ConfigManager
 import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.config.core.PersistentValues
+import dev.cd.openextras_reborn.features.MiscFeatures
+import dev.cd.openextras_reborn.features.PetXpTracker
+import dev.cd.openextras_reborn.features.WaypointFeatures
+import dev.cd.openextras_reborn.skyblock.misc.CenturyCakeBuff
+import dev.cd.openextras_reborn.skyblock.skills.combat.SoulflowHud
+import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonMiniboss
+import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonMinibossTracker
+import java.util.regex.Pattern
 import net.minecraft.nbt.ListTag
 import net.minecraft.world.item.ItemStack
-import java.util.regex.Pattern
 
 /**
  * Reads the player's own selected profile into the mod: taming level, Beastmaster Crest bonus,
@@ -62,7 +64,7 @@ object ProfileSync {
             updateDungeonClassLevels(profile, uuid)
             updateQuiver(profile, uuid)
             updateSoulflow(profile, uuid)
-            // TODO(port-link): updateMinibossKills (CrimsonMinibossTracker) (features).
+            updateMinibossKills(profile, uuid)
         } catch (_: NullPointerException) {
             WaypointFeatures.burrowFetchPending = false
             return
@@ -78,6 +80,21 @@ object ProfileSync {
         if (!OerConfig.showSoulFlowDisplay) return
         val member = member(profile, uuid)
         if (member.has("soulflow")) SoulflowHud.soulflow = MiscFeatures.NUMBER_FORMAT.format(member.get("soulflow").asInt.toLong())
+    }
+
+    /** The last minibosses killed, oldest first, for the boss list; unknown names stay as gaps. */
+    private fun updateMinibossKills(profile: JsonObject, uuid: String) {
+        if (!OerConfig.displayMinibossList) return
+        try {
+            val killed = member(profile, uuid).getAsJsonObject("nether_island_player_data").get("last_minibosses_killed").asJsonArray
+            val list = ArrayList<CrimsonMiniboss?>()
+            try {
+                for (element in killed) if (!element.isJsonNull) list.add(CrimsonMiniboss.fromName(element.asString))
+            } catch (_: Exception) {
+            }
+            CrimsonMinibossTracker.recentMinibosses = list
+        } catch (_: Exception) {
+        }
     }
 
     private fun member(profile: JsonObject, uuid: String): JsonObject = profile.getAsJsonObject("members").getAsJsonObject(uuid)

@@ -1,6 +1,10 @@
 package dev.cd.openextras_reborn.common.util
 
 import dev.cd.openextras_reborn.features.MiscFeatures
+import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.BlazeSlayerHelper
+import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonIsleFeatures
+import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.KuudraFeatures
+import java.util.regex.Pattern
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.PlayerTabOverlay
 import net.minecraft.client.multiplayer.PlayerInfo
@@ -9,7 +13,6 @@ import net.minecraft.world.scores.DisplaySlot
 import net.minecraft.world.scores.PlayerScoreEntry
 import net.minecraft.world.scores.PlayerTeam
 import net.minecraft.world.scores.Team
-import java.util.regex.Pattern
 
 /**
  * Reads the sidebar and the tab list into the 1.8.9-style strings the rest of OpenExtras matches
@@ -119,14 +122,14 @@ object ScoreboardUtils {
         val parameters = packet.parameters.orElse(null) ?: return
         val cleanText = Utils.stripFormatting(parameters.playerPrefix().legacyText + parameters.playerSuffix().legacyText)
         DungeonScoreCalculator.onScoreboardLine(cleanText)
-        // TODO(port-link): BlazeSlayerHelper.onScoreboardLine(cleanText)
-        // TODO(port-link): KuudraFeatures.onScoreboardLine(cleanText)
+        BlazeSlayerHelper.onScoreboardLine(cleanText)
+        KuudraFeatures.onScoreboardLine(cleanText)
         if (cleanText.contains("The Catacombs") && !cleanText.contains("Queued")) {
             MiscFeatures.inDungeon = true
         }
         if (cleanText.indexOf('⏣') < 0) return
         LocationTracker.subLocation = cleanText.split("⏣", limit = 2)[1].trim()
-        // TODO(port-link): CrimsonIsleFeatures.checkMatriarchArea()
+        CrimsonIsleFeatures.checkMatriarchArea()
     }
 
     /** Rereads the player names listed under the tab list's "Players (n)" headers. */

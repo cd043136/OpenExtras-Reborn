@@ -1,6 +1,7 @@
 package dev.cd.openextras_reborn.features
 
 import dev.cd.openextras_reborn.OpenExtrasReborn
+import dev.cd.openextras_reborn.command.CustomCommand
 import dev.cd.openextras_reborn.common.data.ChatUtils
 import dev.cd.openextras_reborn.common.data.KeyBindings
 import dev.cd.openextras_reborn.common.data.KeyValueEntry
@@ -30,7 +31,6 @@ import dev.cd.openextras_reborn.config.gui.settings.KeyValueListEditorScreen
 import dev.cd.openextras_reborn.config.gui.settings.SettingsScreen
 import dev.cd.openextras_reborn.config.gui.settings.TextListEditorScreen
 import dev.cd.openextras_reborn.config.gui.settings.ToggleableKeyValueListEditorScreen
-import dev.cd.openextras_reborn.command.CustomCommand
 import dev.cd.openextras_reborn.event.EventPriority
 import dev.cd.openextras_reborn.event.GuiOpenChangeEvent
 import dev.cd.openextras_reborn.event.SubscribeEvent
@@ -41,17 +41,23 @@ import dev.cd.openextras_reborn.event.game.GuiScreenEvent
 import dev.cd.openextras_reborn.event.game.InputEvent
 import dev.cd.openextras_reborn.event.game.LivingUpdateEvent
 import dev.cd.openextras_reborn.event.game.TickEvent
+import dev.cd.openextras_reborn.mixin.accessor.AccessorAbstractContainerScreen
 import dev.cd.openextras_reborn.screens.guieditor.GuiEditorScreen
 import dev.cd.openextras_reborn.screens.menus.pets.PetsMenuHandler
 import dev.cd.openextras_reborn.service.CustomNameData
 import dev.cd.openextras_reborn.service.ProfileSync
 import dev.cd.openextras_reborn.skyblock.hud.TextStyle
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
-import dev.cd.openextras_reborn.mixin.accessor.AccessorAbstractContainerScreen
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands
-import net.minecraft.ChatFormatting
 import dev.cd.openextras_reborn.skyblock.skills.combat.DianaHelper
 import dev.cd.openextras_reborn.skyblock.skills.combat.RiftEffigyTimer
+import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonIsleFeatures
+import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonMinibossTracker
+import java.text.NumberFormat
+import java.util.Calendar
+import java.util.Locale
+import java.util.regex.Pattern
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands
+import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
@@ -61,13 +67,9 @@ import net.minecraft.network.chat.Style
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.item.FallingBlockEntity
-import net.minecraft.world.level.block.Blocks
-import net.minecraft.world.level.block.AbstractSkullBlock
 import net.minecraft.world.item.BlockItem
-import java.text.NumberFormat
-import java.util.Calendar
-import java.util.Locale
-import java.util.regex.Pattern
+import net.minecraft.world.level.block.AbstractSkullBlock
+import net.minecraft.world.level.block.Blocks
 
 /**
  * Assorted features: what is reset on joining a world (and the first-run guide), slayer miniboss
@@ -151,7 +153,7 @@ object MiscFeatures2 {
         MiscFeatures.changedBlocks.clear()
         PetsMenuHandler.clearRetexturedEntities()
         ItemValueUtils.rarityCache.clear()
-        // TODO(port-link): CrimsonIsleFeatures.thunderBottles.clear() (skyblock/skills/combat/crimson).
+        CrimsonIsleFeatures.thunderBottles.clear()
         if (OerConfig.customColorNames && !OerConfig.showAllCustomColors &&
             System.currentTimeMillis() - CustomNameData.lastRankFetchTime > 600000L
         ) {
@@ -197,8 +199,8 @@ object MiscFeatures2 {
             Thread(ConfigManager::downloadPriceData).start()
         }
         // TODO(port-link): F7BossFeatures.dragonTypes.clear(); F7BossFeatures.simonSaysSequence = ArrayList();
-        //  WitherDragon.resetAll(); CrimsonMinibossTracker.resetMinibossTimers(); GlowingMushroomHighlighter.glowingMushrooms.clear();
-        //  (dungeons, skills).
+        //  WitherDragon.resetAll(); GlowingMushroomHighlighter.glowingMushrooms.clear(); (dungeons, skills).
+        CrimsonMinibossTracker.resetMinibossTimers()
         RiftEffigyTimer.reset()
         BurrowGuessSolver.burrowGuess = null
     }
