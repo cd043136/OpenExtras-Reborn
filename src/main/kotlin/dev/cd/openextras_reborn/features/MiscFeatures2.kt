@@ -52,6 +52,7 @@ import dev.cd.openextras_reborn.skyblock.skills.combat.DianaHelper
 import dev.cd.openextras_reborn.skyblock.skills.combat.RiftEffigyTimer
 import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonIsleFeatures
 import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonMinibossTracker
+import dev.cd.openextras_reborn.skyblock.skills.fishing.FishingUtilitiesHud
 import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Locale
@@ -343,7 +344,7 @@ object MiscFeatures2 {
             // TODO(port-link): DungeonFeatures.setPendingSolverCheck(true) (features/dungeons).
         }
         if (OerConfig.fishingTimer && KeyBindings.fishingTimer.consumeClick()) {
-            // TODO(port-link): FishingUtilitiesHud.lastCatchTime: now if it is 0, else 0 (skyblock/skills/fishing).
+            FishingUtilitiesHud.lastCatchTime = if (FishingUtilitiesHud.lastCatchTime == 0L) System.currentTimeMillis() else 0L
         }
         if (KeyBindings.dwarvenMap.consumeClick()) {
             OerConfig.showMineMap = !OerConfig.showMineMap

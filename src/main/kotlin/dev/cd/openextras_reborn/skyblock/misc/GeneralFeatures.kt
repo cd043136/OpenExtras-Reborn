@@ -42,21 +42,7 @@ import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.TickDispatcher
 import dev.cd.openextras_reborn.skyblock.hud.listener.ActionBarListener
 import dev.cd.openextras_reborn.skyblock.hud.listener.TickListener
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
-import net.minecraft.client.Minecraft
-import net.minecraft.client.player.RemotePlayer
-import net.minecraft.client.gui.screens.inventory.ContainerScreen
-import net.minecraft.network.chat.ClickEvent
-import net.minecraft.network.chat.Component
-import net.minecraft.resources.Identifier
-import net.minecraft.world.entity.EquipmentSlot
-import net.minecraft.world.entity.player.Player
-import net.minecraft.world.item.BlockItem
-import net.minecraft.world.item.BowItem
-import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Items
-import net.minecraft.world.level.block.StainedGlassPaneBlock
+import dev.cd.openextras_reborn.skyblock.skills.fishing.FishingFeatures
 import java.awt.Color
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -68,6 +54,21 @@ import java.util.regex.Pattern
 import java.util.regex.PatternSyntaxException
 import kotlin.math.min
 import kotlin.math.sqrt
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.screens.inventory.ContainerScreen
+import net.minecraft.client.player.RemotePlayer
+import net.minecraft.network.chat.ClickEvent
+import net.minecraft.network.chat.Component
+import net.minecraft.resources.Identifier
+import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.BlockItem
+import net.minecraft.world.item.BowItem
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+import net.minecraft.world.level.block.StainedGlassPaneBlock
 
 /**
  * The general SkyBlock features: item ability cooldowns (shorter for dungeon Mages), the Wither
@@ -99,9 +100,6 @@ object GeneralFeatures : TickListener, ActionBarListener {
     private val ACTION_BAR_HEALTH_PATTERN = Pattern.compile("§c(?<curr>[\\d,]+)/(?<max>[\\d,]+)❤")
     private val DEFENSE_PATTERN = Pattern.compile("§a(?<def>[\\d,]+)§a❈ Defense")
     private val MULTI_HIT_WEAPONS = setOf("TERMINATOR")
-
-    // TODO(port-link): FishingFeatures.SEA_CREATURE_MESSAGES.containsKey(text)
-    private fun isSeaCreatureMessage(@Suppress("UNUSED_PARAMETER") text: String) = false
 
     // TODO(port-link): DungeonFeatures.lastDoorOpener
     private val lastDoorOpener: String get() = ""
@@ -567,7 +565,7 @@ object GeneralFeatures : TickListener, ActionBarListener {
                 if (filter.isEnabled && matchesRule(filter.value ?: "", cleanText).first) event.isCanceled = true
             }
         }
-        if (OerConfig.hideSeaCreatureMessages && isSeaCreatureMessage(cleanText)) event.isCanceled = true
+        if (OerConfig.hideSeaCreatureMessages && FishingFeatures.SEA_CREATURE_MESSAGES.containsKey(cleanText)) event.isCanceled = true
         if (OerConfig.hideHubMessages && LocationTracker.onSkyblock && LocationTracker.areaName == "Hub" && RANKED_CHAT_PATTERN.matcher(cleanText).find()) {
             event.isCanceled = true
         }
