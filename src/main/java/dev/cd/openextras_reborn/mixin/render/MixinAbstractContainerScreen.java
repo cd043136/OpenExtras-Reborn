@@ -48,7 +48,7 @@ public abstract class MixinAbstractContainerScreen {
 
     @Inject(method = "extractTooltip", at = @At("HEAD"), cancellable = true)
     private void oer$onTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
-        if (GameEventHooks.onContainerTooltip((AbstractContainerScreen<?>) (Object) this, mouseX, mouseY)) {
+        if (GameEventHooks.onContainerTooltip((AbstractContainerScreen<?>) (Object) this, graphics, mouseX, mouseY)) {
             ci.cancel();
         }
     }

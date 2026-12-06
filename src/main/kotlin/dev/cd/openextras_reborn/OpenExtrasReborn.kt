@@ -49,6 +49,7 @@ import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonIsleFeatur
 import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonMinibossTracker
 import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.DojoHelper
 import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.KuudraFeatures
+import dev.cd.openextras_reborn.skyblock.skills.experiments.ExperimentationHelper
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.Executor
@@ -163,6 +164,7 @@ object OpenExtrasReborn : ClientModInitializer {
         CrimsonMinibossTracker.init()
         EventBus.register(CrimsonMinibossTracker)
         EventBus.register(ItemCounterTooltip)
+        EventBus.register(ExperimentationHelper)
         CrimsonIsleFeatures.init()
         EventBus.register(CrimsonIsleFeatures)
         CakeAndOrbTracker.init()

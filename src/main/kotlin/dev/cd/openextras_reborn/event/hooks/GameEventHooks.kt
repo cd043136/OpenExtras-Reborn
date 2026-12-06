@@ -210,8 +210,8 @@ object GameEventHooks {
 
     /** Before a container screen draws its tooltip. Returns true to skip the tooltip. */
     @JvmStatic
-    fun onContainerTooltip(screen: AbstractContainerScreen<*>, mouseX: Int, mouseY: Int): Boolean =
-        EventBus.post(ContainerTooltipEvent(mouseX, mouseY, screen))
+    fun onContainerTooltip(screen: AbstractContainerScreen<*>, graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int): Boolean =
+        EventBus.post(ContainerTooltipEvent(mouseX, mouseY, screen, graphics))
 
     /** After a key event that arrived while no screen was open. */
     @JvmStatic
