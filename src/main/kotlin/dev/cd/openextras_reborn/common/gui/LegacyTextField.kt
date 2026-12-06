@@ -1,6 +1,7 @@
 package dev.cd.openextras_reborn.common.gui
 
 import dev.cd.openextras_reborn.common.gui.LegacyGui.FONT_HEIGHT
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.util.Mth
@@ -27,7 +28,14 @@ open class LegacyTextField(
     @JvmField var cursorCounter = 0
     @JvmField var enableBackgroundDrawing = true
     @JvmField var canLoseFocus = true
-    @JvmField var focused = false
+    /** 26.3 only sends typed characters while text input is on, so focus turns it on and off. */
+    var focused = false
+        @JvmName("setFocusedState")
+        set(value) {
+            if (field == value) return
+            field = value
+            Minecraft.getInstance().textInputManager().onTextInputFocusChange(this, value)
+        }
     @JvmField var enabled = true
     @JvmField var lineScrollOffset = 0
     @JvmField var cursorPosition = 0
