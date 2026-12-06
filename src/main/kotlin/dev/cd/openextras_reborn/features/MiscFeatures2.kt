@@ -21,6 +21,7 @@ import dev.cd.openextras_reborn.common.util.legacyText
 import dev.cd.openextras_reborn.config.annotation.ConfigOption
 import dev.cd.openextras_reborn.config.annotation.IntensiveFeature
 import dev.cd.openextras_reborn.config.annotation.OptionType
+import dev.cd.openextras_reborn.config.burrow.BurrowGuessSolver
 import dev.cd.openextras_reborn.config.core.ConfigManager
 import dev.cd.openextras_reborn.config.core.DataFileManager
 import dev.cd.openextras_reborn.config.core.OerConfig
@@ -49,6 +50,7 @@ import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
 import dev.cd.openextras_reborn.mixin.accessor.AccessorAbstractContainerScreen
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.minecraft.ChatFormatting
+import dev.cd.openextras_reborn.skyblock.skills.combat.DianaHelper
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
@@ -195,7 +197,8 @@ object MiscFeatures2 {
         }
         // TODO(port-link): F7BossFeatures.dragonTypes.clear(); F7BossFeatures.simonSaysSequence = ArrayList();
         //  WitherDragon.resetAll(); CrimsonMinibossTracker.resetMinibossTimers(); GlowingMushroomHighlighter.glowingMushrooms.clear();
-        //  RiftEffigyTimer.reset(); BurrowGuessSolver.burrowGuess = null (dungeons, skills).
+        //  RiftEffigyTimer.reset() (dungeons, skills).
+        BurrowGuessSolver.burrowGuess = null
     }
 
     /**
@@ -347,7 +350,7 @@ object MiscFeatures2 {
             ConfigManager.save()
         }
         if (OerConfig.dianaWaypointWarp && KeyBindings.warpKey.consumeClick()) {
-            // TODO(port-link): if DianaHelper.nearestWarp != null, send "/warp " + nearestWarp (skyblock/skills/combat).
+            DianaHelper.nearestWarp?.let { warp -> Minecraft.getInstance().player?.connection?.sendCommand("warp $warp") }
         }
     }
 

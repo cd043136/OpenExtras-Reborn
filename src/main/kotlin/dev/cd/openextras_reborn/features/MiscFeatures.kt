@@ -48,6 +48,12 @@ object MiscFeatures {
 
     @JvmField var giantKillPending = false
 
+    /** Zealots killed, for the Golem Loot display. */
+    @JvmField var zealotKills = 0
+
+    /** Whether the special zealot's eye warning was shown; Show Only For Own Boss then marks a fresh boss nearby. */
+    @JvmField var enderEyeWarningShown = false
+
     @JvmField var partyCheckRequested = false
     @JvmField var partyCheckRunning = false
     @JvmField var awaitingPartyList = false
