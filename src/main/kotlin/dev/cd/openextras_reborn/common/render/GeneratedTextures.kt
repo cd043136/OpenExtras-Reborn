@@ -43,6 +43,9 @@ object GeneratedTextures {
     /** OpenExtras `dwarvenmap.png` (labels drawn separately, see [MapArt.DWARVEN_LABELS]). */
     fun dwarvenMap(): Identifier = texture("dwarvenmap") { MapArt.dwarvenMap() }
 
+    /** The Techno Tribute pig's crown and wings. */
+    fun technoPig(): Identifier = texture("technopig") { CosmeticArt.technoPig() }
+
     private const val CHROMA_WHEEL = "themes/chromawheel"
 
     private fun canvas(path: String, painter: () -> Canvas): Canvas = canvases.getOrPut(path, painter)

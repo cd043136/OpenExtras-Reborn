@@ -24,6 +24,7 @@ import dev.cd.openextras_reborn.screens.menus.pets.PetsMenuHandler
 import dev.cd.openextras_reborn.screens.menus.wardrobe.WardrobeMenuHandler
 import dev.cd.openextras_reborn.service.HypixelApi
 import dev.cd.openextras_reborn.service.NeuPetRepo
+import dev.cd.openextras_reborn.skyblock.cosmetics.TechnoPigLayer
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.ChatDispatcher
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.TickDispatcher
@@ -64,7 +65,13 @@ import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback
 import net.fabricmc.loader.api.FabricLoader
+import net.minecraft.client.model.EntityModel
+import net.minecraft.client.renderer.entity.PigRenderer
+import net.minecraft.client.renderer.entity.layers.RenderLayer
+import net.minecraft.client.renderer.entity.state.PigRenderState
+import net.minecraft.world.entity.EntityTypes
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
@@ -109,7 +116,13 @@ object OpenExtrasReborn : ClientModInitializer {
         // Screens need the client's font, so the settings and cosmetics screens are made once the client
         // has started.
         ClientLifecycleEvents.CLIENT_STARTED.register { ConfigManager.openSettingsScreen() }
-        // TODO(port-link): the TechnoPig layer (Phase 3).
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register { entityType, renderer, helper, _ ->
+            // PigModel's state type is the generic living one, so Fabric's bound needs the cast.
+            @Suppress("UNCHECKED_CAST")
+            if (entityType == EntityTypes.PIG && renderer is PigRenderer) {
+                helper.register(TechnoPigLayer(renderer) as RenderLayer<PigRenderState, EntityModel<PigRenderState>>)
+            }
+        }
         runAsync { HypixelApi.validateDeveloperKey(PersistentValues.apiKey) }
         KeyBindings.register()
         Thread(::startSession).start()
