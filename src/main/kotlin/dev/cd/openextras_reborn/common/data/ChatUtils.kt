@@ -38,7 +38,13 @@ object ChatUtils {
 
     /** Shows [component] in chat; without timestamps it goes through ClientChatReceivedEvent (type 1). */
     fun displayMessage(component: Component) {
-        val player = Minecraft.getInstance().player ?: return
+        val mc = Minecraft.getInstance()
+        if (!mc.isSameThread) {
+            // Commands run on threads of their own; chat is only safe to touch on the client thread.
+            mc.execute { displayMessage(component) }
+            return
+        }
+        val player = mc.player ?: return
         if (!OerConfig.timestamps) {
             val event = ClientChatReceivedEvent(1, component)
             EventBus.post(event)

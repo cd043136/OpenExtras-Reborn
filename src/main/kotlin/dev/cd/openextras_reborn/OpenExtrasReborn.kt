@@ -12,6 +12,7 @@ import dev.cd.openextras_reborn.service.NeuPetRepo
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.ChatDispatcher
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.TickDispatcher
+import dev.cd.openextras_reborn.command.OeCommands
 import dev.cd.openextras_reborn.common.data.KeyBindings
 import dev.cd.openextras_reborn.common.tracker.DragonTracker
 import dev.cd.openextras_reborn.common.tracker.DungeonLootTracker
@@ -85,8 +86,9 @@ object OpenExtrasReborn : ClientModInitializer {
         EventBus.register(ChatDispatcher)
         HudManager.init()
         NeuPetRepo.load()
-        // TODO(port-link): register the features and commands (OpenExtras registerAll), then
-        //  DungeonScoreCalculator.reloadSplits() (Phase 2/3).
+        OeCommands.init()
+        // TODO(port-link): register the features (OpenExtras registerAll), then
+        //  DungeonScoreCalculator.reloadSplits() (Phase 3).
         runAsync {
             HypixelApi.fetchUserLanguage(sessionUuid)
             if (OerConfig.matriarchReminder) HypixelApi.updateMatriarchPearls(sessionUuid)
