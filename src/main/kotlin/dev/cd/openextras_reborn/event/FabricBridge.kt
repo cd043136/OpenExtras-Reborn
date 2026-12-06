@@ -100,9 +100,6 @@ object FabricBridge {
 
     /** Screen callbacks are per screen, and Fabric clears them on every init. */
     private fun registerScreen(screen: Screen) {
-        ScreenEvents.beforeExtract(screen).register { s, graphics, mouseX, mouseY, partialTicks ->
-            EventBus.post(GuiScreenEvent.DrawScreenEvent.Pre(s, graphics, mouseX, mouseY, partialTicks))
-        }
         ScreenEvents.afterExtract(screen).register { s, graphics, mouseX, mouseY, partialTicks ->
             EventBus.post(GuiScreenEvent.DrawScreenEvent.Post(s, graphics, mouseX, mouseY, partialTicks))
         }

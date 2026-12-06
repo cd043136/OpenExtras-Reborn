@@ -20,7 +20,7 @@ open class GuiScreenEvent(val gui: Screen) : Event() {
         val mouseY: Int,
         val renderPartialTicks: Float,
     ) : GuiScreenEvent(gui) {
-        /** TODO(port): cancelling does not skip the screen yet (no handler needed it so far). */
+        /** Cancelling skips the screen's own drawing (posted from MixinScreen). */
         @Cancelable
         class Pre(gui: Screen, graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float) :
             DrawScreenEvent(gui, graphics, mouseX, mouseY, partialTicks)

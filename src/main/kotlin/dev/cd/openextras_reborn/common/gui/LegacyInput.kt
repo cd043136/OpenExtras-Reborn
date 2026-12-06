@@ -19,6 +19,7 @@ object LegacyInput {
     const val KEY_RETURN = 28
     const val KEY_LCONTROL = 29
     const val KEY_A = 30
+    const val KEY_E = 18
     const val KEY_F = 33
     const val KEY_LSHIFT = 42
     const val KEY_C = 46

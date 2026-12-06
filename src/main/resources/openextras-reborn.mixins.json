@@ -10,6 +10,7 @@
     "network.MixinConnection",
     "render.MixinAbstractContainerScreen",
     "render.MixinParticleEngine",
+    "render.MixinScreen",
     "system.MixinGui",
     "system.MixinKeyboardHandler",
     "system.MixinMinecraft",

@@ -18,8 +18,10 @@ import dev.cd.openextras_reborn.event.entity.EntityDeathStatusEvent
 import dev.cd.openextras_reborn.event.entity.EntityHurtStatusEvent
 import dev.cd.openextras_reborn.event.game.ClientChatReceivedEvent
 import dev.cd.openextras_reborn.event.game.GuiOpenEvent
+import dev.cd.openextras_reborn.event.game.GuiScreenEvent
 import dev.cd.openextras_reborn.event.game.InputEvent
 import dev.cd.openextras_reborn.event.game.LivingDeathEvent
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.client.resources.sounds.SoundInstance
@@ -74,6 +76,11 @@ object GameEventHooks {
         EventBus.post(event)
         return event
     }
+
+    /** Before a screen is drawn. Returns true when a handler cancelled the screen's own drawing. */
+    @JvmStatic
+    fun onDrawScreenPre(screen: Screen, graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float): Boolean =
+        EventBus.post(GuiScreenEvent.DrawScreenEvent.Pre(screen, graphics, mouseX, mouseY, partialTicks))
 
     /**
      * Forge's ClientChatReceivedEvent, before a system message or action bar text is shown.
