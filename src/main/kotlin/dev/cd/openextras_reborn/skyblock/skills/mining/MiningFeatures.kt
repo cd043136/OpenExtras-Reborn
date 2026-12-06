@@ -301,8 +301,8 @@ object MiningFeatures : ActionBarListener, TickListener {
     @SubscribeEvent
     fun onPlaySound(event: PlaySoundEvent) {
         val area = LocationTracker.areaName
-        val volume = event.sound.volume
-        val pitch = event.sound.pitch
+        val volume = event.volume
+        val pitch = event.pitch
         if (OerConfig.muteWindChanges && (area == "Dwarven Mines" || area == "Crystal Hollows") &&
             event.soundName == "block.note_block.pling" && (volume == 0.8f || volume == 8.0f)
         ) {

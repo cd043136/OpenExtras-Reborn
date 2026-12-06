@@ -91,7 +91,7 @@ object SkillGainTracker : SlowTickListener {
     @SubscribeEvent
     fun onPlaySound(event: PlaySoundEvent) {
         if (!tracking) return
-        if (event.soundName != "entity.experience_orb.pickup" || event.sound.volume != 0.5f) return
+        if (event.soundName != "entity.experience_orb.pickup" || event.volume != 0.5f) return
         val tracker = activeTracker ?: return
         val now = System.currentTimeMillis()
         if (now - tracker.lastUpdateTime < 3000L && now - tracker.lastTickTime > 500L) tracker.accumulate()

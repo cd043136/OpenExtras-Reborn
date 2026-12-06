@@ -160,7 +160,7 @@ object EndFeatures : TickListener {
         if (OerConfig.muteEndermanSounds && event.soundName.contains("entity.enderman")) event.isCanceled = true
         if (OerConfig.mutePlayerSounds && event.soundName.contains("entity.player.hurt")) event.isCanceled = true
         if (OerConfig.showBeaconWarning && event.soundName == "entity.elder_guardian.curse") {
-            VoidgloomHud.beaconExplodeTime = System.currentTimeMillis() + ((1.97f - event.sound.pitch) * 3330.0f).toLong()
+            VoidgloomHud.beaconExplodeTime = System.currentTimeMillis() + ((1.97f - event.pitch) * 3330.0f).toLong()
         }
     }
 

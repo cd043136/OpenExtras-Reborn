@@ -154,9 +154,9 @@ object DianaHelper : SlowTickListener {
     @SubscribeEvent
     fun onPlaySound(event: PlaySoundEvent) {
         if (OerConfig.showRedGaias && MayorTracker.currentMayor == Mayor.DIANA &&
-            event.soundName == "block.anvil.land" && event.sound.volume == 0.8f
+            event.soundName == "block.anvil.land" && event.volume == 0.8f
         ) {
-            onGaiaHit(event.sound.pitch > 1.0f)
+            onGaiaHit(event.pitch > 1.0f)
         }
     }
 

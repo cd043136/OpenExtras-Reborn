@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "accessor.AccessorAbstractContainerScreen",
+    "accessor.AccessorAbstractSoundInstance",
     "accessor.AccessorChatComponent",
     "accessor.AccessorScreen",
     "game.MixinChatScreen",

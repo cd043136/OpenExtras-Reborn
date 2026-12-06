@@ -87,10 +87,9 @@ object DevTools {
     @SubscribeEvent
     fun onSoundPlay(event: PlaySoundEvent) {
         if (!OerConfig.devMode) return
-        val sound = event.sound
-        if (sound.pitch == 0.0f && sound.volume == 0.0f && event.soundName == "entity.player.hurt") return
+        if (event.pitch == 0.0f && event.volume == 0.0f && event.soundName == "entity.player.hurt") return
         if (event.soundName == "block.stone.step") return
-        soundLog.add(0, event.soundName + " - " + sound.volume + ":" + sound.pitch + " - " + event.category)
+        soundLog.add(0, event.soundName + " - " + event.volume + ":" + event.pitch + " - " + event.category)
         if (soundLog.size > MAX_LINES) soundLog.removeAt(soundLog.size - 1)
         if (!paused) shownLines = ArrayList(soundLog)
     }

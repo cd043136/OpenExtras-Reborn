@@ -119,9 +119,12 @@ object OpenExtrasReborn : ClientModInitializer {
 
     override fun onInitializeClient() {
         ConfigManager.load()
-        // Screens need the client's font, so the settings and cosmetics screens are made once the client
+        // Screens and the split name widths need the client's font, so they are made once the client
         // has started.
-        ClientLifecycleEvents.CLIENT_STARTED.register { ConfigManager.openSettingsScreen() }
+        ClientLifecycleEvents.CLIENT_STARTED.register {
+            ConfigManager.openSettingsScreen()
+            DungeonScoreCalculator.reloadSplits()
+        }
         LivingEntityRenderLayerRegistrationCallback.EVENT.register { entityType, renderer, helper, _ ->
             // PigModel's state type is the generic living one, so Fabric's bound needs the cast.
             @Suppress("UNCHECKED_CAST")
@@ -215,7 +218,6 @@ object OpenExtrasReborn : ClientModInitializer {
         EventBus.register(RiftEffigyTimer)
         ChocolateFactoryHelper.init()
         GardenFeatures.init()
-        DungeonScoreCalculator.reloadSplits()
     }
 
     /** Looks the player up, makes the profiles folder and loads the data files and prices. */

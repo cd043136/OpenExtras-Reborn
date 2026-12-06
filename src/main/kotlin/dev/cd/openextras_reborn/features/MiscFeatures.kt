@@ -219,7 +219,7 @@ object MiscFeatures {
     fun onPlaySound(event: PlaySoundEvent) {
         if (!LocationTracker.onSkyblock || !OerConfig.muteRatPet) return
         // 1.8.9's mob.bat.idle at the rat's pitch.
-        if (event.soundName == "entity.bat.ambient" && event.sound.pitch == 1.1904762f) event.isCanceled = true
+        if (event.soundName == "entity.bat.ambient" && event.pitch == 1.1904762f) event.isCanceled = true
     }
 
     @SubscribeEvent

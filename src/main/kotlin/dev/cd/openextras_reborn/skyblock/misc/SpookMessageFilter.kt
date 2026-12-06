@@ -144,7 +144,7 @@ object SpookMessageFilter : TickListener {
     fun onPlaySound(event: PlaySoundEvent) {
         if (!OerConfig.hideSpookMessages) return
         if ((abs(System.currentTimeMillis() - lastSpookTime) < 300L || heldMessages.isNotEmpty()) &&
-            event.soundName == "block.note_block.pling" && event.sound.pitch == 2.0f && event.sound.volume == 1.0f
+            event.soundName == "block.note_block.pling" && event.pitch == 2.0f && event.volume == 1.0f
         ) {
             event.isCanceled = true
         }
