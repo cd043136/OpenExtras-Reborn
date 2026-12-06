@@ -16,9 +16,7 @@ import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.core.BlockPos
 import net.minecraft.tags.FluidTags
 import net.minecraft.tags.TagKey
-import net.minecraft.network.chat.Style
 import net.minecraft.util.ARGB
-import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.item.ItemStack
@@ -139,7 +137,7 @@ object FeatureHooks {
         }
         if (OerConfig.clickCopyChat && event.button() == 1 && mc.gui.screen() === screen) {
             val line = chatLineAt(event.x(), event.y()) ?: return
-            var text = if (event.hasShiftDown()) legacyText(line.content())
+            var text = if (event.hasShiftDown()) FontHooks.legacyText(line.content())
                 else TextCompat.formattedText(line.parent().content())
             text = if (event.hasControlDown()) text.replace("§", "&") else Utils.stripFormatting(text)
             Utils.copyToClipboard(text, "§aCopied to Clipboard!")
@@ -172,22 +170,6 @@ object FeatureHooks {
         return if (x <= mc.font.width(line.content())) line else null
     }
 
-    /** A drawn chat line as a `§` string, with each part's codes ahead of it, as 1.8.9 gave it. */
-    private fun legacyText(sequence: FormattedCharSequence): String {
-        val sb = StringBuilder()
-        var current: Style? = null
-        sequence.accept { _, style, codePoint ->
-            if (style != current) {
-                if (current != null) sb.append("§r")
-                sb.append(TextCompat.formattingCode(style))
-                current = style
-            }
-            sb.appendCodePoint(codePoint)
-            true
-        }
-        if (current != null) sb.append("§r")
-        return sb.toString()
-    }
 
     private val MASTER_STARS = charArrayOf('➊', '➋', '➌', '➍', '➎')
 

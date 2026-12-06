@@ -1,5 +1,7 @@
 package dev.cd.openextras_reborn.event.hooks
 
+import dev.cd.openextras_reborn.common.data.BackpackPreview
+import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.features.ContainerScreenFeatures
 import dev.cd.openextras_reborn.features.PetSwapMenu
 import dev.cd.openextras_reborn.mixin.accessor.AccessorAbstractContainerScreen
@@ -46,6 +48,8 @@ object ContainerScreenHooks {
 
     @JvmStatic
     fun onTooltip(screen: AbstractContainerScreen<*>, g: GuiGraphicsExtractor, mouseX: Int, mouseY: Int): Boolean {
+        // Frozen previews keep item tooltips from covering them (from OpenExtras render.MixinGuiScreenTooltip).
+        if (OerConfig.freezePreviews && BackpackPreview.previewFrozen) return true
         if (GameEventHooks.onContainerTooltip(screen, g, mouseX, mouseY)) return true
         return PetSwapMenu.onTooltip(screen, g, (screen as AccessorAbstractContainerScreen).oerHoveredSlot, mouseX, mouseY)
     }

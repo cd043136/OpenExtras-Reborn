@@ -1,6 +1,10 @@
 package dev.cd.openextras_reborn.mixin.render;
 
 import dev.cd.openextras_reborn.event.hooks.ContainerScreenHooks;
+import dev.cd.openextras_reborn.event.hooks.RenderHooks;
+import net.minecraft.network.chat.Component;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Shadow;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -15,7 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Ported from OpenExtras render.MixinGuiContainer and MixinGuiContainerPets: slot draw, slot
- * click and tooltip events, and the container screen features.
+ * click and tooltip events, and the container screen features; and the reward chest profit title
+ * (from OpenExtras render.MixinGuiChest).
  */
 @Mixin(AbstractContainerScreen.class)
 public abstract class MixinAbstractContainerScreen {
@@ -87,5 +92,17 @@ public abstract class MixinAbstractContainerScreen {
         if (ContainerScreenHooks.onKeyPressed(oer$self(), event)) {
             cir.setReturnValue(true);
         }
+    }
+
+    @Shadow
+    @Final
+    protected Component playerInventoryTitle;
+
+    @Shadow
+    protected int imageHeight;
+
+    @Inject(method = "extractLabels", at = @At("HEAD"))
+    private void oer$beforeLabels(GuiGraphicsExtractor graphics, int xm, int ym, CallbackInfo ci) {
+        RenderHooks.onContainerLabels(oer$self(), graphics, this.playerInventoryTitle, this.imageHeight);
     }
 }

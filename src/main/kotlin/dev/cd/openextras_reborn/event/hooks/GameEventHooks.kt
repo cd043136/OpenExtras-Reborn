@@ -28,6 +28,8 @@ import dev.cd.openextras_reborn.event.game.LivingDeathEvent
 import dev.cd.openextras_reborn.event.game.LivingUpdateEvent
 import dev.cd.openextras_reborn.event.game.RenderLivingEvent
 import java.util.Optional
+import dev.cd.openextras_reborn.common.util.Utils
+import net.minecraft.world.item.Items
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
@@ -71,7 +73,11 @@ object GameEventHooks {
             EventBus.post(LeftClickEvent())
         } catch (_: Exception) {
         }
-        // TODO(port): the block zapper undo (leftClickZapperUndo) belongs to its feature.
+        if (OerConfig.leftClickZapperUndo) {
+            val player = Minecraft.getInstance().player ?: return
+            val held = player.mainHandItem
+            if (held.`is`(Items.FLINT) && Utils.getSkyblockId(held) == "BLOCK_ZAPPER") player.connection.sendCommand("undozap")
+        }
     }
 
     /** Before the middle-click pick. Returns true to cancel it. */

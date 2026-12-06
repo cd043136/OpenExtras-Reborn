@@ -96,10 +96,17 @@ class ThreeWeirdosSolver : PuzzleSolver() {
 
     private companion object {
         /**
-         * The true statements, as regexes. TODO(port): OpenExtras's list is empty, so no NPC is ever
-         * picked; ask whether to fill in the known statements.
+         * The true statements, as regexes. OpenExtras's list was empty (no NPC was ever picked);
+         * these are the six known ones.
          */
-        val ANSWERS: Array<String> = emptyArray()
+        val ANSWERS: Array<String> = arrayOf(
+            "The reward is not in my chest!",
+            "At least one of them is lying, and the reward is not in",
+            "My chest doesn't have the reward. We are all telling the truth",
+            "My chest has the reward and I'm telling the truth",
+            "The reward isn't in any of our chests",
+            "Both of them are telling the truth.",
+        ).map { "^\\[NPC] \\w+: " + Pattern.quote(it) + ".*" }.toTypedArray()
         val SOLVED_PATTERN: Pattern = Pattern.compile("^PUZZLE SOLVED! (?<player>\\w+) wasn't fooled by \\w+! Good job!")
         val NPC_MESSAGE_PATTERN: Pattern = Pattern.compile("^\\[NPC] \\w+:")
     }

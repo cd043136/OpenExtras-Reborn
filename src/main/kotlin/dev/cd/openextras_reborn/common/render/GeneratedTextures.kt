@@ -46,6 +46,25 @@ object GeneratedTextures {
     /** The Techno Tribute pig's crown and wings. */
     fun technoPig(): Identifier = texture("technopig") { CosmeticArt.technoPig() }
 
+    /**
+     * OpenExtras `blankblaze.png`: the vanilla blaze texture as a white silhouette (white wherever
+     * it isn't see-through), so the blaze solver's tint colours the whole blaze.
+     */
+    fun blankBlaze(): Identifier = registered.getOrPut("blankblaze") {
+        val id = Identifier.fromNamespaceAndPath(OpenExtrasReborn.MOD_ID, "generated/blankblaze")
+        val mc = Minecraft.getInstance()
+        val image = mc.resourceManager.getResourceOrThrow(VANILLA_BLAZE).open().use { NativeImage.read(it) }
+        for (y in 0 until image.height) {
+            for (x in 0 until image.width) {
+                image.setPixel(x, y, if (image.getPixel(x, y) ushr 24 != 0) -1 else 0)
+            }
+        }
+        mc.textureManager.register(id, DynamicTexture({ id.toString() }, image))
+        id
+    }
+
+    private val VANILLA_BLAZE: Identifier = Identifier.withDefaultNamespace("textures/entity/blaze/blaze.png")
+
     private const val CHROMA_WHEEL = "themes/chromawheel"
 
     private fun canvas(path: String, painter: () -> Canvas): Canvas = canvases.getOrPut(path, painter)

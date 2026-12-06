@@ -285,8 +285,8 @@ class CustomSplitsHud : HudElement("Custom Splits", 0.9f, 0.0f) {
 
 /**
  * The Higher Or Lower legend while the order is unknown and a bow is held. Not movable.
- * OpenExtras centred it on the element's width and height, which it never set: the legend sits
- * at the top left corner, cut in half by the screen's edge (kept as is).
+ * OpenExtras centred it on the element's width and height, which it never set, so it sat cut in
+ * half at the top left corner; it is drawn at the top centre of the screen instead.
  *
  * Ported from OpenExtras features.dungeons.BlazeHpHud.
  */
@@ -301,11 +301,12 @@ class BlazeHpHud : HudElement("Unknown Blaze", 0.0f, 0.0f) {
         if (mc.player?.mainHandItem?.item !is BowItem) return
         val g = HudManager.graphics
         val font = mc.font
+        val centre = g.guiWidth() / 2
         val halfWidth = font.width("Green = Lowest") / 2
-        LegacyGui.drawRect(g, -halfWidth, 0, halfWidth, 27, 0x7f8a8a88)
-        LegacyGui.drawString(g, "Blaze HP:", -font.width("Blaze HP:") / 2, 0, Color.cyan.rgb)
-        LegacyGui.drawString(g, "Red = Highest", -font.width("Red = Highest") / 2, 9, Color.red.rgb)
-        LegacyGui.drawString(g, "Green = Lowest", -font.width("Green = Lowest") / 2, 18, Color.green.rgb)
+        LegacyGui.drawRect(g, centre - halfWidth, 0, centre + halfWidth, 27, 0x7f8a8a88)
+        LegacyGui.drawString(g, "Blaze HP:", centre - font.width("Blaze HP:") / 2, 0, Color.cyan.rgb)
+        LegacyGui.drawString(g, "Red = Highest", centre - font.width("Red = Highest") / 2, 9, Color.red.rgb)
+        LegacyGui.drawString(g, "Green = Lowest", centre - font.width("Green = Lowest") / 2, 18, Color.green.rgb)
     }
 
     override fun renderPreview() {

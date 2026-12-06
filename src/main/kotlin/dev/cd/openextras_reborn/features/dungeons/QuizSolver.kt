@@ -116,13 +116,22 @@ class QuizSolver : PuzzleSolver() {
 
     private companion object {
         /**
-         * Fairy souls per island and each player's status. TODO(port): both are empty in
-         * OpenExtras, so those questions always say "Unknown Location" / "Unknown Type".
+         * Fairy souls per island and each character's status. Both were empty in OpenExtras (those
+         * questions always said "Unknown Location" / "Unknown Type"), and its totals (228 souls,
+         * 55 minions) were out of date; these are the current answers.
          */
-        val FAIRY_SOULS_BY_ISLAND = HashMap<String, String>()
-        val STATUS_ANSWERS = HashMap<String, String>()
-        const val TOTAL_FAIRY_SOULS = 228
-        const val UNIQUE_MINIONS = 55
+        val FAIRY_SOULS_BY_ISLAND = hashMapOf(
+            "Spider's Den" to "19", "Spiders Den" to "19", "The End" to "12", "The Farming Islands" to "20",
+            "Crimson Isle" to "29", "The Park" to "12", "Jerry's Workshop" to "5", "Hub" to "80", "The Hub" to "80",
+            "Deep Caverns" to "21", "Gold Mine" to "12", "Dungeon Hub" to "7",
+        )
+        val STATUS_ANSWERS = hashMapOf(
+            "The Watcher" to "Stalker", "Bonzo" to "New Necromancer", "Scarf" to "Apprentice Necromancer",
+            "The Professor" to "Professor", "Thorn" to "Shaman Necromancer", "Livid" to "Master Necromancer",
+            "Sadan" to "Necromancer Lord", "Maxor, Storm, Goldor, and Necron" to "The Wither Lords",
+        )
+        const val TOTAL_FAIRY_SOULS = 266
+        const val UNIQUE_MINIONS = 60
         val QUESTION_PATTERN: Pattern = Pattern.compile("\\[STATUE] Oruo the Omniscient: (?<player>\\w+) answered the final question correctly!")
         val FAIL_REGEX = Regex("^\\[STATUE] Oruo the Omniscient: \\w+ chose the wrong answer! I shall never forget this moment of misrememberance\\.")
         val QUIZ_QUESTIONS = arrayOf(
