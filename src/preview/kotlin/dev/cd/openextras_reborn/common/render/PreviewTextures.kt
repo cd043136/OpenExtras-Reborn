@@ -27,6 +27,8 @@ fun main(args: Array<String>) {
         write(VignetteArt.bookmark(type), File(out, "vignette/bookmark$type.png"))
         count++
     }
+    write(MenuArt.arrow(), File(out, "arrow.png"))
+    count++
     // Only the count, so the build log holds no absolute paths.
     println("Wrote $count preview textures")
 }

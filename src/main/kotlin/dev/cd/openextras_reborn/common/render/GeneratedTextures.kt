@@ -34,6 +34,9 @@ object GeneratedTextures {
     /** OpenExtras `vignette/bookmark<type>.png`. */
     fun museumBookmark(type: Int): Identifier = texture("vignette/bookmark$type") { VignetteArt.bookmark(type) }
 
+    /** OpenExtras `arrow.png`. */
+    fun pageArrow(): Identifier = texture("arrow") { MenuArt.arrow() }
+
     private const val CHROMA_WHEEL = "themes/chromawheel"
 
     private fun canvas(path: String, painter: () -> Canvas): Canvas = canvases.getOrPut(path, painter)

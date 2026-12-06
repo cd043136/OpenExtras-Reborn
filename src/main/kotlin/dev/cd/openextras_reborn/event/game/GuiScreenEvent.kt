@@ -50,6 +50,15 @@ open class GuiScreenEvent(val gui: Screen) : Event() {
     }
 
     /**
+     * A character typed in a screen (1.8.9 handed it to `keyTyped` with the key; 26.3 sends it
+     * separately, after the key press).
+     */
+    open class CharTypedEvent(gui: Screen, val typedChar: Char) : GuiScreenEvent(gui) {
+        @Cancelable
+        class Pre(gui: Screen, typedChar: Char) : CharTypedEvent(gui, typedChar)
+    }
+
+    /**
      * Mouse input in a screen. [button] is 0 left, 1 right, 2 middle, or -1 for a scroll;
      * [buttonState] is true for a press; [dWheel] keeps LWJGL's scale (±120 per notch).
      * [mouseX] and [mouseY] are in GUI coordinates.

@@ -8,6 +8,7 @@ import dev.cd.openextras_reborn.common.util.LocationTracker
 import dev.cd.openextras_reborn.common.util.OeSounds
 import dev.cd.openextras_reborn.event.EventBus
 import dev.cd.openextras_reborn.event.FabricBridge
+import dev.cd.openextras_reborn.screens.menus.pets.PetsMenuHandler
 import dev.cd.openextras_reborn.screens.menus.wardrobe.WardrobeMenuHandler
 import dev.cd.openextras_reborn.service.NeuPetRepo
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.ChatDispatcher
@@ -89,6 +90,7 @@ object OpenExtrasReborn : ClientModInitializer {
         NeuPetRepo.load()
         OeCommands.init()
         EventBus.register(WardrobeMenuHandler)
+        EventBus.register(PetsMenuHandler)
         // TODO(port-link): register the features (OpenExtras registerAll), then
         //  DungeonScoreCalculator.reloadSplits() (Phase 3).
         runAsync {

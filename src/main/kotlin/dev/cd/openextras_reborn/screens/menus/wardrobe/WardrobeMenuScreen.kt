@@ -10,6 +10,7 @@ import dev.cd.openextras_reborn.screens.guieditor.ItemIconButton
 import dev.cd.openextras_reborn.screens.guieditor.OerButton
 import dev.cd.openextras_reborn.screens.menus.custommenu.CustomMenuHandler
 import dev.cd.openextras_reborn.screens.menus.custommenu.CustomMenuScreen
+import dev.cd.openextras_reborn.screens.menus.custommenu.MenuBackButton
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState
 import net.minecraft.core.component.DataComponents
@@ -57,7 +58,7 @@ class WardrobeMenuScreen(handler: CustomMenuHandler) : CustomMenuScreen(handler)
         buttonList.add(OerButton(-1, width - 150, height - 90, "Edit Sets", showVanilla))
         buttonList.add(OerButton(0, width - 150, height - 60, "Show Lore", OerConfig.wardrobeLore))
         buttonList.add(OerButton(1, width - 150, height - 30, "Player Head Movement", OerConfig.playerHeadMovement))
-        buttonList.add(WardrobeBackButton(8, width / 2 - 30, (height / 2 + 125.0f * heightScale + 5.0f).toInt(), 48, items))
+        buttonList.add(MenuBackButton(8, width / 2 - 30, (height / 2 + 125.0f * heightScale + 5.0f).toInt(), 48, items))
     }
 
     private fun named(stack: ItemStack, name: String): ItemStack {
@@ -229,17 +230,4 @@ class WardrobePreviewPlayer(val slotIndex: Int) : FakePlayerEntity() {
     var equipped = false
     var locked = false
     var empty = false
-}
-
-/** The Back button under the wardrobe (slot 48). Ported from OpenExtras screens.menus.wardrobe.WardrobeSlotButton. */
-private class WardrobeBackButton(id: Int, x: Int, y: Int, iconIndex: Int, icons: Array<ItemStack?>) :
-    ItemIconButton(id, x, y, iconIndex, icons) {
-    override fun drawButton(g: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
-        width = 60
-        height = 24
-        if (!visible) return
-        hovered = mouseX >= xPosition && mouseY >= yPosition && mouseX < xPosition + width && mouseY < yPosition + height
-        drawFrame(g)
-        LegacyGui.drawStringNoShadow(g, "Back", xPosition + 30 - LegacyGui.font.width("Back") / 2, yPosition + 12 - 4, 864680)
-    }
 }

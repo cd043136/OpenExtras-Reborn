@@ -21,6 +21,7 @@ import dev.cd.openextras_reborn.event.game.GuiOpenEvent
 import dev.cd.openextras_reborn.event.game.GuiScreenEvent
 import dev.cd.openextras_reborn.event.game.InputEvent
 import dev.cd.openextras_reborn.event.game.LivingDeathEvent
+import dev.cd.openextras_reborn.event.game.RenderLivingEvent
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
@@ -81,6 +82,17 @@ object GameEventHooks {
     @JvmStatic
     fun onDrawScreenPre(screen: Screen, graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float): Boolean =
         EventBus.post(GuiScreenEvent.DrawScreenEvent.Pre(screen, graphics, mouseX, mouseY, partialTicks))
+
+    /** A character typed in [screen]; true when a handler took it (the screen then doesn't get it). */
+    @JvmStatic
+    fun onCharTyped(screen: Screen, codepoint: Int): Boolean =
+        codepoint <= 0xFFFF && EventBus.post(GuiScreenEvent.CharTypedEvent.Pre(screen, codepoint.toChar()))
+
+    /** Forge's RenderLivingEvent.Pre: [entity] is about to be drawn. */
+    @JvmStatic
+    fun onRenderLivingPre(entity: LivingEntity) {
+        EventBus.post(RenderLivingEvent.Pre(entity))
+    }
 
     /**
      * Forge's ClientChatReceivedEvent, before a system message or action bar text is shown.

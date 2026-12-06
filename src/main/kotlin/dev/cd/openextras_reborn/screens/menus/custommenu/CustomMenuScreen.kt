@@ -53,15 +53,7 @@ abstract class CustomMenuScreen protected constructor(protected val handler: Cus
     }
 
     /** 1.8.9's `handleMouseInput`: the mouse in this screen's units, presses, releases and the wheel. */
-    fun handleMouseInput(event: GuiScreenEvent.MouseInputEvent) {
-        val x = (event.mouseX / guiScale).toInt()
-        val y = (event.mouseY / guiScale).toInt()
-        when {
-            event.dWheel != 0 -> mouseWheel(x, y, event.dWheel)
-            event.buttonState -> mouseClicked(x, y, event.button)
-            else -> mouseReleased(x, y, event.button)
-        }
-    }
+    fun handleMouseInput(event: GuiScreenEvent.MouseInputEvent) = forwardMouseInput(event, guiScale)
 
     /** 1.8.9's `handleKeyboardInput`: a key press (the typed character isn't known here). */
     fun handleKeyboardInput(event: GuiScreenEvent.KeyboardInputEvent) {
@@ -86,4 +78,18 @@ abstract class CustomMenuScreen protected constructor(protected val handler: Cus
     abstract fun drawMenuBackground(g: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float)
 
     abstract fun drawMenuForeground(g: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTicks: Float)
+}
+
+/**
+ * 1.8.9's `handleMouseInput` for a screen drawn by a menu handler: the mouse in this screen's
+ * units ([guiScale] times smaller than the GUI's), presses, releases and the wheel.
+ */
+fun LegacyScreen.forwardMouseInput(event: GuiScreenEvent.MouseInputEvent, guiScale: Float) {
+    val x = (event.mouseX / guiScale).toInt()
+    val y = (event.mouseY / guiScale).toInt()
+    when {
+        event.dWheel != 0 -> mouseWheel(x, y, event.dWheel)
+        event.buttonState -> mouseClicked(x, y, event.button)
+        else -> mouseReleased(x, y, event.button)
+    }
 }

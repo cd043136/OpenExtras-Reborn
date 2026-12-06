@@ -11,7 +11,7 @@ import java.awt.Color
  *
  * Ported from OpenExtras screens.guieditor.SbeButton.
  */
-class OerButton(id: Int, x: Int, y: Int, text: String, var toggled: Boolean) : LegacyButton(id, x, y, 16, 16, text) {
+open class OerButton(id: Int, x: Int, y: Int, text: String, var toggled: Boolean) : LegacyButton(id, x, y, 16, 16, text) {
     override fun drawButton(g: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
         if (!visible) return
         hovered = mouseX >= xPosition && mouseY >= yPosition && mouseX < xPosition + width && mouseY < yPosition + height

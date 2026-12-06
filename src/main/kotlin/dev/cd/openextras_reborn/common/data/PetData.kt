@@ -7,6 +7,7 @@ import dev.cd.openextras_reborn.common.util.Utils
 import dev.cd.openextras_reborn.common.util.legacyText
 import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.config.core.PersistentValues
+import dev.cd.openextras_reborn.screens.menus.pets.PetsMenuHandler
 import dev.cd.openextras_reborn.service.CachedData
 import dev.cd.openextras_reborn.service.NeuPetRepo
 import net.minecraft.core.component.DataComponents
@@ -673,7 +674,7 @@ class PetData private constructor(
                     repeat(gaps) { order.add("") }
                 }
                 OerConfig.petOrderList = order
-                // TODO(port-link): if PetsMenuHandler is active, PetsMenuScreen.layoutPetButtons() (screens).
+                if (PetsMenuHandler.active) PetsMenuHandler.screen.layoutPetButtons()
             } catch (_: Exception) {
             }
         }
