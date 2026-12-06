@@ -19,6 +19,8 @@ import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
 import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonIsleFeatures
 import java.nio.file.Path
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
+import dev.cd.openextras_reborn.config.core.DebugInfoDump
+import dev.cd.openextras_reborn.config.core.SettingsTransferScreen
 import dev.cd.openextras_reborn.features.DevTools
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
@@ -168,13 +170,8 @@ object OeCommands {
                 ChatUtils.sendInfo(if (OerConfig.devMode) "Dev mode has been enabled!" else "Dev mode has been disabled.")
                 if (OerConfig.devMode) DevTools.load()
             }
-            sub == "settings" -> DelayedTask({
-                mc.pauseGame(false)
-                // TODO(port-link): DebugInfoDump.showSettingsTransferWindow()
-            }, 1)
-            sub == "displaySettings" -> {
-                // TODO(port-link): DebugInfoDump.debugLines, one chat line each
-            }
+            sub == "settings" -> openNextTick { SettingsTransferScreen() }
+            sub == "displaySettings" -> DebugInfoDump.debugLines.forEach { ChatUtils.addMessage(it) }
             sub == "update" -> openNextTick { PatchNotesScreen.instance }
             sub == "profiles" -> openNextTick { ProfilesScreen.instance }
             sub == "mob" -> if (OerConfig.devMode) logNearbyPlayerProfiles()
