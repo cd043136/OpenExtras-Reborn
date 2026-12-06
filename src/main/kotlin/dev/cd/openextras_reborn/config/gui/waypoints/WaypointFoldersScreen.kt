@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.config.gui.waypoints
 
+import dev.cd.openextras_reborn.skyblock.misc.waypoints.WaypointRenderer
 import dev.cd.openextras_reborn.common.data.ChatUtils
 import dev.cd.openextras_reborn.common.gui.LegacyButton
 import dev.cd.openextras_reborn.common.gui.LegacyGui
@@ -189,7 +190,7 @@ class WaypointFoldersScreen(parentScreen: Screen?) :
             } else {
                 displayGuiScreen(null)
                 DataFileManager.save(WaypointStore)
-                // TODO(port-link): WaypointRenderer.refreshActiveWaypoints() (skyblock.misc.waypoints, Phase 3).
+                WaypointRenderer.refreshActiveWaypoints()
             }
         }
         if (!folderFilterField.focused && keyCode == LegacyInput.KEY_F && LegacyInput.isCtrlKeyDown() &&

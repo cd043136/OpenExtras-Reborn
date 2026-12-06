@@ -398,35 +398,47 @@ object WaypointFeatures {
 
     fun renderWaypoints(waypoints: Collection<LabeledWaypoint>, pos: Vec3, viewer: Entity, color: Color) {
         try {
-            val yaw = Mth.wrapDegrees(viewer.yRot)
-            val look = viewer.lookAngle
-            val sign = if (mc.options.cameraType == CameraType.THIRD_PERSON_FRONT) -1 else 1
-            var eye = Vec3(pos.x, pos.y + viewer.eyeHeight, pos.z)
-            if (mc.options.cameraType != CameraType.FIRST_PERSON) eye = eye.subtract(look.scale(4.0 * sign))
-            for (waypoint in waypoints) drawWaypoint(yaw, look, sign, eye, waypoint, 12.0, pos, viewer, color)
+            val view = MarkerView(viewer, pos, partialTicks)
+            for (w in waypoints) drawMarker(view, w.x, w.y, w.z, w.label, true, color.rgb, false)
         } catch (_: Exception) {
         }
     }
 
+    /** Where the markers are seen from: the viewer at [pos], 4 blocks back in third person. */
+    class MarkerView(val viewer: Entity, val pos: Vec3, val partialTicks: Float) {
+        val yaw = Mth.wrapDegrees(viewer.yRot)
+        val look: Vec3 = viewer.lookAngle
+        val sign = if (Minecraft.getInstance().options.cameraType == CameraType.THIRD_PERSON_FRONT) -1 else 1
+        val eye: Vec3 = Vec3(pos.x, pos.y + viewer.eyeHeight, pos.z).let {
+            if (Minecraft.getInstance().options.cameraType != CameraType.FIRST_PERSON) it.subtract(look.scale(4.0 * sign)) else it
+        }
+    }
+
     /**
-     * The marker block, a beacon beam past 5 blocks, and above it the label (when within 20
-     * blocks, or looked at within 12°) with the distance in green, yellow (100+) or red (250+);
-     * the label keeps its size with distance and is pulled in to the render distance.
+     * A waypoint marker: the block, a beacon beam past 5 blocks, and above it [label] (when within
+     * 20 blocks, or, if [labelWhenLooking], when looked at within 12°) with the distance in green,
+     * yellow (100+) or red (250+). The label keeps its size with distance (from 12 blocks) and is
+     * pulled in to the render distance. Nothing is drawn behind the viewer.
      */
-    private fun drawWaypoint(yaw: Float, look: Vec3, sign: Int, eye: Vec3, waypoint: LabeledWaypoint, baseDistance: Double, pos: Vec3, viewer: Entity, color: Color) {
-        val tx = waypoint.x + 0.5
-        val ty = waypoint.y + 3.5
-        val tz = waypoint.z + 0.5
+    fun drawMarker(view: MarkerView, x: Int, y: Int, z: Int, label: String, labelWhenLooking: Boolean, color: Int, seeThrough: Boolean) {
+        val baseDistance = 12.0
+        val pos = view.pos
+        val tx = x + 0.5
+        val ty = y + 3.5
+        val tz = z + 0.5
         var dx = (tx - pos.x).toFloat()
         var dy = (ty - pos.y).toFloat()
         var dz = (tz - pos.z).toFloat()
-        val facing = ((tx - eye.x) * look.x + (ty - eye.y) * look.y + (tz - eye.z) * look.z) * sign
+        val eye = view.eye
+        val facing = ((tx - eye.x) * view.look.x + (ty - eye.y) * view.look.y + (tz - eye.z) * view.look.z) * view.sign
         if (facing < 0.0) return
         val distance = sqrt((dx * dx + dy * dy + dz * dz).toDouble())
         val distanceAbove = sqrt((dx * dx + (dy - 1f) * (dy - 1f) + dz * dz).toDouble())
-        val block = BlockPos(waypoint.x, waypoint.y, waypoint.z)
-        RenderUtils.drawFilledBlock(block, color)
-        if (distance > 5.0) RenderUtils.drawBeaconBeam(block, color.rgb, partialTicks)
+        val block = BlockPos(x, y, z)
+        if (distance > 5.0) {
+            if (seeThrough) RenderUtils.drawBeaconBeamNoDepth(block, color, view.partialTicks) else RenderUtils.drawBeaconBeam(block, color, view.partialTicks)
+        }
+        if (seeThrough) RenderUtils.drawFilledBlockNoDepth(block, color) else RenderUtils.drawFilledBlock(block, color)
         var scale = 1.0f
         if (distance > baseDistance) {
             val renderDistance = mc.options.renderDistance().get() * 16.0
@@ -435,7 +447,7 @@ object WaypointFeatures {
                 val ratio = (renderDistance / distance).toFloat()
                 dx *= ratio
                 dy *= ratio
-                dy += viewer.eyeHeight * (1.0f - ratio)
+                dy += view.viewer.eyeHeight * (1.0f - ratio)
                 dz *= ratio
             } else {
                 scale = (distance / baseDistance).toFloat()
@@ -447,11 +459,11 @@ object WaypointFeatures {
             val angle = Math.toDegrees(atan(-dx / (if (dz == 0f) 0.001f else dz).toDouble())).toFloat().let {
                 if (dz < 0f) (if (dx < 0f) it + 180f else it - 180f) else it
             }
-            val lookingYaw = abs(Mth.wrapDegrees(angle - yaw)) < 12.0f
+            val lookingYaw = abs(Mth.wrapDegrees(angle - view.yaw)) < 12.0f
             val pitch = Math.toDegrees(asin(-dy / (if (distance == 0.0) 1.0E-5 else distance))).toFloat()
-            if (lookingYaw && abs(pitch - viewer.xRot) < 12.0f) text = waypoint.label
+            if (labelWhenLooking && lookingYaw && abs(pitch - view.viewer.xRot) < 12.0f) text = label
         } else {
-            text = waypoint.label
+            text = label
             labelScale = 1.4f
         }
         text += when {

@@ -17,6 +17,7 @@ import dev.cd.openextras_reborn.skyblock.misc.MuseumHelper
 import dev.cd.openextras_reborn.skyblock.misc.PartyFeatures
 import dev.cd.openextras_reborn.skyblock.misc.SlotHighlighter
 import dev.cd.openextras_reborn.skyblock.misc.SpookMessageFilter
+import dev.cd.openextras_reborn.skyblock.misc.waypoints.WaypointRenderer
 import dev.cd.openextras_reborn.skyblock.skills.SkillGainTracker
 import dev.cd.openextras_reborn.common.util.LocationTracker
 import dev.cd.openextras_reborn.common.util.OeSounds
@@ -133,6 +134,7 @@ object OpenExtrasReborn : ClientModInitializer {
         GeneralFeatures.init()
         EventBus.register(GeneralFeatures)
         EventBus.register(SpookMessageFilter)
+        EventBus.register(WaypointRenderer)
         EventBus.register(ItemCounterTooltip)
         CakeAndOrbTracker.init()
         EventBus.register(CakeAndOrbTracker)

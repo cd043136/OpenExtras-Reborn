@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.common.util
 
+import dev.cd.openextras_reborn.skyblock.misc.waypoints.WaypointRenderer
 import dev.cd.openextras_reborn.event.SubscribeEvent
 import dev.cd.openextras_reborn.event.TabListUpdateEvent
 import net.minecraft.network.protocol.game.ClientboundSetDisplayObjectivePacket
@@ -34,10 +35,10 @@ object LocationTracker {
                 val match = AREA_PATTERN.find(Utils.stripFormatting(entry)) ?: continue
                 areaName = match.groups["loc"]!!.value
                 currentIsland = SkyblockIsland.fromName(areaName) ?: SkyblockIsland.UNKNOWN
-                // TODO(port): WaypointRenderer.refreshActiveWaypoints() once waypoints are ported.
+                WaypointRenderer.refreshActiveWaypoints()
             } else if (entry.contains("Dungeon:")) {
                 currentIsland = SkyblockIsland.UNKNOWN
-                // TODO(port): WaypointRenderer.refreshActiveWaypoints() once waypoints are ported.
+                WaypointRenderer.refreshActiveWaypoints()
             }
         }
     }
