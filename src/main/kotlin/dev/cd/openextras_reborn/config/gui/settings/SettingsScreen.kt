@@ -333,9 +333,11 @@ class SettingsScreen : LegacyScreen() {
     override fun mouseClicked(mouseX: Int, mouseY: Int, mouseButton: Int) {
         if (mouseButton != 0) return
         val field = searchField
-        // the box is drawn at GUI scale 2, but OpenExtras tested the click in screen coordinates
-        val inside = !field.focused && mouseX >= field.xPosition && mouseY >= field.yPosition &&
-            mouseX < field.xPosition + field.width && mouseY < field.yPosition + field.height
+        // the box is drawn at GUI scale 2, so test the click there
+        val vx = (mouseX / scale).toInt()
+        val vy = (mouseY / scale).toInt()
+        val inside = !field.focused && vx >= field.xPosition && vy >= field.yPosition &&
+            vx < field.xPosition + field.width && vy < field.yPosition + field.height
         field.setFocused(inside)
         var i = 0
         while (i < buttonList.size) {

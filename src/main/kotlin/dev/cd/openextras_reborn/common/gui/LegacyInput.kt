@@ -3,6 +3,8 @@ package dev.cd.openextras_reborn.common.gui
 import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.Minecraft
 import net.minecraft.util.Util
+import org.lwjgl.sdl.SDLMouse
+import java.nio.FloatBuffer
 
 /**
  * 1.8.9's LWJGL 2 input codes and state, for the screens ported from OpenExtras, which compare
@@ -128,13 +130,14 @@ object LegacyInput {
 
     /** `Mouse.isButtonDown(button)` with LWJGL 2 numbering. */
     fun isMouseButtonDown(button: Int): Boolean {
-        val mouse = Minecraft.getInstance().mouseHandler
-        return when (button) {
-            0 -> mouse.isLeftPressed
-            1 -> mouse.isRightPressed
-            2 -> mouse.isMiddlePressed
-            else -> false
+        // MouseHandler's pressed flags only follow the buttons while no screen is open, so ask SDL.
+        val mask = when (button) {
+            0 -> SDLMouse.SDL_BUTTON_LMASK
+            1 -> SDLMouse.SDL_BUTTON_RMASK
+            2 -> SDLMouse.SDL_BUTTON_MMASK
+            else -> return false
         }
+        return SDLMouse.SDL_GetMouseState(null as FloatBuffer?, null as FloatBuffer?) and mask != 0
     }
 
     private fun down(scancode: Int): Boolean = InputConstants.isKeyDown(scancode)
