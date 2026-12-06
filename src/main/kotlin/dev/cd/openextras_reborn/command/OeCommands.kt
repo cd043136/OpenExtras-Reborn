@@ -186,7 +186,7 @@ object OeCommands {
             sub == "gui" -> OerConfig.editGuiButton = true
             sub == "cosmetics" -> DelayedTask({
                 RenderUtils.animateNextGuiOpen = true
-                // TODO(port-link): open OerConfig.cosmeticsScreen
+                mc.gui.setScreen(OerConfig.cosmeticsScreen)
                 // TODO(port-link): DungeonFeatures.setPendingSolverCheck(true)
             }, 1)
             else -> throw CommandUsageException()

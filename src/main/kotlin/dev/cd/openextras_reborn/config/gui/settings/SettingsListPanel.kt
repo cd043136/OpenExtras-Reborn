@@ -13,7 +13,8 @@ import java.awt.Color
  * The settings (or a list editor's rows) are drawn by the screen from [scrollDistance].
  *
  * Works in GUI-scale-2 coordinates. Ported from OpenExtras
- * config.gui.settings.SettingsListPanel (a copy of Forge's `GuiScrollingList`).
+ * config.gui.settings.SettingsListPanel (a copy of Forge's `GuiScrollingList`) and its copy for the
+ * cosmetics screen, config.gui.cosmetics.CosmeticListPanel.
  */
 class SettingsListPanel(
     private val listWidth: Int,
@@ -24,6 +25,10 @@ class SettingsListPanel(
     /** Rows of [slotHeight] the content is high. */
     var size: Int,
     val category: SettingsCategory? = null,
+    /** When the screen this panel is on was opened (for the fade-in). */
+    private val openTime: () -> Long = { OerConfig.settingsScreen.openTime },
+    /** Whether a slider on that screen is being dragged (the list doesn't scroll meanwhile). */
+    private val sliderDragging: () -> Boolean = { OerConfig.settingsScreen.sliderDragging },
 ) {
     /** The settings list of [category]. */
     constructor(listWidth: Int, top: Int, bottom: Int, left: Int, slotHeight: Int, category: SettingsCategory) :
@@ -57,7 +62,7 @@ class SettingsListPanel(
         val border = 4
 
         if (LegacyInput.isMouseButtonDown(0)) {
-            if (!OerConfig.settingsScreen.sliderDragging) {
+            if (!sliderDragging()) {
                 if (initialMouseClickY == -1.0f) {
                     if (hovering) {
                         if (mouseX in scrollBarLeft..scrollBarRight) {
@@ -94,7 +99,7 @@ class SettingsListPanel(
         g.enableScissor(left, top, left + listWidth, bottom)
         if (LegacyGui.mc.level != null) {
             if (RenderUtils.animateNextGuiOpen) {
-                val elapsed = System.currentTimeMillis() - OerConfig.settingsScreen.openTime
+                val elapsed = System.currentTimeMillis() - openTime()
                 var fade = 0.5f
                 if (elapsed <= 800) {
                     fade = (elapsed - 400L).toFloat() / 800

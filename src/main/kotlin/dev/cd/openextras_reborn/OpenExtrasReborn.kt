@@ -71,10 +71,10 @@ object OpenExtrasReborn : ClientModInitializer {
 
     override fun onInitializeClient() {
         ConfigManager.load()
-        // Screens need the client's font, so the settings screen is made once the client has started.
+        // Screens need the client's font, so the settings and cosmetics screens are made once the client
+        // has started.
         ClientLifecycleEvents.CLIENT_STARTED.register { ConfigManager.openSettingsScreen() }
-        // TODO(port-link): after start, the cosmetics screen, CosmeticsLoader.loadDefaultCosmetics and the
-        //  TechnoPig layer (Phase 2/3).
+        // TODO(port-link): the TechnoPig layer (Phase 3).
         runAsync { HypixelApi.validateDeveloperKey(PersistentValues.apiKey) }
         KeyBindings.register()
         Thread(::startSession).start()

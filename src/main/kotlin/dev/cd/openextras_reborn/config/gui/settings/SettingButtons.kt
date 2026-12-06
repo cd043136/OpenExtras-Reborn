@@ -49,15 +49,19 @@ object SettingsTheme {
 private fun virtual(mouse: Int): Int = (mouse / SettingsScreen.scale).toInt()
 
 /**
- * The tab and bottom-row buttons. Ported from OpenExtras config.gui.settings.SettingsFlatButton.
+ * The tab and bottom-row buttons. [scale] is the transform of the screen they are on (the settings
+ * and cosmetics screens each keep their own). Ported from OpenExtras
+ * config.gui.settings.SettingsFlatButton (and its copy, config.gui.cosmetics.FlatButton).
  */
-class SettingsFlatButton(id: Int, x: Int, y: Int, width: Int, height: Int, text: String) :
-    LegacyButton(id, x, y, width, height, text) {
+class SettingsFlatButton(
+    id: Int, x: Int, y: Int, width: Int, height: Int, text: String,
+    private val scale: () -> Float = { SettingsScreen.scale },
+) : LegacyButton(id, x, y, width, height, text) {
 
     override fun drawButton(g: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
         if (!visible) return
-        val mx = virtual(mouseX)
-        val my = virtual(mouseY)
+        val mx = (mouseX / scale()).toInt()
+        val my = (mouseY / scale()).toInt()
         hovered = mx >= xPosition && my >= yPosition && mx < xPosition + width && my < yPosition + height
         if (hovered && enabled) {
             LegacyGui.drawGradientRect(g, xPosition, yPosition, xPosition + width, yPosition + height, HOVER_GRADIENT_TOP, HOVER_GRADIENT_BOTTOM)
@@ -73,7 +77,8 @@ class SettingsFlatButton(id: Int, x: Int, y: Int, width: Int, height: Int, text:
         LegacyGui.drawCenteredString(g, displayString, xPosition + width / 2, yPosition + (height - 8) / 2, color)
     }
 
-    override fun mousePressed(mouseX: Int, mouseY: Int): Boolean = super.mousePressed(virtual(mouseX), virtual(mouseY))
+    override fun mousePressed(mouseX: Int, mouseY: Int): Boolean =
+        super.mousePressed((mouseX / scale()).toInt(), (mouseY / scale()).toInt())
 
     private companion object {
         val GRADIENT_TOP = Color(89, 125, 143, 205).rgb

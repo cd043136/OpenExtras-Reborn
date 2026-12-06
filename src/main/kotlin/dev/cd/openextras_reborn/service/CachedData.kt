@@ -52,8 +52,6 @@ object CachedData {
     /** Arrows in the quiver by item id. */
     var quiverArrows: MutableMap<String, Int> = HashMap()
 
-    // TODO(port-link): the cosmetics fields (options, selections, their JSON) come with the cosmetics port.
-
     fun loadAll() {
         loadCustomSkulls()
         loadStorageCache()

@@ -16,6 +16,7 @@ import dev.cd.openextras_reborn.config.annotation.CustomList
 import dev.cd.openextras_reborn.config.annotation.EntrySeparator
 import dev.cd.openextras_reborn.config.annotation.OptionType
 import dev.cd.openextras_reborn.config.annotation.PersistentValue
+import dev.cd.openextras_reborn.config.gui.cosmetics.CosmeticsScreen
 import dev.cd.openextras_reborn.config.gui.settings.SettingsScreen
 import dev.cd.openextras_reborn.service.CachedData
 import dev.cd.openextras_reborn.service.HypixelPrices
@@ -61,9 +62,10 @@ object ConfigManager {
         get() = OerConfig::class.java.fields.toList()
 
     /** Switches, sliders and colours by `name_in_lower_case` (features switched off are left out). */
-    /** Makes a fresh settings screen. */
+    /** Makes fresh settings and cosmetics screens. */
     fun openSettingsScreen() {
         OerConfig.settingsScreen = SettingsScreen()
+        OerConfig.cosmeticsScreen = CosmeticsScreen()
     }
 
     fun serializeSettings(): JsonObject {
