@@ -5,6 +5,7 @@
   "client": [
     "accessor.AccessorAbstractContainerScreen",
     "accessor.AccessorChatComponent",
+    "accessor.AccessorScreen",
     "game.MixinChatScreen",
     "game.MixinClientLevel",
     "game.MixinDyedItemColor",
