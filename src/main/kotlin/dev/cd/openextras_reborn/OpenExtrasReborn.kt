@@ -96,7 +96,7 @@ object OpenExtrasReborn : ClientModInitializer {
 
     private val EXECUTOR: Executor = ThreadPoolExecutor(
         4, 4, 60L, TimeUnit.SECONDS, LinkedBlockingQueue(),
-        ThreadFactoryBuilder().setNameFormat("OpenExtras Reborn").build(),
+        ThreadFactoryBuilder().setNameFormat("OpenExtras Reborn").setDaemon(true).build(),
     )
 
     /** Runs [task] on the mod's 4-thread pool (file saving, web requests). */
@@ -125,6 +125,7 @@ object OpenExtrasReborn : ClientModInitializer {
             ConfigManager.openSettingsScreen()
             DungeonScoreCalculator.reloadSplits()
         }
+        ClientLifecycleEvents.CLIENT_STOPPING.register { ConfigManager.saveOnShutdown() }
         LivingEntityRenderLayerRegistrationCallback.EVENT.register { entityType, renderer, helper, _ ->
             // PigModel's state type is the generic living one, so Fabric's bound needs the cast.
             @Suppress("UNCHECKED_CAST")

@@ -324,19 +324,35 @@ object ConfigManager {
     private fun writeConfig() {
         if (!SAVE_LOCK.tryLock()) return
         try {
-            if (dirty) {
-                try {
-                    Files.createDirectories(configFile.parent)
-                    Files.writeString(configFile, OpenExtrasReborn.GSON.toJson(buildConfigJson()).replace("§", "\\u00a7") + System.lineSeparator())
-                } catch (_: Exception) {
-                }
-                dirty = false
-                CachedData.loadCustomSkulls()
-                OerConfig.lastChocolateFactoryUpdate = System.currentTimeMillis()
-            }
+            writePending()
         } finally {
             SAVE_LOCK.unlock()
         }
+    }
+
+    /**
+     * When the game closes: waits for a save in progress and writes what is still pending, since
+     * the save threads are daemons and would otherwise be cut off mid-write.
+     */
+    fun saveOnShutdown() {
+        SAVE_LOCK.lock()
+        try {
+            writePending()
+        } finally {
+            SAVE_LOCK.unlock()
+        }
+    }
+
+    private fun writePending() {
+        if (!dirty) return
+        try {
+            Files.createDirectories(configFile.parent)
+            Files.writeString(configFile, OpenExtrasReborn.GSON.toJson(buildConfigJson()).replace("§", "\\u00a7") + System.lineSeparator())
+        } catch (_: Exception) {
+        }
+        dirty = false
+        CachedData.loadCustomSkulls()
+        OerConfig.lastChocolateFactoryUpdate = System.currentTimeMillis()
     }
 
     /** Lowest BIN and bazaar prices from the Hypixel API, for the item value features. */
