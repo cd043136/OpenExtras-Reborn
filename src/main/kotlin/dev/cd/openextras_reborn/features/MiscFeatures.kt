@@ -47,6 +47,8 @@ import dev.cd.openextras_reborn.event.game.LivingDeathEvent
 import dev.cd.openextras_reborn.event.game.PlayerInteractEvent
 import dev.cd.openextras_reborn.event.game.RenderWorldLastEvent
 import dev.cd.openextras_reborn.event.game.TickEvent
+import dev.cd.openextras_reborn.features.dungeons.DungeonFeatures
+import dev.cd.openextras_reborn.features.dungeons.DungeonLootHud
 import dev.cd.openextras_reborn.service.CachedData
 import dev.cd.openextras_reborn.service.CustomNameData
 import dev.cd.openextras_reborn.service.MiningData
@@ -547,14 +549,14 @@ object MiscFeatures {
         try {
             currentFloor = alnum.split("TheCatacombs")[1]
             if (DungeonLootTracker.defaultLoot.containsKey(currentFloor) && OerConfig.showDungeonCounter && OerConfig.editDungeonFloor == 0) {
-                // TODO(port-link): DungeonLootHud.selectedFloor = currentFloor (features/dungeons).
+                DungeonLootHud.selectedFloor = currentFloor
             }
             if (OerConfig.editCustomSplitFloor != 0 || currentFloor.contains(OerConfig.autoDungeonSplitFloor.toString())) return
             if (OerConfig.autoDungeonSplitFloor == 9 && currentFloor == "M7") return
             var floor = currentFloor.replace(Regex("[^\\d]"), "").toInt()
             if (currentFloor == "M7") floor = 9
             if (floor != OerConfig.autoDungeonSplitFloor) {
-                // TODO(port-link): DungeonFeatures.loadFloorSplits(floor) (features/dungeons).
+                DungeonFeatures.loadFloorSplits(floor)
             }
             OerConfig.autoDungeonSplitFloor = floor
         } catch (_: Exception) {

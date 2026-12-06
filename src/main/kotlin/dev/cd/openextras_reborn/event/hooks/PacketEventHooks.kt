@@ -17,11 +17,13 @@ import dev.cd.openextras_reborn.event.container.SlotDrawEvent
 import dev.cd.openextras_reborn.event.container.SlotDrawOverlayEvent
 import dev.cd.openextras_reborn.event.container.SlotEvent
 import dev.cd.openextras_reborn.event.entity.EntitiesDestroyedEvent
+import dev.cd.openextras_reborn.features.dungeons.F7BossFeatures
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.network.protocol.Packet
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
 import net.minecraft.network.protocol.game.ClientboundBundlePacket
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket
@@ -107,6 +109,10 @@ object PacketEventHooks {
             }
             if (LocationTracker.onSkyblock) {
                 EventBus.post(PacketReceivedEvent(packet))
+            }
+            // 1.8.9's mob spawn packet: a dragon spawning is matched to its colour.
+            if (packet is ClientboundAddEntityPacket && LocationTracker.onSkyblock) {
+                F7BossFeatures.registerDragon(mc.level?.getEntity(packet.id))
             }
         } catch (e: Exception) {
             logError(e)

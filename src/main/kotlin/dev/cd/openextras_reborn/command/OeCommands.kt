@@ -13,6 +13,7 @@ import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.config.core.PersistentValues
 import dev.cd.openextras_reborn.config.gui.settings.ProfilesScreen
 import dev.cd.openextras_reborn.config.gui.waypoints.WaypointFoldersScreen
+import dev.cd.openextras_reborn.features.dungeons.DungeonFeatures
 import dev.cd.openextras_reborn.screens.PatchNotesScreen
 import dev.cd.openextras_reborn.service.HypixelApi
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
@@ -124,7 +125,7 @@ object OeCommands {
     private fun openSettings() {
         RenderUtils.animateNextGuiOpen = true
         mc.gui.setScreen(OerConfig.settingsScreen)
-        // TODO(port-link): DungeonFeatures.setPendingSolverCheck(true)
+        DungeonFeatures.pendingSolverCheck = true
     }
 
     private fun registerMainCommand() = command(
@@ -182,7 +183,7 @@ object OeCommands {
             sub == "cosmetics" -> DelayedTask({
                 RenderUtils.animateNextGuiOpen = true
                 mc.gui.setScreen(OerConfig.cosmeticsScreen)
-                // TODO(port-link): DungeonFeatures.setPendingSolverCheck(true)
+                DungeonFeatures.pendingSolverCheck = true
             }, 1)
             else -> throw CommandUsageException()
         }

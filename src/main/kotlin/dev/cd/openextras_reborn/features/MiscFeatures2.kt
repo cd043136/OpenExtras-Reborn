@@ -42,6 +42,9 @@ import dev.cd.openextras_reborn.event.game.GuiScreenEvent
 import dev.cd.openextras_reborn.event.game.InputEvent
 import dev.cd.openextras_reborn.event.game.LivingUpdateEvent
 import dev.cd.openextras_reborn.event.game.TickEvent
+import dev.cd.openextras_reborn.features.dungeons.DungeonFeatures
+import dev.cd.openextras_reborn.features.dungeons.F7BossFeatures
+import dev.cd.openextras_reborn.features.dungeons.WitherDragon
 import dev.cd.openextras_reborn.mixin.accessor.AccessorAbstractContainerScreen
 import dev.cd.openextras_reborn.screens.guieditor.GuiEditorScreen
 import dev.cd.openextras_reborn.screens.menus.pets.PetsMenuHandler
@@ -53,6 +56,7 @@ import dev.cd.openextras_reborn.skyblock.skills.combat.DianaHelper
 import dev.cd.openextras_reborn.skyblock.skills.combat.RiftEffigyTimer
 import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonIsleFeatures
 import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonMinibossTracker
+import dev.cd.openextras_reborn.skyblock.skills.farming.GlowingMushroomHighlighter
 import dev.cd.openextras_reborn.skyblock.skills.fishing.FishingUtilitiesHud
 import java.text.NumberFormat
 import java.util.Calendar
@@ -164,7 +168,7 @@ object MiscFeatures2 {
         DungeonScoreCalculator.reloadSplits()
         MiscFeatures.treasureLocation = null
         ContainerFeatures.rewardChestProfits.clear()
-        // TODO(port-link): DungeonFeatures.lastDoorOpener = "" (features/dungeons).
+        DungeonFeatures.lastDoorOpener = ""
         MiscFeatures.giantKillPending = false
         if (lastWorldJoinTime == -1L) {
             SlayerTracker.dirty = true
@@ -201,8 +205,10 @@ object MiscFeatures2 {
             MiscFeatures.lastPriceDownloadTime = System.currentTimeMillis()
             Thread(ConfigManager::downloadPriceData).start()
         }
-        // TODO(port-link): F7BossFeatures.dragonTypes.clear(); F7BossFeatures.simonSaysSequence = ArrayList();
-        //  WitherDragon.resetAll(); GlowingMushroomHighlighter.glowingMushrooms.clear(); (dungeons, skills).
+        F7BossFeatures.dragonTypes.clear()
+        F7BossFeatures.simonSaysSequence = ArrayList()
+        WitherDragon.resetAll()
+        GlowingMushroomHighlighter.glowingMushrooms.clear()
         CrimsonMinibossTracker.resetMinibossTimers()
         RiftEffigyTimer.reset()
         BurrowGuessSolver.burrowGuess = null
@@ -343,7 +349,7 @@ object MiscFeatures2 {
         if (KeyBindings.config.consumeClick()) {
             RenderUtils.animateNextGuiOpen = true
             mc.gui.setScreen(OerConfig.settingsScreen)
-            // TODO(port-link): DungeonFeatures.setPendingSolverCheck(true) (features/dungeons).
+            DungeonFeatures.pendingSolverCheck = true
         }
         if (OerConfig.fishingTimer && KeyBindings.fishingTimer.consumeClick()) {
             FishingUtilitiesHud.lastCatchTime = if (FishingUtilitiesHud.lastCatchTime == 0L) System.currentTimeMillis() else 0L
@@ -612,7 +618,7 @@ object MiscFeatures2 {
     fun onGuiOpenChange(event: GuiOpenChangeEvent) {
         if (event.newScreen != null || event.oldScreen !is SettingsScreen) return
         if (OerConfig.autoDungeonSplitFloor != OerConfig.editCustomSplitFloor) {
-            // TODO(port-link): DungeonFeatures.loadFloorSplits(OerConfig.editCustomSplitFloor) (features/dungeons).
+            DungeonFeatures.loadFloorSplits(OerConfig.editCustomSplitFloor)
         }
         OerConfig.autoDungeonSplitFloor = OerConfig.editCustomSplitFloor
     }

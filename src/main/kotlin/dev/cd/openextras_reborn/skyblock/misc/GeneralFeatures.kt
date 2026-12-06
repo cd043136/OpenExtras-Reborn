@@ -34,6 +34,7 @@ import dev.cd.openextras_reborn.event.game.GuiScreenEvent
 import dev.cd.openextras_reborn.event.game.ItemTooltipEvent
 import dev.cd.openextras_reborn.event.game.PlayerInteractEvent
 import dev.cd.openextras_reborn.features.MiscFeatures
+import dev.cd.openextras_reborn.features.dungeons.DungeonFeatures
 import dev.cd.openextras_reborn.mixin.accessor.AccessorAbstractContainerScreen
 import dev.cd.openextras_reborn.service.CachedData
 import dev.cd.openextras_reborn.service.PartyFinderFilter
@@ -98,8 +99,7 @@ object GeneralFeatures : TickListener, ActionBarListener {
         Pattern.compile(" (?<family>[\\w\\s]+) (?<level>\\d+): (?:((?<curr>[\\d,]+)/(?<max>[\\d,]+))|(MAX))")
 
 
-    // TODO(port-link): DungeonFeatures.lastDoorOpener
-    private val lastDoorOpener: String get() = ""
+    private val lastDoorOpener: String get() = DungeonFeatures.lastDoorOpener
 
     private class ChestProfit(val text: String, val value: Double, val stack: ItemStack?)
 

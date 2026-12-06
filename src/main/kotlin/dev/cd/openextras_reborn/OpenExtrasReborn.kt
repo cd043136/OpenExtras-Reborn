@@ -24,6 +24,8 @@ import dev.cd.openextras_reborn.features.MiscFeatures
 import dev.cd.openextras_reborn.features.MiscFeatures2
 import dev.cd.openextras_reborn.features.PetXpTracker
 import dev.cd.openextras_reborn.features.WaypointFeatures
+import dev.cd.openextras_reborn.features.dungeons.DungeonFeatures
+import dev.cd.openextras_reborn.features.dungeons.F7BossFeatures
 import dev.cd.openextras_reborn.screens.menus.pets.PetsMenuHandler
 import dev.cd.openextras_reborn.screens.menus.wardrobe.WardrobeMenuHandler
 import dev.cd.openextras_reborn.service.HypixelApi
@@ -194,6 +196,10 @@ object OpenExtrasReborn : ClientModInitializer {
         CrimsonMinibossTracker.init()
         EventBus.register(CrimsonMinibossTracker)
         EventBus.register(ItemCounterTooltip)
+        DungeonFeatures.init()
+        EventBus.register(DungeonFeatures)
+        F7BossFeatures.init()
+        EventBus.register(F7BossFeatures)
         FishingFeatures.init()
         EventBus.register(FishingFeatures)
         EventBus.register(ExperimentationHelper)

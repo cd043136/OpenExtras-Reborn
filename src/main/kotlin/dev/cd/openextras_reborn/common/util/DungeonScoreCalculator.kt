@@ -8,6 +8,7 @@ import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.event.SubscribeEvent
 import dev.cd.openextras_reborn.event.TabListUpdateEvent
 import dev.cd.openextras_reborn.event.game.ClientChatReceivedEvent
+import dev.cd.openextras_reborn.features.dungeons.DungeonFeatures
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
 import java.util.regex.Pattern
 import kotlin.math.ceil
@@ -470,7 +471,7 @@ object DungeonScoreCalculator {
         return best
     }
 
-    // ---------------------------------------------------------------- links to classes not ported yet
+    // ---------------------------------------------------------------- state kept by other features
 
     private val currentFloor: String get() = MiscFeatures.currentFloor
 
@@ -480,24 +481,29 @@ object DungeonScoreCalculator {
         MiscFeatures.dungeonStats[index] = value
     }
 
-    // TODO(port-link): DungeonFeatures.getTimeElapsedSeconds()
-    private val timeElapsedSeconds: Int get() = 0
+    private val timeElapsedSeconds: Int get() = DungeonFeatures.getTimeElapsedSeconds()
 
-    // TODO(port-link): DungeonFeatures.dungeonStartTime
-    private var dungeonStartTime: Long = 0L
+    private var dungeonStartTime: Long
+        get() = DungeonFeatures.dungeonStartTime
+        set(value) {
+            DungeonFeatures.dungeonStartTime = value
+        }
 
-    // TODO(port-link): DungeonFeatures.bloodOpened / bloodCleared / bloodClearTime / bossEntered
-    private val bloodOpened: Boolean get() = false
-    private val bloodCleared: Boolean get() = false
-    private val bloodClearTime: Long get() = 0L
-    private var bossEntered: Boolean = false
+    private val bloodOpened: Boolean get() = DungeonFeatures.bloodOpened
+    private val bloodCleared: Boolean get() = DungeonFeatures.bloodCleared
+    private val bloodClearTime: Long get() = DungeonFeatures.bloodClearTime
 
-    // TODO(port-link): the mod's DungeonFeatures.isSolversEnabled()
-    private val solversEnabled: Boolean get() = false
+    private var bossEntered: Boolean
+        get() = DungeonFeatures.bossEntered
+        set(value) {
+            DungeonFeatures.bossEntered = value
+        }
 
-    // TODO(port-link): the first of the mod's DungeonFeatures.getSolvers() named [puzzle] gets reset()
-    @Suppress("UNUSED_PARAMETER")
+    private val solversEnabled: Boolean get() = DungeonFeatures.solversEnabled
+
+    /** The first solver named [puzzle] starts over. */
     private fun resetPuzzleSolver(puzzle: String) {
+        DungeonFeatures.solvers.firstOrNull { it.name == puzzle }?.reset()
     }
 
     private val PARTY_MEMBER_PATTERN: Pattern = Pattern.compile("(?<name>\\w+) \\((?<class>Berserk|Mage|Tank|Healer|Archer) (?<level>\\w+)\\)")

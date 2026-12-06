@@ -10,6 +10,7 @@ import dev.cd.openextras_reborn.event.SubscribeEvent
 import dev.cd.openextras_reborn.event.game.ClientChatReceivedEvent
 import dev.cd.openextras_reborn.event.game.RenderLivingEvent
 import dev.cd.openextras_reborn.event.game.RenderWorldLastEvent
+import dev.cd.openextras_reborn.features.dungeons.DungeonFeatures
 import dev.cd.openextras_reborn.skyblock.hud.HudRenderable
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.ChatDispatcher
 import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
@@ -124,7 +125,7 @@ object KuudraFeatures : ChatListener {
         if (OerConfig.showCustomSplits && OerConfig.editCustomSplitFloor == 10) {
             DungeonScoreCalculator.onChatForSplits(event)
             if (cleanText == "[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!") {
-                // TODO(port-link): DungeonFeatures.dungeonStartTime = System.currentTimeMillis() (dungeons).
+                DungeonFeatures.dungeonStartTime = System.currentTimeMillis()
             }
         }
         if (cleanText == "[NPC] Elle: A fleet of Dropships are approaching! Take them down before it's too late!") {

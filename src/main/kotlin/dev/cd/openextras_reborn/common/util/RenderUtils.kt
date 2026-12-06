@@ -169,6 +169,13 @@ object RenderUtils {
         submit(OeRenderTypes.QUADS, false) { pose, buffer -> legacyBoxQuads(pose, buffer, rel, fill, ALL_FACES) }
     }
 
+    /** [box] in world coordinates: its edges in [outline] and its faces in [fill], both as given. */
+    fun drawBoxWithFill(box: AABB, outline: Color, fill: Color) {
+        val rel = relative(box)
+        submit(OeRenderTypes.LINES, false) { pose, buffer -> boxEdges(pose, buffer, rel, outline.rgb, 4f) }
+        submit(OeRenderTypes.QUADS, false) { pose, buffer -> legacyBoxQuads(pose, buffer, rel, fill.rgb, ALL_FACES) }
+    }
+
     fun drawBoxOutline(box: AABB, color: Color) {
         val rel = relative(box)
         val argb = clampedGlColor(color.red, color.green, color.blue, color.alpha)
