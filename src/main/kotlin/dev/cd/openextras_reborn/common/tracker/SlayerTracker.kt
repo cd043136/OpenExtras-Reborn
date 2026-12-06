@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.common.tracker
 
+import dev.cd.openextras_reborn.features.MiscFeatures
 import com.google.gson.JsonObject
 import dev.cd.openextras_reborn.OpenExtrasReborn
 import dev.cd.openextras_reborn.common.data.ChatUtils
@@ -136,7 +137,7 @@ object SlayerTracker : AbstractTracker() {
             "sven" -> {
                 svenDrops[index] += amount
                 if (index == 8) {
-                    // TODO(port-link): MiscFeatures.lastWolfToothDropTime = now
+                    MiscFeatures.lastWolfToothDropTime = System.currentTimeMillis()
                     bossKilled()
                     null
                 } else if (index < 4) null else RareDrop(reset = true)
@@ -144,7 +145,7 @@ object SlayerTracker : AbstractTracker() {
             "tar" -> {
                 tarantulaDrops[index] += amount
                 if (index == 8) {
-                    // TODO(port-link): MiscFeatures.lastTarantulaWebDropTime = now
+                    MiscFeatures.lastTarantulaWebDropTime = System.currentTimeMillis()
                     bossKilled()
                     null
                 } else if (index < 5) null else RareDrop(reset = true)
@@ -152,7 +153,7 @@ object SlayerTracker : AbstractTracker() {
             "rev" -> {
                 revenantDrops[index] += amount
                 if (index == 9) {
-                    // TODO(port-link): MiscFeatures.lastRevenantFleshDropTime = now
+                    MiscFeatures.lastRevenantFleshDropTime = System.currentTimeMillis()
                     bossKilled()
                     null
                 } else if ((index < 7 && index != 5) || index == 10) null else RareDrop(reset = true)
@@ -192,7 +193,7 @@ object SlayerTracker : AbstractTracker() {
     private class RareDrop(val reset: Boolean)
 
     private fun bossKilled() {
-        // TODO(port-link): MiscFeatures.lastSlayerDropTime = System.currentTimeMillis()
+        MiscFeatures.lastSlayerDropTime = System.currentTimeMillis()
         bossesSinceRng++
     }
 

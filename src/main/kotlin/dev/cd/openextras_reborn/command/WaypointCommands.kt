@@ -13,6 +13,12 @@ import dev.cd.openextras_reborn.common.exceptions.CommandUsageException
 import dev.cd.openextras_reborn.config.core.ConfigManager
 import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.config.gui.settings.KeyValueInputScreen
+import dev.cd.openextras_reborn.common.util.DelayedTask
+import dev.cd.openextras_reborn.features.LabeledWaypoint
+import dev.cd.openextras_reborn.features.WaypointFeatures
+import dev.cd.openextras_reborn.service.HypixelApi
+import dev.cd.openextras_reborn.service.ProfileSync
+import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.MutableComponent
 
 /** What starts a shared Crystal Hollows waypoint list in chat (read back by the Mining features). */
@@ -21,14 +27,13 @@ const val CRYSTAL_WAYPOINT_PREFIX = "\$OECHWP:"
 private fun copies(text: String, payload: String): MutableComponent =
     legacy(text).withStyle { it.withClickEvent(CopyNotifyClickEvent(payload).clickEvent) }
 
-/**
- * Adds a crystal waypoint, replacing the one of the same name.
- * TODO(port-link): WaypointFeatures.crystalHollowWaypoints: remove the custom waypoint whose entry
- *  has this name when one was replaced, then add a Waypoint for [entry].
- */
+/** Adds a crystal waypoint, replacing the one of the same name. */
 private fun addCrystalWaypoint(entry: KeyValueEntry) {
-    OerConfig.hollowWaypoints.removeIf { it.key == entry.key }
+    if (OerConfig.hollowWaypoints.removeIf { it.key == entry.key }) {
+        WaypointFeatures.crystalHollowWaypoints.removeIf { it.custom && it.sourceEntry?.key == entry.key }
+    }
     OerConfig.hollowWaypoints.add(entry)
+    WaypointFeatures.crystalHollowWaypoints.add(LabeledWaypoint(entry))
 }
 
 /** The waypoint and bestiary commands. Ported from OpenExtras SbeCommands. */
@@ -87,20 +92,31 @@ internal fun registerWaypointCommands() {
             ChatUtils.sendError("You do not have the Diana waypoints feature enabled!")
             return@command
         }
-        // TODO(port-link): WaypointFeatures burrow refresh. Within 2 minutes of the last fetch
-        //  (lastBurrowFetchTime): count = burrowWaypoints.size, setLastBurrowSearchTime(now),
-        //  sendInfo("Searching for burrows..."), and 50 ticks later sendInfo("$count burrows registered.
-        //  If these burrows are incorrect, try swapping lobbies.") or, for 0, sendError("Hypixel API does
-        //  not have any more burrows. Swap lobbies or wait for burrows to update."). Otherwise, unless
-        //  isBurrowFetchPending: sendInfo("Searching for burrows...") and runAsync
-        //  HypixelApi.loadProfileData(HypixelApi.fetchUuid(session username)).
+        val now = System.currentTimeMillis()
+        if (now - WaypointFeatures.lastBurrowFetchTime < 120000L) {
+            val count = WaypointFeatures.burrowWaypoints.size
+            WaypointFeatures.lastBurrowSearchTime = now
+            ChatUtils.sendInfo("Searching for burrows...")
+            DelayedTask({
+                if (count != 0) {
+                    ChatUtils.sendInfo("$count burrows registered. If these burrows are incorrect, try swapping lobbies.")
+                } else {
+                    ChatUtils.sendError("Hypixel API does not have any more burrows. Swap lobbies or wait for burrows to update.")
+                }
+            }, 50)
+        } else if (!WaypointFeatures.burrowFetchPending) {
+            ChatUtils.sendInfo("Searching for burrows...")
+            OpenExtrasReborn.runAsync {
+                ProfileSync.loadProfileData(HypixelApi.fetchUuid(Minecraft.getInstance().user.name))
+            }
+        }
     }
 
     OeCommands.command("resetdenpoints", "", "Resets waypoints (for lazy people who don't want to use the menu)") {
         val entries = ArrayList<KeyValueEntry>()
         for (relic in SpiderRelic.entries) {
             entries.add(KeyValueEntry(relic))
-            // TODO(port-link): WaypointFeatures.spiderDenWaypoints.add(Waypoint(relic))
+            WaypointFeatures.spiderDenWaypoints.add(LabeledWaypoint(relic))
         }
         OerConfig.spiderDenWaypoints = entries
         ConfigManager.save()
@@ -147,10 +163,7 @@ private fun crystalWaypointCommand(args: Array<String>) {
         else -> {
             if (args[0] == "create" && args.size == 2) {
                 val screen = KeyValueInputScreen(null, OerConfig.hollowWaypoints, KeyValueEntry("", args[1]), "Location Name", "Position (x,y,z)")
-                    .withSaveCallback {
-                        // TODO(port-link): rebuild WaypointFeatures.crystalHollowWaypoints from
-                        //  OerConfig.hollowWaypoints (if any), keeping the custom, enabled ones.
-                    }
+                    .withSaveCallback { WaypointFeatures.reloadCrystalHollowWaypoints() }
                 openNextTick { screen }
                 return
             }

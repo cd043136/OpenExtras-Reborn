@@ -1,5 +1,7 @@
 package dev.cd.openextras_reborn.config.core
 
+import dev.cd.openextras_reborn.features.MiscFeatures
+import dev.cd.openextras_reborn.features.WaypointFeatures
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
@@ -195,8 +197,6 @@ object ConfigManager {
                 }
             }
         }
-        // TODO(port-link): each parsed waypoint (and each default) also goes into
-        //  WaypointFeatures.dwarvenMinesWaypoints / spiderDenWaypoints as a features.Waypoint (features).
         val mineWaypoints = ArrayList<KeyValueEntry?>()
         json.getAsJsonArray("mineWaypoints")?.forEach { mineWaypoints.add(KeyValueEntry.parse(it.asString)) }
         if (mineWaypoints.none { it != null }) DwarvenMinesLocation.entries.forEach { mineWaypoints.add(KeyValueEntry(it)) }
@@ -205,6 +205,7 @@ object ConfigManager {
         json.getAsJsonArray("spiderWaypoints")?.forEach { element -> KeyValueEntry.parse(element.asString)?.let { spiderWaypoints.add(it) } }
         if (spiderWaypoints.isEmpty()) SpiderRelic.entries.forEach { spiderWaypoints.add(KeyValueEntry(it)) }
         OerConfig.spiderDenWaypoints = spiderWaypoints
+        WaypointFeatures.reloadAreaWaypoints()
         if (OerConfig.useDefaultChatFilters) {
             for (filter in defaultChatFilters) {
                 if (filter !in OerConfig.customChatFilters) OerConfig.customChatFilters.add(filter)
@@ -340,12 +341,11 @@ object ConfigManager {
 
     /** Lowest BIN and bazaar prices from the Hypixel API, for the item value features. */
     fun downloadPriceData() {
-        val prices = HashMap<String, Double>()
         var loaded = false
         try {
             val bins = HypixelPrices.fetchLowestBins()
-            // TODO(port-link): MiscFeatures.dungeonRunTime = now, MiscFeatures.itemPrices = HashMap(bins) (features).
-            prices.putAll(bins)
+            MiscFeatures.lastPriceDownloadTime = System.currentTimeMillis()
+            MiscFeatures.itemPrices = HashMap(bins)
             loaded = true
             OpenExtrasReborn.LOGGER.info("Loaded " + bins.size + " lowest BIN prices from the Hypixel API")
         } catch (e: Exception) {
@@ -353,8 +353,7 @@ object ConfigManager {
         }
         try {
             val bazaar = HypixelPrices.fetchBazaarPrices()
-            // TODO(port-link): MiscFeatures.itemPrices (created if null) gets these on top (features).
-            prices.putAll(bazaar)
+            (MiscFeatures.itemPrices ?: HashMap<String, Double>().also { MiscFeatures.itemPrices = it }).putAll(bazaar)
             loaded = true
             OpenExtrasReborn.LOGGER.info("Loaded " + bazaar.size + " bazaar prices from the Hypixel API")
         } catch (e: Exception) {

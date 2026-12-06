@@ -184,4 +184,13 @@ object RepartyHandler {
         isRunning = false
         EventBus.unregister(this)
     }
+
+    /** The name with Hypixel rank tags and all whitespace taken out. */
+    fun stripRank(name: String): String {
+        var text = name
+        for (rank in arrayOf("[VIP]", "[VIP+]", "[MVP]", "[MVP+]", "[MVP++]", "[YOUTUBE]", "[BUILD TEAM]", "[HELPER]", "[MOD]", "[ADMIN]")) {
+            text = text.replace(rank, "")
+        }
+        return text.replace(Regex("\\[.*]"), "").replace(Regex("\\s"), "")
+    }
 }

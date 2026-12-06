@@ -1,5 +1,8 @@
 package dev.cd.openextras_reborn.service
 
+import dev.cd.openextras_reborn.skyblock.misc.CenturyCakeBuff
+import dev.cd.openextras_reborn.features.WaypointFeatures
+import dev.cd.openextras_reborn.features.PetXpTracker
 import dev.cd.openextras_reborn.config.core.ConfigManager
 import com.google.gson.JsonObject
 import dev.cd.openextras_reborn.common.data.BackpackPreview
@@ -35,28 +38,36 @@ object ProfileSync {
      * failing on missing data stops the rest, as in OpenExtras.
      */
     fun loadProfileData(uuid: String) {
-        // TODO(port-link): WaypointFeatures.setBurrowFetchPending(true) here, and (false) on every return below
-        //  except a full run (where loadDianaBurrows clears it) (features).
+        WaypointFeatures.burrowFetchPending = true
         val profile = try {
             HypixelApi.fetchSelectedProfile(uuid)
         } catch (_: NullPointerException) {
+            null
+        }
+        if (profile == null) {
+            WaypointFeatures.burrowFetchPending = false
             return
-        } ?: return
+        }
         try {
             updateTamingLevel(profile, uuid)
             updateCrestBonus(profile, uuid)
             updatePets(profile, uuid)
-            // TODO(port-link): WaypointFeatures.loadDianaBurrows(profile, uuid) (features).
+            WaypointFeatures.loadDianaBurrows(profile, uuid)
             ProfileStats.updateBestiary(profile, uuid, OerConfig.bestiaryTracker)
             ProfileStats.petMilestones(profile, uuid)
             updateEnderChest(profile, uuid)
             updateBackpacks(profile, uuid)
             updateDungeonClassLevels(profile, uuid)
             updateQuiver(profile, uuid)
-            // TODO(port-link): updateSoulflow (SoulflowHud), updateMinibossKills (CrimsonMinibossTracker)
-            //  and updateTempStatBuffs (CenturyCakeBuff), in that order (features).
+            // TODO(port-link): updateSoulflow (SoulflowHud), updateMinibossKills (CrimsonMinibossTracker) (features).
         } catch (_: NullPointerException) {
+            WaypointFeatures.burrowFetchPending = false
             return
+        }
+        try {
+            CenturyCakeBuff.updateFromProfile(member(profile, uuid).get("temp_stat_buffs").asJsonArray)
+        } catch (_: NullPointerException) {
+            WaypointFeatures.burrowFetchPending = false
         }
     }
 
@@ -107,7 +118,7 @@ object ProfileSync {
             PetData.resetIdentifiers()
             for (pet in pets) PetData.fromApi(pet.asJsonObject, true, null)
             PetData.petList.sort()
-            // TODO(port-link): PetXpTracker.setPets(ArrayList(PetData.petList)) (features).
+            PetXpTracker.pets = ArrayList(PetData.petList)
         } catch (_: Exception) {
         }
         PetData.refreshDisplayOrder()

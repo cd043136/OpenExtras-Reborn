@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.common.util
 
+import dev.cd.openextras_reborn.features.MiscFeatures
 import dev.cd.openextras_reborn.common.tracker.TrophyFish
 import com.google.gson.JsonParser
 import dev.cd.openextras_reborn.common.data.Rarity
@@ -25,9 +26,8 @@ object ItemValueUtils {
     /** Rarity by item UUID; null values mean "looked, none found". */
     var rarityCache: MutableMap<String, Rarity?> = HashMap()
 
-    // TODO(port-link): MiscFeatures.itemPrices once features.MiscFeatures is ported.
     private val itemPrices: Map<String, Double>?
-        get() = null
+        get() = MiscFeatures.itemPrices
 
     /** The rarity named in the item's lore (cached per item UUID), or null. */
     fun getRarity(stack: ItemStack?): Rarity? {

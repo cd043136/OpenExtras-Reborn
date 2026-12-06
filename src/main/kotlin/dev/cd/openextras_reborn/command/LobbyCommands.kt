@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.command
 
+import dev.cd.openextras_reborn.features.MiscFeatures
 import dev.cd.openextras_reborn.OpenExtrasReborn
 import dev.cd.openextras_reborn.common.data.ChatUtils
 import dev.cd.openextras_reborn.common.exceptions.CommandUsageException
@@ -43,9 +44,9 @@ private fun printRanking(ranking: Array<String>, output: PrintWriter, line: (nam
 /** The multi-player and lobby commands. Ported from OpenExtras SbeCommands. */
 internal fun registerLobbyCommands() {
     OeCommands.command("pcheck", "pcheck", "Returns information on party\n\n§bMulti-Player Commands\n") {
-        // TODO(port-link): MiscFeatures.partyCheckRequested = true
+        MiscFeatures.partyCheckRequested = true
         mc.execute { mc.player?.connection?.sendCommand("pl") }
-        // TODO(port-link): MiscFeatures.awaitingPartyList = true
+        MiscFeatures.awaitingPartyList = true
     }
 
     OeCommands.command("purselb", "", "Returns purse information for entire lobby") {

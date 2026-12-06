@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.service
 
+import dev.cd.openextras_reborn.features.WaypointFeatures
 import dev.cd.openextras_reborn.common.data.BestiaryMob
 import dev.cd.openextras_reborn.common.data.BestiaryProgress
 import dev.cd.openextras_reborn.common.data.BestiaryUtils
@@ -87,11 +88,8 @@ object CachedData {
         if (OerConfig.hollowWaypoints.isEmpty()) {
             CrystalNucleusWaypoint.entries.forEach { OerConfig.hollowWaypoints.add(KeyValueEntry(it)) }
         }
-        // TODO(port-link): WaypointFeatures.crystalHollowWaypoints and MiningFeatures.crystalsFound
-        //  (features): clear the waypoints and add one per hollowWaypoints entry; an entry whose key
-        //  names Jungle Temple, Mines of Divan, Lost Precursor City, Khazad-dûm, Fairy Grotto or
-        //  Goblin Queen's Den marks that crystal (0-5) found; then keep only the custom, enabled
-        //  waypoints.
+        WaypointFeatures.markFoundCrystals()
+        WaypointFeatures.reloadCrystalHollowWaypoints()
     }
 
     private fun loadBestiaryTracking() {

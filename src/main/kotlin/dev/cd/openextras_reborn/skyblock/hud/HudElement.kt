@@ -80,21 +80,21 @@ abstract class HudElement : HudRenderable {
     val scaledHeight: Int
         get() = (getHeight() * scale).toInt()
 
-    fun increaseScale() {
+    open fun increaseScale() {
         scale = (scale + 0.25).toFloat()
     }
 
     /** Below 0.5 it drops to 0.25. */
-    fun decreaseScale() {
+    open fun decreaseScale() {
         scale = (scale - 0.25).toFloat()
         if (scale < 0.5f) scale = 0.25f
     }
 
-    fun increaseScaleBy(amount: Double) {
+    open fun increaseScaleBy(amount: Double) {
         scale = (scale + amount).toFloat()
     }
 
-    fun decreaseScaleBy(amount: Double) {
+    open fun decreaseScaleBy(amount: Double) {
         scale = (scale - amount).toFloat()
         if (scale < 0.25f) scale = 0.25f
     }

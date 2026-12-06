@@ -10,6 +10,8 @@ import dev.cd.openextras_reborn.common.util.Utils
 import dev.cd.openextras_reborn.common.util.formattedText
 import dev.cd.openextras_reborn.config.core.ConfigManager
 import dev.cd.openextras_reborn.config.core.OerConfig
+import dev.cd.openextras_reborn.service.CustomNameData
+import dev.cd.openextras_reborn.features.MiscFeatures2
 import dev.cd.openextras_reborn.config.gui.settings.TextListEditorScreen
 import dev.cd.openextras_reborn.service.HypixelApi
 import net.minecraft.core.component.DataComponents
@@ -45,12 +47,7 @@ private fun saveArmorColor(itemUuid: String, picker: CommandColorPickerScreen) {
     ConfigManager.save()
 }
 
-/** Ends a pending skull retexture after 15 seconds. */
-private fun skullRetextureTimeout() {
-    DelayedTask({
-        // TODO(port-link): if MiscFeatures2.skullRetextureActive: sendInfo("Timer expired!") and clear it
-    }, 300)
-}
+private fun skullRetextureTimeout() = MiscFeatures2.expireSkullRetexture()
 
 /** The item commands. Ported from OpenExtras SbeCommands. */
 internal fun registerItemCommands() {
@@ -149,7 +146,7 @@ internal fun registerItemCommands() {
                 openNextTick {
                     TextListEditorScreen("Custom Lore Editor", mc.gui.screen(), "Text: Use & for color", null, lines).withSaveCallback {
                         lines.replaceAll { it.replace("&", "§") }
-                        // TODO(port-link): CustomNameData.tempLores[itemUuid] = lines
+                        CustomNameData.tempLores[itemUuid] = lines
                     }
                 }
             }
@@ -158,10 +155,10 @@ internal fun registerItemCommands() {
                 val id = Utils.getSkyblockId(stack)
                 if (id == "") return@command ChatUtils.sendError("This item does not have a skyblock id!")
                 // Removed by Skyblock id, though the lore was saved by item UUID, as in OpenExtras.
-                // TODO(port-link): CustomNameData.tempLores.remove(id)
+                CustomNameData.tempLores.remove(id)
             }
             args[0] == "resetAll" -> {
-                // TODO(port-link): CustomNameData.tempLores.clear()
+                CustomNameData.tempLores.clear()
             }
             else -> throw CommandUsageException()
         }
@@ -204,10 +201,10 @@ private fun skullCommand(args: Array<String>) {
     if (stack == null) {
         if (args.isNotEmpty() && args[0] == "reset") {
             ChatUtils.sendInfo("You are not holding a skull. Hover over the skull you wish to change and hit 'o' within 15 seconds to reset it.")
-            // TODO(port-link): MiscFeatures2.skullRetextureActive = true; skullRetextureStep = 3
+            MiscFeatures2.startSkullRetexture(3)
         } else {
             ChatUtils.sendInfo("You are not holding a skull. Hover over the skull you wish to change and hit 'o' within 15 seconds to select it.")
-            // TODO(port-link): MiscFeatures2.skullRetextureActive = true; skullRetextureStep = 2
+            MiscFeatures2.startSkullRetexture(2)
         }
         skullRetextureTimeout()
         return
@@ -222,7 +219,7 @@ private fun skullCommand(args: Array<String>) {
     if (args.isNotEmpty() && args[0] == "override") {
         if (args.size == 1) {
             ChatUtils.sendInfo("Hover over another skull and hit 'o' within 15 seconds to retexture your current skull!")
-            // TODO(port-link): MiscFeatures2.skullRetextureActive = true; skullRetextureTag = the held skull; skullRetextureStep = 0
+            MiscFeatures2.startSkullRetexture(0, target = texture)
             skullRetextureTimeout()
             return
         }
@@ -243,7 +240,7 @@ private fun skullCommand(args: Array<String>) {
     }
     if (args.isEmpty()) {
         ChatUtils.sendInfo("Hover over another skull and hit 'o' within 15 seconds to retexture your current skull!")
-        // TODO(port-link): MiscFeatures2.skullRetextureTexture = itemUuid; skullRetextureActive = true; skullRetextureStep = 1
+        MiscFeatures2.startSkullRetexture(1, itemUuid = itemUuid)
         skullRetextureTimeout()
         return
     }

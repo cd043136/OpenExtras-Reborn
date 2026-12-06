@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.common.util
 
+import dev.cd.openextras_reborn.features.MiscFeatures
 import dev.cd.openextras_reborn.common.data.ChatUtils
 import dev.cd.openextras_reborn.common.tracker.DungeonSplitsTracker
 import dev.cd.openextras_reborn.config.core.DataFileManager
@@ -26,7 +27,7 @@ import net.minecraft.util.Mth
  *
  * Ported from OpenExtras common.util.DungeonScoreCalculator.
  */
-class DungeonScoreCalculator {
+object DungeonScoreCalculator {
     var floor = 1
         private set
     var deaths = 0
@@ -471,15 +472,12 @@ class DungeonScoreCalculator {
 
     // ---------------------------------------------------------------- links to classes not ported yet
 
-    // TODO(port-link): MiscFeatures.currentFloor
-    private val currentFloor: String get() = ""
+    private val currentFloor: String get() = MiscFeatures.currentFloor
 
-    // TODO(port-link): MiscFeatures.inDungeon
-    private val inDungeon: Boolean get() = false
+    private val inDungeon: Boolean get() = MiscFeatures.inDungeon
 
-    // TODO(port-link): MiscFeatures.dungeonStats[index] = value
-    @Suppress("UNUSED_PARAMETER")
     private fun setDungeonStat(index: Int, value: Int) {
+        MiscFeatures.dungeonStats[index] = value
     }
 
     // TODO(port-link): DungeonFeatures.getTimeElapsedSeconds()
@@ -502,18 +500,16 @@ class DungeonScoreCalculator {
     private fun resetPuzzleSolver(puzzle: String) {
     }
 
-    private companion object {
-        val PARTY_MEMBER_PATTERN: Pattern = Pattern.compile("(?<name>\\w+) \\((?<class>Berserk|Mage|Tank|Healer|Archer) (?<level>\\w+)\\)")
-        val CLEARED_PATTERN: Pattern = Pattern.compile("^Cleared: (?<percent>\\d+)% \\((?<score>\\d+)\\)")
-        val TEAM_DEATHS_PATTERN: Pattern = Pattern.compile("Team Deaths: (\\d+)")
-        val COMPLETED_ROOMS_PATTERN: Pattern = Pattern.compile("Completed Rooms: (\\d+)")
-        val SECRETS_PERCENT_PATTERN: Pattern = Pattern.compile("Secrets Found: ([\\d.]+)%")
-        val SECRETS_COUNT_PATTERN: Pattern = Pattern.compile("Secrets Found: ([\\d.]+)")
-        val CRYPTS_PATTERN: Pattern = Pattern.compile("Crypts: (\\d+)")
-        val PUZZLE_COUNT_PATTERN: Pattern = Pattern.compile("Puzzles: \\((?<count>\\d)\\)")
-        val PUZZLE_PATTERN: Pattern = Pattern.compile("(?<puzzle>[\\w|\\s]+): \\[[✦✖]]")
-        val PUZZLE_DONE_PATTERN: Pattern = Pattern.compile("(?<puzzle>[\\w|\\s]+): \\[✦]")
-        val PUZZLE_COMPLETED_PATTERN: Pattern = Pattern.compile("(\\w|\\s)+: \\[✔]")
-        val PENDING_PUZZLES: MutableSet<String> = HashSet()
-    }
+    private val PARTY_MEMBER_PATTERN: Pattern = Pattern.compile("(?<name>\\w+) \\((?<class>Berserk|Mage|Tank|Healer|Archer) (?<level>\\w+)\\)")
+    private val CLEARED_PATTERN: Pattern = Pattern.compile("^Cleared: (?<percent>\\d+)% \\((?<score>\\d+)\\)")
+    private val TEAM_DEATHS_PATTERN: Pattern = Pattern.compile("Team Deaths: (\\d+)")
+    private val COMPLETED_ROOMS_PATTERN: Pattern = Pattern.compile("Completed Rooms: (\\d+)")
+    private val SECRETS_PERCENT_PATTERN: Pattern = Pattern.compile("Secrets Found: ([\\d.]+)%")
+    private val SECRETS_COUNT_PATTERN: Pattern = Pattern.compile("Secrets Found: ([\\d.]+)")
+    private val CRYPTS_PATTERN: Pattern = Pattern.compile("Crypts: (\\d+)")
+    private val PUZZLE_COUNT_PATTERN: Pattern = Pattern.compile("Puzzles: \\((?<count>\\d)\\)")
+    private val PUZZLE_PATTERN: Pattern = Pattern.compile("(?<puzzle>[\\w|\\s]+): \\[[✦✖]]")
+    private val PUZZLE_DONE_PATTERN: Pattern = Pattern.compile("(?<puzzle>[\\w|\\s]+): \\[✦]")
+    private val PUZZLE_COMPLETED_PATTERN: Pattern = Pattern.compile("(\\w|\\s)+: \\[✔]")
+    private val PENDING_PUZZLES: MutableSet<String> = HashSet()
 }

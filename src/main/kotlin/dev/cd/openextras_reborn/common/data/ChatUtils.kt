@@ -5,6 +5,7 @@ import dev.cd.openextras_reborn.common.util.TextCompat
 import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.event.EventBus
 import dev.cd.openextras_reborn.event.game.ClientChatReceivedEvent
+import dev.cd.openextras_reborn.skyblock.misc.PartyFeatures
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import java.util.ArrayDeque
@@ -54,7 +55,18 @@ object ChatUtils {
         player.sendSystemMessage(component)
     }
 
+    /** Sends [text] once the queued commands before it have gone out (one per second). */
     fun queueCommand(text: String) {
-        // TODO(port-link): PartyFeatures.getCommandQueue().add(text)
+        PartyFeatures.commandQueue.add(text)
+    }
+
+    /** Takes the newest message out of the chat history and keeps the scroll position. */
+    fun removeNewestLine() {
+        val chat = Minecraft.getInstance().gui.hud.chat
+        if (chat.allMessages.isEmpty()) return
+        chat.allMessages.removeAt(0)
+        val scrollPos = chat.chatScrollbarPos
+        chat.rescaleChat()
+        chat.scrollChat(scrollPos - 1)
     }
 }

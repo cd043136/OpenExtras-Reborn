@@ -4,6 +4,20 @@ import com.google.common.util.concurrent.ThreadFactoryBuilder
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dev.cd.openextras_reborn.common.render.OeRenderTypes
+import dev.cd.openextras_reborn.common.util.DungeonScoreCalculator
+import dev.cd.openextras_reborn.features.MiscFeatures2
+import dev.cd.openextras_reborn.features.PetXpTracker
+import dev.cd.openextras_reborn.features.WaypointFeatures
+import dev.cd.openextras_reborn.skyblock.misc.BingoHelper
+import dev.cd.openextras_reborn.skyblock.misc.CakeAndOrbTracker
+import dev.cd.openextras_reborn.skyblock.misc.GeneralFeatures
+import dev.cd.openextras_reborn.skyblock.misc.ItemCounterTooltip
+import dev.cd.openextras_reborn.skyblock.misc.MayorTracker
+import dev.cd.openextras_reborn.skyblock.misc.MuseumHelper
+import dev.cd.openextras_reborn.skyblock.misc.PartyFeatures
+import dev.cd.openextras_reborn.skyblock.misc.SlotHighlighter
+import dev.cd.openextras_reborn.skyblock.misc.SpookMessageFilter
+import dev.cd.openextras_reborn.skyblock.skills.SkillGainTracker
 import dev.cd.openextras_reborn.common.util.LocationTracker
 import dev.cd.openextras_reborn.common.util.OeSounds
 import dev.cd.openextras_reborn.event.EventBus
@@ -91,13 +105,38 @@ object OpenExtrasReborn : ClientModInitializer {
         OeCommands.init()
         EventBus.register(WardrobeMenuHandler)
         EventBus.register(PetsMenuHandler)
-        // TODO(port-link): register the features (OpenExtras registerAll), then
-        //  DungeonScoreCalculator.reloadSplits() (Phase 3).
+        registerFeatures()
         runAsync {
             HypixelApi.fetchUserLanguage(sessionUuid)
             if (OerConfig.matriarchReminder) HypixelApi.updateMatriarchPearls(sessionUuid)
             HypixelApi.fetchItemsResource()
         }
+    }
+
+    /** The features, in OpenExtras's order. */
+    private fun registerFeatures() {
+        EventBus.register(WaypointFeatures)
+        WaypointFeatures.init()
+        EventBus.register(MiscFeatures2)
+        PetXpTracker.init()
+        EventBus.register(SkillGainTracker)
+        MayorTracker.init()
+        EventBus.register(MayorTracker)
+        MuseumHelper.init()
+        EventBus.register(MuseumHelper)
+        EventBus.register(PartyFeatures)
+        BingoHelper.init()
+        EventBus.register(BingoHelper)
+        EventBus.register(DungeonScoreCalculator)
+        SlotHighlighter.init()
+        EventBus.register(SlotHighlighter)
+        GeneralFeatures.init()
+        EventBus.register(GeneralFeatures)
+        EventBus.register(SpookMessageFilter)
+        EventBus.register(ItemCounterTooltip)
+        CakeAndOrbTracker.init()
+        EventBus.register(CakeAndOrbTracker)
+        DungeonScoreCalculator.reloadSplits()
     }
 
     /** Looks the player up, makes the profiles folder and loads the data files and prices. */

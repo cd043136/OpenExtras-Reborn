@@ -2,8 +2,8 @@ package dev.cd.openextras_reborn.event.hooks
 
 import dev.cd.openextras_reborn.common.util.LocationTracker
 import dev.cd.openextras_reborn.common.util.TextCompat
-import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.common.util.legacyText
+import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.event.BlockChangeEvent
 import dev.cd.openextras_reborn.event.EventBus
 import dev.cd.openextras_reborn.event.GuiOpenChangeEvent
@@ -17,14 +17,18 @@ import dev.cd.openextras_reborn.event.entity.ArmorStandRenameEvent
 import dev.cd.openextras_reborn.event.entity.EntityDeathStatusEvent
 import dev.cd.openextras_reborn.event.entity.EntityHurtStatusEvent
 import dev.cd.openextras_reborn.event.game.ClientChatReceivedEvent
+import dev.cd.openextras_reborn.event.game.EntityJoinWorldEvent
 import dev.cd.openextras_reborn.event.game.GuiOpenEvent
 import dev.cd.openextras_reborn.event.game.GuiScreenEvent
 import dev.cd.openextras_reborn.event.game.InputEvent
 import dev.cd.openextras_reborn.event.game.LivingDeathEvent
+import dev.cd.openextras_reborn.event.game.LivingUpdateEvent
 import dev.cd.openextras_reborn.event.game.RenderLivingEvent
+import java.util.Optional
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.resources.sounds.SoundInstance
 import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.ParticleOptions
@@ -39,7 +43,6 @@ import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
-import java.util.Optional
 
 /**
  * The bodies of OpenExtras Reborn's event mixins, so the Java mixins stay one call long.
@@ -49,6 +52,15 @@ import java.util.Optional
  * MixinGuiContainer) and from the Forge hooks they relied on.
  */
 object GameEventHooks {
+    /** The player let go of the item in use; a bow fires ArrowLooseEvent. */
+    @JvmStatic
+    fun onReleaseUsingItem(player: net.minecraft.world.entity.player.Player) {
+        val stack = player.useItem
+        if (stack.item !is net.minecraft.world.item.BowItem) return
+        val charge = stack.getUseDuration(player) - player.useItemRemainingTicks
+        EventBus.post(dev.cd.openextras_reborn.event.game.ArrowLooseEvent(player, stack, charge))
+    }
+
     /** After the main-hand swing of an attack. */
     @JvmStatic
     fun onLeftClick() {
@@ -143,6 +155,16 @@ object GameEventHooks {
             value.id, EntityDataSerializers.OPTIONAL_COMPONENT, Optional.of<Component>(TextCompat.fromLegacy(event.newName)),
         )
     }
+
+    /** Before an entity is added to the client level; true if it is kept out. */
+    @JvmStatic
+    fun onEntityJoin(level: ClientLevel, entity: Entity): Boolean =
+        EventBus.post(EntityJoinWorldEvent(entity, level))
+
+    /** Before a client living entity ticks; true if the tick is skipped. */
+    @JvmStatic
+    fun onLivingUpdate(entity: LivingEntity): Boolean =
+        entity.level().isClientSide && EventBus.post(LivingUpdateEvent(entity))
 
     /** Before an item is put in an armour stand's slot. */
     @JvmStatic

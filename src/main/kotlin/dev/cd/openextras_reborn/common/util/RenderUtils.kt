@@ -223,6 +223,28 @@ object RenderUtils {
         poseStack.popPose()
     }
 
+    /**
+     * A waypoint label: white text with a shadow at world point ([x], [y], [z]), facing the camera,
+     * seen through blocks, centred, scaled by 0.0267 × [scale].
+     */
+    fun drawWaypointLabel(x: Double, y: Double, z: Double, text: String, scale: Float) {
+        val context = level ?: return
+        val camera = context.levelState().cameraRenderState
+        val font = Minecraft.getInstance().font
+        val component = TextCompat.fromLegacy(text)
+        val s = 0.016666668f * 1.6f * scale
+        val poseStack = context.poseStack()
+        poseStack.pushPose()
+        poseStack.translate(x - camera.pos.x, y - camera.pos.y, z - camera.pos.z)
+        poseStack.rotate(camera.orientation)
+        poseStack.scale(s, -s, s)
+        context.submitNodeCollector().submitText(
+            poseStack, -font.width(component) / 2.0f, 0f, component.visualOrderText,
+            true, Font.DisplayMode.SEE_THROUGH, FULL_BRIGHT, legacyTextColor(-1), 0, 0,
+        )
+        poseStack.popPose()
+    }
+
     /** Text facing the camera with a shadow, hidden behind blocks; white when [color] is null. */
     fun drawWorldTextWithShadow(x: Double, y: Double, z: Double, text: String, color: Color?) {
         val context = level ?: return

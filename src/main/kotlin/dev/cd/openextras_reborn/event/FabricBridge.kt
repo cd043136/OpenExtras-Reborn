@@ -5,14 +5,12 @@ import dev.cd.openextras_reborn.common.util.RenderUtils
 import dev.cd.openextras_reborn.common.util.TextCompat
 import dev.cd.openextras_reborn.common.util.legacyText
 import dev.cd.openextras_reborn.event.game.AttackEntityEvent
-import dev.cd.openextras_reborn.event.game.EntityJoinWorldEvent
 import dev.cd.openextras_reborn.event.game.GuiScreenEvent
 import dev.cd.openextras_reborn.event.game.ItemTooltipEvent
 import dev.cd.openextras_reborn.event.game.PlayerInteractEvent
 import dev.cd.openextras_reborn.event.game.RenderWorldLastEvent
 import dev.cd.openextras_reborn.event.game.TickEvent
 import dev.cd.openextras_reborn.event.game.WorldEvent
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLevelEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
@@ -53,7 +51,6 @@ object FabricBridge {
             lastLevel = level
             EventBus.post(WorldEvent.Load(level))
         }
-        ClientEntityEvents.ENTITY_LOAD.register { entity, level -> EventBus.post(EntityJoinWorldEvent(entity, level)) }
         LevelRenderEvents.COLLECT_SUBMITS.register { context ->
             val partialTicks = Minecraft.getInstance().deltaTracker.getGameTimeDeltaPartialTick(false)
             RenderUtils.beginLevelRender(context)
@@ -74,7 +71,12 @@ object FabricBridge {
 
         UseItemCallback.EVENT.register { player, level, _ ->
             if (!level.isClientSide) return@register InteractionResult.PASS
-            interact(PlayerInteractEvent(player, PlayerInteractEvent.Action.RIGHT_CLICK_AIR, level, null, null))
+            val result = interact(PlayerInteractEvent(player, PlayerInteractEvent.Action.RIGHT_CLICK_AIR, level, null, null))
+            val held = player.mainHandItem
+            if (result == InteractionResult.PASS && held.item is net.minecraft.world.item.BowItem) {
+                EventBus.post(dev.cd.openextras_reborn.event.game.ArrowNockEvent(player, held))
+            }
+            result
         }
         UseBlockCallback.EVENT.register { player, level, _, hit ->
             if (!level.isClientSide) return@register InteractionResult.PASS

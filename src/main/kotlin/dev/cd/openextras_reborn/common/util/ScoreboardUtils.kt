@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.common.util
 
+import dev.cd.openextras_reborn.features.MiscFeatures
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.PlayerTabOverlay
 import net.minecraft.client.multiplayer.PlayerInfo
@@ -117,11 +118,11 @@ object ScoreboardUtils {
         if (packet.teamAction != null || packet.playerAction != null) return
         val parameters = packet.parameters.orElse(null) ?: return
         val cleanText = Utils.stripFormatting(parameters.playerPrefix().legacyText + parameters.playerSuffix().legacyText)
-        // TODO(port-link): DungeonScoreCalculator.onScoreboardLine(cleanText) (via the mod instance)
+        DungeonScoreCalculator.onScoreboardLine(cleanText)
         // TODO(port-link): BlazeSlayerHelper.onScoreboardLine(cleanText)
         // TODO(port-link): KuudraFeatures.onScoreboardLine(cleanText)
         if (cleanText.contains("The Catacombs") && !cleanText.contains("Queued")) {
-            // TODO(port-link): MiscFeatures.inDungeon = true
+            MiscFeatures.inDungeon = true
         }
         if (cleanText.indexOf('⏣') < 0) return
         LocationTracker.subLocation = cleanText.split("⏣", limit = 2)[1].trim()

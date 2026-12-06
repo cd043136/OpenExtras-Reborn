@@ -54,9 +54,7 @@ class PetData private constructor(
 
     /** XP within the current level. */
     var petXp = 0.0
-        private set
     var lastPetXp = 0.0
-        private set
 
     /** XP the current level needs. */
     var totalPetXp = 0.0
@@ -68,7 +66,6 @@ class PetData private constructor(
 
     /** XP since level 1. */
     var accPetXp = 0.0
-        private set
 
     /** XP from level 1 to the last level. */
     var maxPetXp = 0.0
@@ -76,7 +73,6 @@ class PetData private constructor(
     var petXpOffset = 0.0
         private set
     var level = 0
-        private set
     var offset = 0
         private set
     var active = false

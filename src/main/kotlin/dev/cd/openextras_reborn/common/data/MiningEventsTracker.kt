@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.common.data
 
+import dev.cd.openextras_reborn.features.WaypointFeatures
 import dev.cd.openextras_reborn.common.util.BossBar
 import dev.cd.openextras_reborn.common.util.InventoryChangeTracker
 import dev.cd.openextras_reborn.common.util.ScoreboardUtils
@@ -291,7 +292,6 @@ class MiningEventsTracker : ChatListener {
         eventActive = false
     }
 
-    // TODO(port-link): WaypointFeatures.isInMiningArea (features).
     private val inMiningArea: Boolean
-        get() = false
+        get() = WaypointFeatures.inMiningArea
 }

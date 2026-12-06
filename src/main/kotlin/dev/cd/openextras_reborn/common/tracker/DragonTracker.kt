@@ -1,5 +1,6 @@
 package dev.cd.openextras_reborn.common.tracker
 
+import dev.cd.openextras_reborn.features.MiscFeatures
 import dev.cd.openextras_reborn.OpenExtrasReborn
 import java.io.PrintWriter
 import java.nio.file.Files
@@ -70,7 +71,7 @@ object DragonTracker {
     fun addDragonKill(dragonType: Int) {
         placementCounts[dragonType]++
         totalDragons++
-        // TODO(port-link): MiscFeatures.lastDragonDropTime = System.currentTimeMillis()
+        MiscFeatures.lastDragonDropTime = System.currentTimeMillis()
         saveFile()
     }
 
