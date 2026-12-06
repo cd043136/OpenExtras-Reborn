@@ -162,7 +162,8 @@ object MiscFeatures2 {
         }
         DungeonScoreCalculator.reloadSplits()
         MiscFeatures.treasureLocation = null
-        // TODO(port-link): ContainerFeatures.rewardChestProfits.clear(); DungeonFeatures.lastDoorOpener = "" (features).
+        ContainerFeatures.rewardChestProfits.clear()
+        // TODO(port-link): DungeonFeatures.lastDoorOpener = "" (features/dungeons).
         MiscFeatures.giantKillPending = false
         if (lastWorldJoinTime == -1L) {
             SlayerTracker.dirty = true

@@ -19,6 +19,7 @@ import dev.cd.openextras_reborn.skyblock.hud.dispatch.HudManager
 import dev.cd.openextras_reborn.skyblock.skills.combat.crimson.CrimsonIsleFeatures
 import java.nio.file.Path
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
+import dev.cd.openextras_reborn.features.DevTools
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.ClickEvent
@@ -165,7 +166,7 @@ object OeCommands {
                 OerConfig.devMode = !OerConfig.devMode
                 ConfigManager.save()
                 ChatUtils.sendInfo(if (OerConfig.devMode) "Dev mode has been enabled!" else "Dev mode has been disabled.")
-                // TODO(port-link): if dev mode is on and DevTools isn't loaded, register DevTools.
+                if (OerConfig.devMode) DevTools.load()
             }
             sub == "settings" -> DelayedTask({
                 mc.pauseGame(false)

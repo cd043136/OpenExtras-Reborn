@@ -17,6 +17,8 @@ import dev.cd.openextras_reborn.config.core.OerConfig
 import dev.cd.openextras_reborn.config.core.PersistentValues
 import dev.cd.openextras_reborn.event.EventBus
 import dev.cd.openextras_reborn.event.FabricBridge
+import dev.cd.openextras_reborn.features.ContainerFeatures
+import dev.cd.openextras_reborn.features.DevTools
 import dev.cd.openextras_reborn.features.MiscFeatures
 import dev.cd.openextras_reborn.features.MiscFeatures2
 import dev.cd.openextras_reborn.features.PetXpTracker
@@ -152,6 +154,8 @@ object OpenExtrasReborn : ClientModInitializer {
         WaypointFeatures.init()
         EventBus.register(MiscFeatures2)
         EventBus.register(MiscFeatures)
+        EventBus.register(ContainerFeatures)
+        if (OerConfig.devMode) DevTools.load()
         PetXpTracker.init()
         EventBus.register(SkillGainTracker)
         EventBus.register(MinionXpOverlay)
