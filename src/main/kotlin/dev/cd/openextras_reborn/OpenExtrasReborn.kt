@@ -18,6 +18,7 @@ import dev.cd.openextras_reborn.skyblock.misc.PartyFeatures
 import dev.cd.openextras_reborn.skyblock.misc.SlotHighlighter
 import dev.cd.openextras_reborn.skyblock.misc.SpookMessageFilter
 import dev.cd.openextras_reborn.skyblock.misc.waypoints.WaypointRenderer
+import dev.cd.openextras_reborn.skyblock.skills.MinionXpOverlay
 import dev.cd.openextras_reborn.skyblock.skills.SkillGainTracker
 import dev.cd.openextras_reborn.common.util.LocationTracker
 import dev.cd.openextras_reborn.common.util.OeSounds
@@ -121,6 +122,7 @@ object OpenExtrasReborn : ClientModInitializer {
         EventBus.register(MiscFeatures2)
         PetXpTracker.init()
         EventBus.register(SkillGainTracker)
+        EventBus.register(MinionXpOverlay)
         MayorTracker.init()
         EventBus.register(MayorTracker)
         MuseumHelper.init()
