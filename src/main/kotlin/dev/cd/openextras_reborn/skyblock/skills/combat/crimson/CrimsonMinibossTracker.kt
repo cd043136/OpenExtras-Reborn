@@ -192,6 +192,7 @@ object CrimsonMinibossTracker : TickListener, ChatListener {
 
     override fun onTick() {
         if (!LocationTracker.onSkyblock || LocationTracker.currentIsland != SkyblockIsland.CRIMSON_ISLE) return
+        CrimsonIsleFeatures.ensureMatriarchDayKnown()
         matriarchStatus = if (CrimsonIsleFeatures.matriarchDoneToday) {
             val seconds = (CrimsonIsleFeatures.nextMatriarchReset - System.currentTimeMillis()) / 1000L
             if (seconds < 0L) CrimsonIsleFeatures.updateMatriarchReset()

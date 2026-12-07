@@ -66,9 +66,7 @@ object CrimsonIsleFeatures : ChatListener {
     /** On the first join: reminds about today's quest, or about the pearls missed last time. */
     fun updateMatriarchReset() {
         checkOnJoin = false
-        val now = System.currentTimeMillis()
-        val dayStart = now - (now - DAY_EPOCH) % DAY
-        nextMatriarchReset = dayStart + DAY
+        val dayStart = refreshMatriarchDay()
         if (OerConfig.lastMatriarch < dayStart) {
             matriarchDoneToday = false
             if (OerConfig.matriarchReminder) {
@@ -79,6 +77,20 @@ object CrimsonIsleFeatures : ChatListener {
         } else if (matriarchAttempts < 3 && OerConfig.matriarchReminder) {
             ChatUtils.sendInfo("It appears that you did NOT collect ALL 3 heavy pearls last time.")
         }
+    }
+
+    /** Sets [nextMatriarchReset] from the clock and returns when the current day started. */
+    private fun refreshMatriarchDay(): Long {
+        val now = System.currentTimeMillis()
+        val dayStart = now - (now - DAY_EPOCH) % DAY
+        nextMatriarchReset = dayStart + DAY
+        return dayStart
+    }
+
+    /** Before the join check has run: works out the reset time and today's state, without the reminders. */
+    fun ensureMatriarchDayKnown() {
+        if (nextMatriarchReset != Long.MAX_VALUE) return
+        matriarchDoneToday = OerConfig.lastMatriarch >= refreshMatriarchDay()
     }
 
     /** Leaving the Belly of the Beast for the Matriarch's area marks the quest done. */
