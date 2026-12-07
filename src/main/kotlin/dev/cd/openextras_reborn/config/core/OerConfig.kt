@@ -75,7 +75,6 @@ object OerConfig {
         KeyValueEntry("rp", "reparty"),
         KeyValueEntry("catacombs", "cata"),
         KeyValueEntry("pt", "party transfer"),
-        KeyValueEntry("sc", "oechat"),
     )
     @CustomList("enchants")
     @EntrySeparator(
@@ -114,7 +113,8 @@ object OerConfig {
     @CustomList("customPetSkull")
     @CustomEntryList
     @JvmField var customPetSkull: MutableList<KeyValueEntry> = mutableListOf<KeyValueEntry>()
-    @CustomList("petOrder")
+    // Its own key: "petOrder" on disk already holds petOrderList (the custom pets menu).
+    @CustomList("petSwapOrder")
     @CustomEntryList
     @JvmField var petOrder: MutableList<KeyValueEntry> = mutableListOf(KeyValueEntry(1, 3))
     @CustomList("customChatNotifications")

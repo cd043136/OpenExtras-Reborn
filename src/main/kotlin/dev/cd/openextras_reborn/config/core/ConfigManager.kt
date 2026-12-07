@@ -29,7 +29,9 @@ import java.lang.reflect.Field
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
-import java.util.StringJoiner
+import java.nio.file.StandardCopyOption
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.concurrent.locks.ReentrantLock
 
 /**
@@ -197,6 +199,8 @@ object ConfigManager {
                 }
             }
         }
+        // Older configs hold a default "sc" shortcut to a command that does not exist.
+        (OerConfig.commands as MutableList<KeyValueEntry?>).removeAll { it?.key == "sc" && it.value == "oechat" }
         val mineWaypoints = ArrayList<KeyValueEntry?>()
         json.getAsJsonArray("mineWaypoints")?.forEach { mineWaypoints.add(KeyValueEntry.parse(it.asString)) }
         if (mineWaypoints.none { it != null }) DwarvenMinesLocation.entries.forEach { mineWaypoints.add(KeyValueEntry(it)) }
@@ -213,31 +217,24 @@ object ConfigManager {
         }
     }
 
-    /** OpenExtras wrote its lists as text and parsed that back; a backslash in an entry is saved as "=". */
-    private fun toJsonArray(entries: Collection<KeyValueEntry?>): JsonArray {
-        if (entries.isEmpty()) return JsonArray()
-        val joiner = StringJoiner("\",\"")
-        for (entry in entries) joiner.add(entry.toString().replace("\\", "="))
-        return JsonParser.parseString("[\"$joiner\"]").asJsonArray
+    /** The texts as a JSON array of strings (added as values, so quotes and backslashes are escaped). */
+    private fun jsonArrayOf(texts: Iterable<String>): JsonArray {
+        val array = JsonArray()
+        for (text in texts) array.add(text)
+        return array
     }
 
-    private fun toJsonArrayEscaped(entries: Collection<KeyValueEntry?>, separator: String, escape: String): JsonArray {
-        if (entries.isEmpty()) return JsonArray()
-        val joiner = StringJoiner("\",\"")
-        for (entry in entries) joiner.add(entry.toString().replace(escape, separator).replace("/", ""))
-        return JsonParser.parseString("[\"$joiner\"]").asJsonArray
-    }
+    /** Entries as `key@-value@:-enabled`; a backslash in an entry is saved as "=", as OpenExtras did. */
+    private fun toJsonArray(entries: Collection<KeyValueEntry?>): JsonArray =
+        jsonArrayOf(entries.map { it.toString().replace("\\", "=") })
 
-    fun stringsToJsonArray(texts: Collection<String>): JsonArray {
-        if (texts.isEmpty()) return JsonArray()
-        return JsonParser.parseString("[\"" + texts.joinToString("\",\"") + "\"]").asJsonArray
-    }
+    private fun toJsonArrayEscaped(entries: Collection<KeyValueEntry?>, separator: String, escape: String): JsonArray =
+        jsonArrayOf(entries.map { it.toString().replace(escape, separator).replace("/", "") })
 
-    fun stringsToJsonArrayEscaped(texts: Collection<String>, separator: String, escape: String): JsonArray {
-        if (texts.isEmpty()) return JsonArray()
-        val lines = texts.map { it.replace("§", "").replace(escape, separator) }
-        return JsonParser.parseString("[\"" + lines.joinToString("\",\"") + "\"]").asJsonArray
-    }
+    fun stringsToJsonArray(texts: Collection<String>): JsonArray = jsonArrayOf(texts)
+
+    fun stringsToJsonArrayEscaped(texts: Collection<String>, separator: String, escape: String): JsonArray =
+        jsonArrayOf(texts.map { it.replace("§", "").replace(escape, separator) })
 
     /** Forge timers: `endTime@-@item name`, colour codes as `&`. */
     private fun loadForgeTimes(array: JsonArray) {
@@ -298,9 +295,25 @@ object ConfigManager {
                 save()
             }
             CachedData.loadAll()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            OpenExtrasReborn.LOGGER.error("Unable to read the settings file $file", e)
+            if (ownValues) keepBrokenCopy(file)
+            return
         }
         save()
+    }
+
+    /** Copies an unreadable settings file next to it (`config-broken-<time>.json`), so saving cannot lose it. */
+    private fun keepBrokenCopy(file: Path) {
+        val time = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss").format(Date())
+        val name = file.fileName.toString()
+        val copy = file.resolveSibling(name.substringBeforeLast('.') + "-broken-" + time + "." + name.substringAfterLast('.'))
+        try {
+            Files.copy(file, copy, StandardCopyOption.REPLACE_EXISTING)
+            OpenExtrasReborn.LOGGER.error("Kept a copy of the unreadable settings file as $copy; $name will be rewritten with the settings in use at the next save")
+        } catch (e: Exception) {
+            OpenExtrasReborn.LOGGER.error("Unable to copy the unreadable settings file", e)
+        }
     }
 
     fun save() {
@@ -321,12 +334,20 @@ object ConfigManager {
         return json
     }
 
+    /**
+     * Writes pending changes unless another save is running. That save writes again after
+     * unlocking if a change came in while it wrote, so no request is lost. A failed write stays
+     * pending for the next save (or the one on shutdown).
+     */
     private fun writeConfig() {
-        if (!SAVE_LOCK.tryLock()) return
-        try {
-            writePending()
-        } finally {
-            SAVE_LOCK.unlock()
+        while (dirty) {
+            if (!SAVE_LOCK.tryLock()) return
+            val written = try {
+                writePending()
+            } finally {
+                SAVE_LOCK.unlock()
+            }
+            if (!written) return
         }
     }
 
@@ -343,16 +364,23 @@ object ConfigManager {
         }
     }
 
-    private fun writePending() {
-        if (!dirty) return
+    /** Writes the file if a save is pending; false if the write failed (it is then pending again). */
+    private fun writePending(): Boolean {
+        if (!dirty) return true
+        // Cleared before reading the settings, so a change made during the write marks it dirty again.
+        dirty = false
+        var written = true
         try {
             Files.createDirectories(configFile.parent)
             Files.writeString(configFile, OpenExtrasReborn.GSON.toJson(buildConfigJson()).replace("§", "\\u00a7") + System.lineSeparator())
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            OpenExtrasReborn.LOGGER.error("Unable to save the settings file", e)
+            dirty = true
+            written = false
         }
-        dirty = false
         CachedData.loadCustomSkulls()
         OerConfig.lastChocolateFactoryUpdate = System.currentTimeMillis()
+        return written
     }
 
     /** Lowest BIN and bazaar prices from the Hypixel API, for the item value features. */
