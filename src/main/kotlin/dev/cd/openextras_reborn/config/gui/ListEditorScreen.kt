@@ -72,13 +72,10 @@ abstract class ListEditorScreen<T>(
     /** The bottom buttons, the list panel and the rows. */
     protected open fun layoutEditor() {
         val scroll = listPanel?.scrollDistance ?: 0f
-        buttonList.add(LegacyButton(1, width / 2 - 240, height - 38, 90, 20, "Add Setting"))
-        buttonList.add(LegacyButton(2, width / 2 - 145, height - 38, 90, 20, "Edit Setting"))
-        buttonList.add(LegacyButton(3, width / 2 - 50, height - 38, 90, 20, "Remove Setting"))
-        moveUpButton = LegacyButton(4, width / 2 + 45, height - 38, 90, 20, "Move Up")
-        buttonList.add(moveUpButton)
-        moveDownButton = LegacyButton(5, width / 2 + 140, height - 38, 90, 20, "Move Down")
-        buttonList.add(moveDownButton)
+        val bottomButtons = layoutBottomButtons()
+        moveUpButton = bottomButtons[3]
+        moveDownButton = bottomButtons[4]
+        buttonList.addAll(bottomButtons)
         listPanel = SettingsListPanel(
             (LIST_WIDTH_FRACTION * width).toInt(), listTop, minOf((height * LIST_BOTTOM_FRACTION).toInt(), height - 35),
             (LIST_LEFT_FRACTION * width).toInt(), 15, entries.size * 2 + 1,
@@ -91,6 +88,26 @@ abstract class ListEditorScreen<T>(
             button.selected = true
             previousSelectedRow = null
             break
+        }
+    }
+
+    /**
+     * Add, Edit, Remove, Move Up and Move Down (ids 1-5) along the bottom: OpenExtras's 90-wide
+     * buttons 95 apart (470 wide, from the middle - 240) when the screen has room. On narrower
+     * screens they shrink to fit with [BOTTOM_MARGIN] at the sides, and a label that no longer
+     * fits drops to its short form ("Remove Setting" → "Remove", "Move Down" → "Down").
+     */
+    private fun layoutBottomButtons(): List<LegacyButton> {
+        val y = height - 38
+        if (width / 2 - 240 >= BOTTOM_MARGIN) {
+            return BOTTOM_LABELS.mapIndexed { i, (label, _) -> LegacyButton(i + 1, width / 2 - 240 + 95 * i, y, 90, 20, label) }
+        }
+        val gap = 5
+        val buttonWidth = (width - 2 * BOTTOM_MARGIN - gap * (BOTTOM_LABELS.size - 1)) / BOTTOM_LABELS.size
+        val left = (width - (buttonWidth * BOTTOM_LABELS.size + gap * (BOTTOM_LABELS.size - 1))) / 2
+        return BOTTOM_LABELS.mapIndexed { i, (label, short) ->
+            val shown = if (LegacyGui.font.width(label) <= buttonWidth - 4) label else short
+            LegacyButton(i + 1, left + (buttonWidth + gap) * i, y, buttonWidth, 20, shown)
         }
     }
 
@@ -199,5 +216,17 @@ abstract class ListEditorScreen<T>(
         const val LIST_BOTTOM_FRACTION = 0.9115913555992141
         const val LIST_WIDTH_FRACTION = 0.875
         const val LIST_LEFT_FRACTION = 0.0625
+
+        /** Space kept at the screen's sides when the bottom buttons have to shrink. */
+        private const val BOTTOM_MARGIN = 4
+
+        /** The bottom buttons' labels, with the short form used when the full one doesn't fit. */
+        private val BOTTOM_LABELS = listOf(
+            "Add Setting" to "Add",
+            "Edit Setting" to "Edit",
+            "Remove Setting" to "Remove",
+            "Move Up" to "Up",
+            "Move Down" to "Down",
+        )
     }
 }
