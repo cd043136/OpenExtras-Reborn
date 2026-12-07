@@ -69,17 +69,3 @@ tasks.processResources {
         expand(props)
     }
 }
-
-// Renders the code-drawn textures to PNGs (no Minecraft needed) for side-by-side checks.
-val preview: SourceSet by sourceSets.creating {
-    compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
-    runtimeClasspath += sourceSets.main.get().output + sourceSets.main.get().runtimeClasspath
-}
-
-tasks.register<JavaExec>("previewTextures") {
-    group = "verification"
-    description = "Writes the code-drawn textures to scratch/preview as PNG files."
-    classpath = preview.runtimeClasspath
-    mainClass = "dev.cd.openextras_reborn.common.render.PreviewTexturesKt"
-    args(layout.projectDirectory.dir("scratch/preview").asFile.path)
-}
