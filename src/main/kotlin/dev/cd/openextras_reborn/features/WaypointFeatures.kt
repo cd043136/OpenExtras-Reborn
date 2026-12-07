@@ -154,9 +154,10 @@ object WaypointFeatures {
     private fun <T> newConcurrentSet(): MutableSet<T> = Collections.newSetFromMap(ConcurrentHashMap())
 
     fun init() {
-        // 1.8.9 drew the refresh timer after the experience or jump bar.
+        // 1.8.9 drew the refresh timer after the experience or jump bar. The bar's background is
+        // drawn at level 0 too, unlike the level number.
         HudElementRegistry.attachElementAfter(
-            VanillaHudElements.EXPERIENCE_LEVEL,
+            VanillaHudElements.INFO_BAR,
             Identifier.fromNamespaceAndPath(OpenExtrasReborn.MOD_ID, "diana_refresh_timer"),
         ) { graphics, _ -> drawRefreshTimer(graphics) }
     }

@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.resources.Identifier
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Draws every registered HUD element at its place and scale, after the experience bar, and the
@@ -23,8 +24,8 @@ import net.minecraft.resources.Identifier
  * Ported from OpenExtras skyblock.hud.dispatch.HudManager.
  */
 object HudManager {
-    /** Every element's settings by name, as the config file saves them. */
-    val guiElements: MutableMap<String, HudElement> = HashMap()
+    /** Every element's settings by name, as the config file saves them. Concurrent: saving reads it off-thread. */
+    val guiElements: MutableMap<String, HudElement> = ConcurrentHashMap()
 
     val elements: MutableSet<HudElement> = HashSet()
 
@@ -56,8 +57,9 @@ object HudManager {
     private var lastErrorTime = -1L
 
     fun init() {
+        // After the experience bar's background, which (unlike the level number) is drawn at level 0 too.
         HudElementRegistry.attachElementAfter(
-            VanillaHudElements.EXPERIENCE_LEVEL,
+            VanillaHudElements.INFO_BAR,
             Identifier.fromNamespaceAndPath(OpenExtrasReborn.MOD_ID, "hud"),
         ) { graphics, _ ->
             if (!OerConfig.guiDisplay) return@attachElementAfter
@@ -91,8 +93,11 @@ object HudManager {
             try {
                 if (element.isEnabled() && element.shouldRenderHere()) {
                     element.applyTransform()
-                    element.render()
-                    element.undoTransform()
+                    try {
+                        element.render()
+                    } finally {
+                        element.undoTransform()
+                    }
                 }
             } catch (e: Exception) {
                 if (OerConfig.showErrorMessage) {

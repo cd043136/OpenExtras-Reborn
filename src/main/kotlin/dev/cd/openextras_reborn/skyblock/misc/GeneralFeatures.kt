@@ -138,9 +138,10 @@ object GeneralFeatures : TickListener, ActionBarListener {
         TickDispatcher.register(this)
         ChatDispatcher.register(this)
         registerHighlighters()
-        // 1.8.9 drew the vignettes after the experience bar.
+        // 1.8.9 drew the vignettes after the experience bar. The bar's background is drawn at
+        // level 0 too, unlike the level number.
         HudElementRegistry.attachElementAfter(
-            VanillaHudElements.EXPERIENCE_LEVEL,
+            VanillaHudElements.INFO_BAR,
             Identifier.fromNamespaceAndPath(OpenExtrasReborn.MOD_ID, "vignettes"),
         ) { graphics, _ -> drawVignettes(graphics) }
     }
