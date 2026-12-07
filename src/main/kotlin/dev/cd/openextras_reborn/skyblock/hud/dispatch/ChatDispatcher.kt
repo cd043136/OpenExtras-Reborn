@@ -36,9 +36,8 @@ object ChatDispatcher {
                 listener.onChatMessage(event, cleanText, text, containsColon)
             } catch (e: Exception) {
                 if (!OerConfig.showErrorMessage) continue
-                OpenExtrasReborn.LOGGER.error("${e.cause} caught at class: ${listener.javaClass}")
-                // OpenExtras's message starts with a NUL and a literal "a7c" instead of a colour code.
-                val message = "\u0000a7cAn error was caught while attempting to handle $kind messages. Please send the log file in support. You can disable this message by turning off §a\"Show Error Messages\"§c, but some features may not work as intended."
+                OpenExtrasReborn.LOGGER.error("Error caught at class: ${listener.javaClass}", e)
+                val message = "§cAn error was caught while attempting to handle $kind messages. Please send the log file in support. You can disable this message by turning off §a\"Show Error Messages\"§c, but some features may not work as intended."
                 Minecraft.getInstance().player?.sendSystemMessage(TextCompat.fromLegacy(message))
             }
         }
