@@ -247,7 +247,7 @@ object MiscFeatures2 {
             }
             ChatUtils.addMessage("§d§m--------------------------------------")
             ChatUtils.sendInfo(
-                "This appears to be your first time using the mod!\n§aTo access the features within the mod, use the command §c/oe§a. You can get a list of all commands by using §3/oe help§a! To use all features of the method, type /setkey HYPIXEL_API_KEY",
+                "This appears to be your first time using the mod!\n§aTo access the features within the mod, use the command §c/oe§a. You can get a list of all commands by using §3/oe help§a! To use all features of the mod, type /setkey HYPIXEL_API_KEY",
             )
             ChatUtils.addMessage("§d§m--------------------------------------")
             PersistentValues.firstUsed = false

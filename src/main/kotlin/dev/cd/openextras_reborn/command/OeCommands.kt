@@ -108,6 +108,15 @@ object OeCommands {
         registerItemCommands()
         registerWaypointCommands()
         registerMainCommand()
+        // Ported from OpenExtras config.core.SetKeyCommandHandler.
+        command("setkey", "setkey [key]", "Sets the Hypixel API Key") { args ->
+            if (args.size != 1) throw CommandUsageException()
+            if (args[0].matches(Regex("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"))) {
+                HypixelApi.setDeveloperApiKey(args[0])
+            } else {
+                ChatUtils.addMessage(legacy("§cInvalid Usage! Pass in a Hypixel API key"))
+            }
+        }
         val secondary = OeCommand("oe1", "oe1 [waypoint]") { args ->
             when {
                 args.isEmpty() -> DelayedTask(::openSettings, 1)
@@ -140,7 +149,7 @@ object OeCommands {
         val sub = args[0]
         when {
             sub.equals("taming", ignoreCase = true) -> {
-                val level = args[1].toInt()
+                val level = args.getOrNull(1)?.toIntOrNull() ?: throw CommandUsageException()
                 PersistentValues.tamingLevel = level
                 PersistentValues.tamingMultiplier = 1.0 + level / 100.0
                 ConfigManager.save()
@@ -161,7 +170,7 @@ object OeCommands {
                 }
             }
             sub.equals("crest", ignoreCase = true) -> {
-                PersistentValues.crestBonus = args[1].toDouble()
+                PersistentValues.crestBonus = args.getOrNull(1)?.toDoubleOrNull() ?: throw CommandUsageException()
                 ConfigManager.save()
                 say("§3[OE] Your crest percent has been updated!")
             }

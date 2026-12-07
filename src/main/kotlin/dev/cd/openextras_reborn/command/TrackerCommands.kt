@@ -315,7 +315,7 @@ internal fun registerTrackerCommands() {
                 }
                 lastLootResetRequestTime = System.currentTimeMillis()
             }
-            else -> ChatUtils.addMessage(Component.literal("Invalid Command! Type /sbhelp for help!").withStyle(ChatFormatting.RED))
+            else -> ChatUtils.addMessage(Component.literal("Invalid Command! Type /oe help for help!").withStyle(ChatFormatting.RED))
         }
     }
 

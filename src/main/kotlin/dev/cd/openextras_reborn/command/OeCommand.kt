@@ -107,7 +107,7 @@ open class OeCommand(
  * Ported from OpenExtras command.CustomCommand and CustomCommandExecutor.
  */
 class CustomCommand(entry: KeyValueEntry) : OeCommand(entry.key, entry.key, executor = { args ->
-    val text = "/" + entry.value + " " + args.joinToString(" ")
+    val text = "/" + (listOf(entry.value) + args).joinToString(" ")
     val mc = Minecraft.getInstance()
     mc.execute { mc.player?.connection?.sendCommand(text.substring(1)) }
 })
