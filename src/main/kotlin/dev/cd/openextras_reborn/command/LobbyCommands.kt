@@ -75,7 +75,10 @@ internal fun registerLobbyCommands() {
         say(LINE)
     }
 
-    OeCommands.command("skillslb", "skillslb [NONE/skillName]", "Returns skill information for entire lobby") { args ->
+    OeCommands.command(
+        "skillslb", "skillslb [NONE/skillName]", "Returns skill information for entire lobby",
+        completions = completion { literal("minions", "farming", "mining", "combat", "foraging", "fishing", "enchanting", "alchemy") },
+    ) { args ->
         when (args.size) {
             0 -> lobbySkillAverages()
             1 -> lobbySkill(args[0])
@@ -83,7 +86,10 @@ internal fun registerLobbyCommands() {
         }
     }
 
-    OeCommands.command("gxp", "", "Returns guild exp for guild members", defaultToSelf = true) { args ->
+    OeCommands.command(
+        "gxp", "", "Returns guild exp for guild members", defaultToSelf = true,
+        completions = completion { player() },
+    ) { args ->
         if (args.size != 1) throw CommandUsageException()
         ChatUtils.addMessage(Component.literal("Running /gxp " + args[0]).withStyle(ChatFormatting.GOLD))
         LobbyRanking.reset()
@@ -135,6 +141,10 @@ internal fun registerLobbyCommands() {
     OeCommands.command(
         "userlist", "userlist [NONE/add/remove]",
         "Allows the user to add to a whitelist or blacklist to auto rejoin parties. This is use at your own risk.",
+        completions = completion {
+            literal("add") { player() }
+            literal("remove") { oneOf({ OerConfig.autoRejoinList }) }
+        },
     ) { args ->
         val list = OerConfig.autoRejoinList
         when {
@@ -165,6 +175,10 @@ internal fun registerLobbyCommands() {
     OeCommands.command(
         "streamhide", "streamhide [on/off/CUSTOM_TAG]",
         "Allows for hiding of server tag on scoreboard (allows custom tags!)",
+        completions = completion {
+            literal("on", "off")
+            placeholder("customTag")
+        },
     ) { args ->
         when {
             args.isEmpty() -> CachedData.streamHideEnabled = !CachedData.streamHideEnabled

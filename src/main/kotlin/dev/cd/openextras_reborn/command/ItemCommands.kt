@@ -51,7 +51,10 @@ private fun skullRetextureTimeout() = MiscFeatures2.expireSkullRetexture()
 
 /** The item commands. Ported from OpenExtras SbeCommands. */
 internal fun registerItemCommands() {
-    OeCommands.command("blockability", "blockability [NONE/list/remove]", "") { args ->
+    OeCommands.command(
+        "blockability", "blockability [NONE/list/remove]", "",
+        completions = completion { literal("list", "remove") },
+    ) { args ->
         when {
             args.isEmpty() -> {
                 val stack = heldItem() ?: return@command ChatUtils.sendError("You must be holding an item!")
@@ -82,7 +85,13 @@ internal fun registerItemCommands() {
         if (OerConfig.devMode) say(text)
     }
 
-    OeCommands.command("armorcolor", "armorcolor [COLOR/rainbow/reset/resetAll]", "Allows user to create custom dyed armor colors") { args ->
+    OeCommands.command(
+        "armorcolor", "armorcolor [COLOR/rainbow/reset/resetAll]", "Allows user to create custom dyed armor colors",
+        completions = completion {
+            literal("rainbow", "reset", "resetAll")
+            placeholder("hexColor")
+        },
+    ) { args ->
         if (args.size >= 2) throw CommandUsageException()
         if (!OerConfig.showCustomDyedArmor) {
             ChatUtils.sendInfo("You do not have this option enabled in configs! Turn on Show Custom Dyed Armor.")
@@ -129,9 +138,19 @@ internal fun registerItemCommands() {
         }
     }
 
-    OeCommands.command("skull", "skull [help/override/TEXTURE_URL]", "Allows user to create custom skull textures") { args -> skullCommand(args) }
+    OeCommands.command(
+        "skull", "skull [help/override/TEXTURE_URL]", "Allows user to create custom skull textures",
+        completions = completion {
+            literal("help", "reset")
+            literal("override") { placeholder("textureUrl") }
+            placeholder("textureUrl")
+        },
+    ) { args -> skullCommand(args) }
 
-    OeCommands.command("templore", "templore [NONE/reset/resetAll]", "Temporary Lore Editor") { args ->
+    OeCommands.command(
+        "templore", "templore [NONE/reset/resetAll]", "Temporary Lore Editor",
+        completions = completion { literal("reset", "resetAll") },
+    ) { args ->
         when {
             args.isEmpty() -> {
                 val stack = heldItem() ?: return@command ChatUtils.sendError("You must be holding an item!")
@@ -164,7 +183,10 @@ internal fun registerItemCommands() {
         }
     }
 
-    OeCommands.command("damagecalc", "damagecalc [NONE/resimulate/reset]", "") { args ->
+    OeCommands.command(
+        "damagecalc", "damagecalc [NONE/resimulate/reset]", "",
+        completions = completion { literal("resimulate", "reset") },
+    ) { args ->
         when {
             args.size == 1 && args[0] == "resimulate" -> {
                 if (DamageCalculator.target == null) {

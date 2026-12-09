@@ -85,9 +85,10 @@ object OeCommands {
         defaultToSelf: Boolean = false,
         profileArgument: Boolean = false,
         hidden: Boolean = false,
+        completions: Completion = completion {},
         body: (Array<String>) -> Unit,
     ) {
-        val command = OeCommand(name, usage, defaultToSelf, body)
+        val command = OeCommand(name, usage, defaultToSelf, completions, body)
         command.description = description
         if (alias.isNotEmpty()) command.addAlias(alias)
         if (profileArgument) command.addProfileArgument()
@@ -109,7 +110,10 @@ object OeCommands {
         registerWaypointCommands()
         registerMainCommand()
         // Ported from OpenExtras config.core.SetKeyCommandHandler.
-        command("setkey", "setkey [key]", "Sets the Hypixel API Key") { args ->
+        command(
+            "setkey", "setkey [key]", "Sets the Hypixel API Key",
+            completions = completion { placeholder("apiKey") },
+        ) { args ->
             if (args.size != 1) throw CommandUsageException()
             if (args[0].matches(Regex("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"))) {
                 HypixelApi.setDeveloperApiKey(args[0])
@@ -117,7 +121,7 @@ object OeCommands {
                 ChatUtils.addMessage(legacy("§cInvalid Usage! Pass in a Hypixel API key"))
             }
         }
-        val secondary = OeCommand("oe1", "oe1 [waypoint]") { args ->
+        val secondary = OeCommand("oe1", "oe1 [waypoint]", completions = completion { literal("waypoint") }) { args ->
             when {
                 args.isEmpty() -> DelayedTask(::openSettings, 1)
                 args[0] == "waypoint" -> openNextTick { WaypointFoldersScreen(null) }
@@ -141,6 +145,11 @@ object OeCommands {
         "oe",
         "oe [NONE/cosmetics/taming/crest/reset/help/waypoint/config/dev/settings/update/profiles/gui]",
         "Main Command. Allows for gui editing and help commands.",
+        completions = completion {
+            literal("taming") { placeholder("level") }
+            literal("crest") { placeholder("percent") }
+            literal("reset", "help", "config", "settings", "update", "profiles", "waypoint", "gui", "cosmetics")
+        },
     ) { args ->
         if (args.isEmpty()) {
             DelayedTask(::openSettings, 1)
@@ -233,6 +242,7 @@ private fun registerCalculatorCommands() {
         "calcpet",
         "calcpet [com/unc/rare/epic/leg] [startLevel] [endLevel]",
         "Returns necessary exp from starting pet level to ending level",
+        completions = completion { literal("com", "unc", "rare", "epic", "leg") { placeholder("startLevel") { placeholder("endLevel") } } },
     ) { args ->
         if (args.size != 3) throw CommandUsageException()
         val offset = when {
@@ -254,6 +264,7 @@ private fun registerCalculatorCommands() {
         "calcskill",
         "calcskill [startLevel] [endLevel]",
         "Returns necessary exp from starting skill level to ending level",
+        completions = completion { placeholder("startLevel") { placeholder("endLevel") } },
     ) { args ->
         val start: Int
         val end: Int
@@ -277,6 +288,7 @@ private fun registerCalculatorCommands() {
         "calccata",
         "calccata [startLevel] [endLevel]",
         "Returns necessary exp from starting catacombs level to ending level\n\n§bInformation Commands:\n",
+        completions = completion { placeholder("startLevel") { placeholder("endLevel") } },
     ) { args ->
         when (args.size) {
             1 -> {

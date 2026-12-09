@@ -19,8 +19,8 @@ import net.minecraft.client.Minecraft
 /**
  * A client command of the mod. Its arguments are the text after the name split on spaces, as
  * 1.8.9's command handler did; it runs on a thread of its own, and a missing argument means the
- * player's own name when [defaultToSelf] is set. Errors become chat messages. A lone argument is
- * completed with the names in the tab list.
+ * player's own name when [defaultToSelf] is set. Errors become chat messages. Tab completion
+ * follows [completions] (by default, a lone player name from the tab list).
  *
  * Ported from OpenExtras command.SbeCommand (with CommandExecutor and its reflective executors).
  */
@@ -28,6 +28,7 @@ open class OeCommand(
     val name: String,
     usage: String,
     private val defaultToSelf: Boolean = false,
+    private val completions: Completion = completion { player() },
     private val executor: (Array<String>) -> Unit,
 ) {
     var usage: String = usage
@@ -70,17 +71,9 @@ open class OeCommand(
         }.start()
     }
 
-    /** Names in the tab list starting with [prefix] (any case), without Hypixel's "!" entries. */
-    open fun tabCompletions(prefix: String): List<String> {
-        val connection = Minecraft.getInstance().connection ?: return emptyList()
-        return connection.onlinePlayers.map { it.profile.name() }
-            .filter { !it.startsWith("!") && it.lowercase().startsWith(prefix.lowercase()) }
-    }
-
     fun register(dispatcher: CommandDispatcher<FabricClientCommandSource>) {
         val suggestions = SuggestionProvider<FabricClientCommandSource> { _, builder ->
-            val text = builder.remaining
-            if (!text.contains(" ")) tabCompletions(text).forEach(builder::suggest)
+            completions.suggest(builder)
             builder.buildFuture()
         }
         for (literal in listOf(name) + aliases) {

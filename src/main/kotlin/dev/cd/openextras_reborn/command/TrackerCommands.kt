@@ -96,6 +96,7 @@ internal fun registerTrackerCommands() {
     OeCommands.command(
         "dragloot", "dragloot [summary/armor/frags/drags/misc/toggle/reload/reset]", "Returns information on dragon loot",
         alias = "dl",
+        completions = completion { literal("summary", "armor", "frags", "drags", "misc", "toggle", "reload", "reset") },
     ) { args ->
         if (args.size != 1) throw CommandUsageException()
         val d = DragonTracker
@@ -156,6 +157,7 @@ internal fun registerTrackerCommands() {
 
     OeCommands.command(
         "fishing", "fishing [toggle/shark/winter/crimson/trophy/reset]", "Returns information on fishing loot",
+        completions = completion { literal("toggle", "shark", "winter", "crimson", "trophy", "reset") },
     ) { args ->
         if (args.size != 1) throw CommandUsageException()
         when (args[0].lowercase()) {
@@ -172,6 +174,12 @@ internal fun registerTrackerCommands() {
     OeCommands.command(
         "counter", "counter [fishing/frag/golem/mining/mythos/slayer/ghost/spider/split/choco] [reset/start/stop/edit]",
         "Allows for setting of individual counters",
+        completions = completion {
+            literal("fishing", "frag", "golem", "mining", "mythos", "slayer", "ghost", "spider", "split") {
+                literal("reset", "start", "stop", "edit")
+            }
+            literal("choco") { literal("import", "confirm", "reset", "start", "stop", "edit") }
+        },
     ) { args ->
         if (args.isEmpty()) throw CommandUsageException()
         when (args[0]) {
@@ -211,7 +219,13 @@ internal fun registerTrackerCommands() {
         }
     }
 
-    OeCommands.command("floor", "floor [number/toggle/reset]", "Returns information on dungeon loot") { args ->
+    OeCommands.command(
+        "floor", "floor [number/toggle/reset]", "Returns information on dungeon loot",
+        completions = completion {
+            literal("toggle", "reset")
+            placeholder("floorNumber")
+        },
+    ) { args ->
         if (args.size != 1) throw CommandUsageException()
         when (args[0]) {
             "toggle" -> toggle(OerConfig::showDungeonCounter)
@@ -221,7 +235,10 @@ internal fun registerTrackerCommands() {
         }
     }
 
-    OeCommands.command("loot", "loot [rev/tar/sven/off/reset]", "Returns information on slayer loot") { args ->
+    OeCommands.command(
+        "loot", "loot [rev/tar/sven/off/reset]", "Returns information on slayer loot",
+        completions = completion { literal("rev", "tar", "sven", "off", "reset") },
+    ) { args ->
         if (args.size != 1) throw CommandUsageException()
         val prices = PersistentValues
         val s = SlayerTracker

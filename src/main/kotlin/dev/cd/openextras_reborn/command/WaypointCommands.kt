@@ -44,10 +44,19 @@ internal fun registerWaypointCommands() {
     OeCommands.command(
         "crystalwaypoint", "crystalwaypoint [NONE/help/send/<NAME>/parse <TEXT>]",
         "Allows for the quick creation of crystal waypoints",
+        completions = completion {
+            literal("help", "send")
+            literal("parse") { placeholder("text") }
+            placeholder("name")
+        },
     ) { args -> crystalWaypointCommand(args) }
 
     OeCommands.command(
         "trackbestiary", "trackbestiary [FAMILY_NAME/clear/list]", "Allows user to track bestiary families",
+        completions = completion {
+            literal("clear", "list")
+            phrase { BestiaryMob.entries.map { it.displayName }.distinct() }
+        },
     ) { args ->
         if (!OerConfig.bestiaryTracker) {
             ChatUtils.sendError("You must enable §aBestiary Tracker §cto use this command.")

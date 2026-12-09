@@ -69,6 +69,7 @@ internal fun registerProfileCommands() {
     OeCommands.command(
         "wealth", "wealth [username]", "Returns banking and purse info for player",
         defaultToSelf = true, profileArgument = true,
+        completions = completion { player { placeholder("profileName") } },
     ) { args ->
         requireNameAndProfile(args)
         val uuid = HypixelApi.fetchUuid(args[0])
@@ -87,6 +88,7 @@ internal fun registerProfileCommands() {
     OeCommands.command(
         "cata", "cata [username]", "Returns catacombs data for player",
         defaultToSelf = true, profileArgument = true,
+        completions = completion { player { placeholder("profileName") } },
     ) { args ->
         requireNameAndProfile(args)
         val uuid = HypixelApi.fetchUuid(args[0])
@@ -134,6 +136,7 @@ internal fun registerProfileCommands() {
     OeCommands.command(
         "crimson", "crimson [username]", "Returns crimson isle data for player",
         defaultToSelf = true, profileArgument = true,
+        completions = completion { player { placeholder("profileName") } },
     ) { args ->
         if (args.size != 1 && args.size != 2) return@command
         val uuid = HypixelApi.fetchUuid(args[0])
@@ -190,6 +193,10 @@ internal fun registerProfileCommands() {
     OeCommands.command(
         "trophyfish", "trophyfish [import/PLAYER_NAME]", "Returns information on trophy fishing loot",
         defaultToSelf = true,
+        completions = completion {
+            literal("import")
+            player()
+        },
     ) { args ->
         if (args.isEmpty()) throw CommandUsageException()
         val importing = args[0] == "import"
@@ -263,6 +270,7 @@ internal fun registerProfileCommands() {
     OeCommands.command(
         "ginfo", "ginfo [playerName]", "Returns guild data for a player\n\n§bSkyblock Commands:\n",
         defaultToSelf = true,
+        completions = completion { player() },
     ) { args ->
         if (args.size != 1) throw CommandUsageException()
         val uuid = HypixelApi.fetchUuid(args[0])
@@ -297,6 +305,7 @@ internal fun registerProfileCommands() {
     OeCommands.command(
         "ms", "ms [username]", "Returns fishing and mining milestones data for player",
         alias = "milestones", defaultToSelf = true, profileArgument = true,
+        completions = completion { player { placeholder("profileName") } },
     ) { args ->
         requireNameAndProfile(args)
         val uuid = HypixelApi.fetchUuid(args[0])
@@ -309,6 +318,7 @@ internal fun registerProfileCommands() {
     OeCommands.command(
         "sbpets", "sbpets [username]", "Returns information on pets for player",
         defaultToSelf = true, profileArgument = true,
+        completions = completion { player { placeholder("profileName") } },
     ) { args ->
         requireNameAndProfile(args)
         val uuid = HypixelApi.fetchUuid(args[0])
@@ -336,6 +346,7 @@ internal fun registerProfileCommands() {
     OeCommands.command(
         "sbhotm", "sbhotm [username] <profile>", "Returns information on a player's Heart of the Mountain.",
         defaultToSelf = true, profileArgument = true,
+        completions = completion { player { placeholder("profileName") } },
     ) { args ->
         requireNameAndProfile(args)
         val uuid = HypixelApi.fetchUuid(args[0])
@@ -379,6 +390,7 @@ internal fun registerProfileCommands() {
     OeCommands.command(
         "targetpractice", "targetpractice [username] <profile>", "Returns a player's fastest target practice time.",
         defaultToSelf = true, profileArgument = true,
+        completions = completion { player { placeholder("profileName") } },
     ) { args ->
         requireNameAndProfile(args)
         val uuid = HypixelApi.fetchUuid(args[0])
@@ -396,6 +408,7 @@ internal fun registerProfileCommands() {
     OeCommands.command(
         "essence", "essence [username] <profile>", "Returns a player's dungeon essence values.",
         defaultToSelf = true, profileArgument = true,
+        completions = completion { player { placeholder("profileName") } },
     ) { args ->
         requireNameAndProfile(args)
         val uuid = HypixelApi.fetchUuid(args[0])
@@ -427,16 +440,19 @@ internal fun registerProfileCommands() {
     OeCommands.command(
         "player", "player [username]", "Returns general stats for player",
         defaultToSelf = true, profileArgument = true,
+        completions = completion { player { placeholder("profileName") } },
     ) { args -> playerCommand(args) }
 
     OeCommands.command(
         "weight", "weight [username]", "Returns weight for player",
         defaultToSelf = true, profileArgument = true,
+        completions = completion { player { placeholder("profileName") } },
     ) { args -> weightCommand(args) }
 
     OeCommands.command(
         "nw", "nw [username] <profileName>", "Returns networth for player. Uses Maro API",
         defaultToSelf = true, profileArgument = true,
+        completions = completion { player { placeholder("profileName") } },
     ) { args ->
         requireNameAndProfile(args)
         val name = args[0]
@@ -451,6 +467,7 @@ internal fun registerProfileCommands() {
     OeCommands.command(
         "slayer", "slayer [username]", "Returns information on slayer for player",
         defaultToSelf = true, profileArgument = true,
+        completions = completion { player { placeholder("profileName") } },
     ) { args ->
         requireNameAndProfile(args)
         val uuid = HypixelApi.fetchUuid(args[0])
@@ -478,6 +495,7 @@ internal fun registerProfileCommands() {
     OeCommands.command(
         "sbskills", "sbskills [username]", "Returns information on skills for player",
         defaultToSelf = true, profileArgument = true,
+        completions = completion { player { placeholder("profileName") } },
     ) { args ->
         requireNameAndProfile(args)
         val uuid = HypixelApi.fetchUuid(args[0])
@@ -504,6 +522,7 @@ internal fun registerProfileCommands() {
     OeCommands.command(
         "sbprofiles", "sbprofiles [username]", "Returns profiles for given player",
         defaultToSelf = true,
+        completions = completion { player() },
     ) { args ->
         if (args.size != 1) throw CommandUsageException()
         val uuid = HypixelApi.fetchUuid(args[0])
@@ -527,11 +546,13 @@ internal fun registerProfileCommands() {
     OeCommands.command(
         "bestiarydata", "bestiarydata [name]", "Returns level and next fastest bestiary milestones for a player.",
         defaultToSelf = true,
+        completions = completion { player() },
     ) { args -> bestiaryDataCommand(args) }
 
     OeCommands.command(
         "inventory", "inventory [player]", "",
         defaultToSelf = true,
+        completions = completion { player() },
     ) { args ->
         if (args.size != 1) throw CommandUsageException()
         val viewer = InventoryViewer.openInventoryViewer(args[0])

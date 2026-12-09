@@ -1,6 +1,7 @@
 package dev.cd.openextras_reborn.features.dungeons
 
 import dev.cd.openextras_reborn.command.OeCommand
+import dev.cd.openextras_reborn.command.completion
 import dev.cd.openextras_reborn.common.data.ChatUtils
 import dev.cd.openextras_reborn.common.exceptions.CommandUsageException
 import dev.cd.openextras_reborn.common.util.DelayedTask
@@ -329,7 +330,10 @@ class BoulderSolver : PuzzleSolver() {
     }
 
     /** `/boxsolve override` searches again for 20 seconds, `/boxsolve resolve` for 5. */
-    val command = OeCommand("boxsolve", "boxsolve [override/resolve]") { args ->
+    val command = OeCommand(
+        "boxsolve", "boxsolve [override/resolve]",
+        completions = completion { literal("override", "resolve") },
+    ) { args ->
         when (args.firstOrNull()) {
             "override" -> {
                 solved = false
