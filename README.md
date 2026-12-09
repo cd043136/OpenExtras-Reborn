@@ -10,7 +10,7 @@ If you played skyblock back in 1.8 era you'll see a familiar interface
 
 ## Usage
 
-Clone repo and build yourself, or download the jar under Releases tab
+Clone repo and build yourself, or download the jar under Releases tab, or download latest build from [Actions page](https://github.com/cd043136/OpenExtras-Reborn/actions)
 
 > alternatively, if you're very lazy tell your ai agent: `build jar from this repo: https://github.com/cd043136/OpenExtras-Reborn`
 
