@@ -8,6 +8,8 @@ If you played skyblock back in 1.8 era you'll see a familiar interface
 
 **use at your own risk!** features are ported from the mc 1.8 version of the mod, so some features (like 1.12 crop hitbox) are redundant and can be harmful.
 
+[Feature list + comparison claude made](https://gist.github.com/cd043136/34aac6c49279bb2016411f02491e0585)
+
 ## Usage
 
 Clone repo and build yourself, or download the jar under Releases tab, or download latest build from [Actions page](https://github.com/cd043136/OpenExtras-Reborn/actions)
